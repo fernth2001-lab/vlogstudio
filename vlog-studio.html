@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vlog Studio Mobile Pro</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--c2:#222732;--tx:#f5f7fa;--mu:#9aa3b2;--ac:#ff5a36;--bd:#2c3240;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Noto Sans Thai",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:#0f1115f0;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:17px}
+.badge{font-size:11px;background:#ff5a3629;color:#ff866b;padding:4px 8px;border-radius:99px;font-weight:600}
+main{padding:14px;max-width:680px;margin:auto}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.preview-box{position:relative;background:#050608;border-radius:14px;overflow:hidden;border:1px solid var(--bd);margin:0 auto}
+.ratio-9-16{height:min(60vh,430px);aspect-ratio:9/16}
+.ratio-16-9{width:100%;aspect-ratio:16/9}
+.feed-mini{width:240px;box-shadow:0 8px 24px #0008}
+canvas{width:100%;height:100%;display:block}
+#src-video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,.file-btn{border:1px solid var(--bd);background:var(--c2);color:var(--tx);padding:10px 12px;border-radius:12px;font:600 13px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+button:active,.file-btn:active{transform:scale(.98)}
+.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.secondary{background:#ffb02024;border-color:#ffb02066;color:#ffd176}
+.active-chip{background:var(--ac);border-color:var(--ac);color:#fff}
+.danger{background:#ef444424;border-color:#ef444459;color:#fca5a5;padding:6px 10px;min-height:36px;font-size:12px}
+button:disabled{opacity:.45}
+input[type=file]{display:none}
+input[type=text],input[type=number],select{width:100%;background:var(--c2);color:var(--tx);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.slider-group{margin-bottom:12px}
+.slider-label{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin-bottom:5px}
+input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff0d;font-size:13px;gap:10px}
+.toggle-row:last-child{border-bottom:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+.item{display:flex;justify-content:space-between;align-items:center;background:var(--c2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;gap:8px}
+.meta{font-size:12px;color:var(--mu);margin-top:2px}
+.meter{height:6px;background:#0c0e12;border-radius:99px;overflow:hidden;margin-top:6px}
+#voice-meter{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#ffb020,#ff5a36)}
+.status-text{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.5}
+.dl{display:block;margin-top:8px;padding:12px;text-align:center;background:var(--ac);color:#fff;border-radius:12px;font-weight:700;text-decoration:none;font-size:14px}
+.bottom-nav{position:fixed;inset:auto 0 0 0;background:#14171ef5;backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(3,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{background:transparent;border:0;border-radius:0;color:var(--mu);padding:14px 6px;font-size:12px}
+.nav-btn.active{color:var(--ac);background:#ff5a3614}
+.hook-card{background:var(--c2);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6}
+.hook-card b{color:#ffd176}
+</style>
+</head>
+<body>
+<header><h1>Vlog Studio Mobile Pro</h1><span class="badge" id="time-badge">00:00.0 / 00:00.0</span></header>
+<main>
+<!-- TAB 1 -->
+<section id="tab-edit" class="tab-panel active">
+  <div class="card">
+    <div class="card-title"><span>พรีวิว &amp; ตัดช่วงเวลา</span><span id="duck-indicator" class="badge">Ducking: OFF</span></div>
+    <div id="preview-container" class="preview-box ratio-9-16"><canvas id="video-canvas" width="540" height="960"></canvas></div>
+    <div class="btn-row">
+      <label class="file-btn primary">เลือกวิดีโอ<input type="file" id="video-input" accept="video/*"></label>
+      <button id="play-btn">เล่น / หยุด</button>
+      <button id="ratio-btn">9:16</button>
+      <button id="export-btn" class="secondary">Export</button>
+      <button id="stop-export-btn" class="danger" style="display:none">หยุด Export</button>
+    </div>
+    <div class="grid-2" style="margin-top:10px">
+      <div><div class="slider-label"><span>เริ่มตัด (วินาที)</span></div><input type="number" id="trim-start" step="0.1" min="0" value="0" style="margin:0"></div>
+      <div><div class="slider-label"><span>จบที่ (0 = ท้ายคลิป)</span></div><input type="number" id="trim-end" step="0.1" min="0" value="0" style="margin:0"></div>
+    </div>
+    <div id="edit-status" class="status-text">พร้อมใช้งาน — เลือกวิดีโอเพื่อเริ่ม</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ปักหมุดจังหวะตัด &amp; เสียงเอฟเฟกต์ (SFX)</div>
+    <div class="btn-row" style="margin-top:0">
+      <button id="add-marker-btn" class="primary" style="flex:1">+ ปักหมุดจังหวะตอนนี้</button>
+      <select id="sfx-type" style="width:auto;margin:0;min-height:44px"><option value="pop">SFX: Pop</option><option value="whoosh">SFX: Whoosh</option><option value="ding">SFX: Ding</option></select>
+      <button id="test-sfx-btn">ลองเสียง</button>
+    </div>
+    <div class="toggle-row" style="margin-top:6px"><span>เล่น SFX อัตโนมัติเมื่อถึงจุดปักหมุด</span><input type="checkbox" id="auto-sfx" checked></div>
+    <div id="markers-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">บันทึก Preset ส่วนตัว (My Style)</div>
+    <div class="btn-row" style="margin-top:0">
+      <input type="text" id="preset-name-input" placeholder="ตั้งชื่อสไตล์ เช่น คาเฟ่โทนอุ่น" style="margin:0;flex:1">
+      <button id="save-preset-btn" class="primary">บันทึก</button>
+    </div>
+    <div id="custom-presets-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ฟิลเตอร์สี &amp; เอฟเฟกต์ภาพ</div>
+    <div class="btn-row" id="filter-buttons" style="margin-top:0">
+      <button data-filter="none" class="active-chip">Original</button>
+      <button data-filter="sunny">Sunny Vlog</button>
+      <button data-filter="pastel">Soft Korean</button>
+      <button data-filter="vintage">Moody Film</button>
+    </div>
+    <div style="margin-top:10px">
+      <div class="toggle-row"><span>Slow Zoom (ซูมเข้าช้าๆ)</span><input type="checkbox" id="fx-zoom" checked></div>
+      <div class="toggle-row"><span>Vignette (ขอบมืดดึงสายตา)</span><input type="checkbox" id="fx-vignette" checked></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ระบบปรับสมดุลเสียง (Audio Balance)</div>
+    <div class="btn-row" style="margin:0 0 10px">
+      <label class="file-btn">เลือกเพลง BGM<input type="file" id="bgm-input" accept="audio/*"></label>
+      <button id="auto-balance-btn" class="secondary">Auto Balance แนะนำ</button>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>ความดังเสียงพูด / คลิปต้นฉบับ</span><span id="voice-vol-val">100%</span></div>
+      <input type="range" id="voice-vol" min="0" max="150" value="100">
+      <div class="meter"><div id="voice-meter"></div></div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>ความดังเพลงประกอบ (BGM ปกติ)</span><span id="bgm-vol-val">45%</span></div>
+      <input type="range" id="bgm-vol" min="0" max="100" value="45">
+    </div>
+    <div class="toggle-row">
+      <div><strong>Smart Auto Ducking</strong><div class="meta">ลดเสียงเพลงอัตโนมัติเมื่อมีเสียงพูดหรือเสียงดังในคลิป</div></div>
+      <input type="checkbox" id="auto-ducking" checked>
+    </div>
+    <div class="slider-group" style="margin:8px 0 0">
+      <div class="slider-label"><span>ระดับเพลงตอนถูกกดเสียง (Ducked BGM)</span><span id="duck-level-val">15%</span></div>
+      <input type="range" id="duck-level" min="5" max="50" value="15">
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section id="tab-hook" class="tab-panel">
+  <div class="card">
+    <div class="card-title">สร้าง Hook 3 วินาทีแรก</div>
+    <input type="text" id="hook-topic" placeholder="หัวข้อ Vlog เช่น เปิดกรุคาเฟ่ลับริมน้ำ">
+    <input type="text" id="hook-highlight" placeholder="จุดพีคใน 3 วิแรก เช่น มุมถ่ายรูปเหมือนญี่ปุ่น">
+    <select id="hook-mood"><option value="ชิลล์">โทนชิลล์ น่าไปตาม</option><option value="ตื่นเต้น">โทนตื่นเต้น เซอร์ไพรส์</option><option value="สนุก">โทนสนุก เป็นกันเอง</option></select>
+    <button id="generate-hook-btn" class="primary" style="width:100%">สร้าง Hook 3 วิ</button>
+    <div id="hook-results"></div>
+  </div>
+</section>
+
+<!-- TAB 3 -->
+<section id="tab-thumb" class="tab-panel">
+  <div class="card">
+    <div class="card-title">ออกแบบภาพหน้าปก</div>
+    <button id="grab-frame-btn" class="secondary" style="width:100%;margin-bottom:10px">ดึงภาพจากเฟรมวิดีโอปัจจุบัน</button>
+    <input type="text" id="thumb-line1" placeholder="พาดหัวบรรทัดที่ 1 (สั้น กระชับ)" value="ห้ามพลาด!">
+    <input type="text" id="thumb-line2" placeholder="พาดหัวบรรทัดที่ 2" value="มุมนี้สวยมาก">
+    <div class="grid-2">
+      <select id="thumb-badge-theme" style="margin:0"><option value="yellow-black">ป้ายเหลือง + ตัวดำ</option><option value="red-white">ป้ายแดง + ตัวขาว</option><option value="green-black">ป้ายเขียว + ตัวดำ</option></select>
+      <button id="mobile-size-btn">ขนาดฟีดมือถือ: ปกติ</button>
+    </div>
+    <div class="btn-row">
+      <button id="render-thumb-btn" class="primary" style="flex:1">อัปเดตหน้าปก</button>
+      <button id="download-thumb-btn" class="secondary" style="flex:1">บันทึก PNG</button>
+    </div>
+    <div id="thumb-box" class="preview-box ratio-16-9" style="margin-top:12px"><canvas id="thumb-canvas" width="1280" height="720"></canvas></div>
+    <div id="thumb-status" class="status-text">เคล็ดลับ: กด “ขนาดฟีดมือถือ” เพื่อเช็กว่าข้อความยังอ่านชัดเมื่อย่อบนจอมือถือ</div>
+  </div>
+</section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="tab-edit">ตัดต่อ &amp; เสียง</button>
+  <button class="nav-btn" data-tab="tab-hook">Hook 3 วิ</button>
+  <button class="nav-btn" data-tab="tab-thumb">ภาพหน้าปก</button>
+</nav>
+<video id="src-video" playsinline preload="auto"></video>
+<audio id="src-bgm" loop></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'vlog_studio_custom_presets_v2';
+const FILTERS = {
+  none: 'none',
+  sunny: 'brightness(1.1) saturate(1.35) sepia(.15) contrast(1.05)',
+  pastel: 'brightness(1.12) contrast(.88) saturate(.9) sepia(.08) hue-rotate(-8deg)',
+  vintage: 'brightness(.95) contrast(1.12) saturate(.8) sepia(.35) hue-rotate(30deg)'
+};
+const SIZES = {'9:16': [540, 960], '16:9': [960, 540]};
+const S = {filter:'none', ratio:'9:16', zoom:true, vignette:true, voiceVol:1, bgmVol:.45,
+           autoDucking:true, duckLevel:.15, autoSfx:true, markers:[], exporting:false, stopReq:false, ducked:false};
+const vid = $('src-video'), bgm = $('src-bgm'), cv = $('video-canvas'), cx = cv.getContext('2d');
+const stEl = $('edit-status');
+let ac, gV, gB, an, dest, freq, vSrc, bSrc, fired = new Set(), mid = 0, lastLoud = 0;
+const say = t => stEl.textContent = t;
+const fmt = s => { s = Math.max(0, +s || 0); return String(Math.floor(s/60)).padStart(2,'0') + ':' + (s%60).toFixed(1).padStart(4,'0'); };
+const t0 = () => Math.max(0, +$('trim-start').value || 0);
+const t1 = () => { const e = +$('trim-end').value, d = vid.duration || 0; return (e > t0() + .2 && e <= d) ? e : d; };
+
+/* ---------- audio ---------- */
+function connectSources() {
+  if (!ac) return;
+  if (vid.src && !vSrc) { vSrc = ac.createMediaElementSource(vid); vSrc.connect(an); }
+  if (bgm.src && !bSrc) { bSrc = ac.createMediaElementSource(bgm); bSrc.connect(gB); }
+}
+function initAudio() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    gV = ac.createGain(); gB = ac.createGain(); an = ac.createAnalyser(); an.fftSize = 256;
+    freq = new Uint8Array(an.frequencyBinCount); dest = ac.createMediaStreamDestination();
+    an.connect(gV); [gV, gB].forEach(g => { g.connect(ac.destination); g.connect(dest); });
+  }
+  connectSources(); syncGains(S.ducked);
+  if (ac.state === 'suspended') ac.resume();
+}
+function syncGains(duck) {
+  if (!ac) return; const t = ac.currentTime;
+  gV.gain.setTargetAtTime(S.voiceVol, t, .03);
+  gB.gain.setTargetAtTime(duck ? Math.min(S.bgmVol, S.duckLevel) : S.bgmVol, t, duck ? .08 : .4);
+}
+function sfx(type) {
+  initAudio();
+  const P = {pop:['sine',240,680,.09,.25,.12], whoosh:['triangle',140,520,.22,.22,.25], ding:['sine',988,1318,.08,.2,.36]}[type] || [];
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = P[0]; o.frequency.setValueAtTime(P[1], t);
+  if (type === 'ding') o.frequency.setValueAtTime(P[2], t + P[3]); else o.frequency.exponentialRampToValueAtTime(P[2], t + P[3]);
+  g.gain.setValueAtTime(type === 'whoosh' ? .02 : P[4], t);
+  if (type === 'whoosh') g.gain.linearRampToValueAtTime(.22, t + .1);
+  g.gain.exponentialRampToValueAtTime(.001, t + P[5] - .01);
+  o.connect(g); g.connect(ac.destination); g.connect(dest); o.start(t); o.stop(t + P[5]);
+}
+
+/* ---------- render loop ---------- */
+function frame() {
+  const [w, h] = SIZES[S.ratio];
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, w, h);
+  if (vid.videoWidth) {
+    const a = t0(), b = t1(), cur = vid.currentTime;
+    const z = S.zoom ? 1 + .12*Math.min(1, Math.max(0, (cur - a)/Math.max(.5, b - a))) : 1;
+    const s = Math.max(w/vid.videoWidth, h/vid.videoHeight)*z, dw = vid.videoWidth*s, dh = vid.videoHeight*s;
+    cx.filter = FILTERS[S.filter]; cx.drawImage(vid, (w-dw)/2, (h-dh)/2, dw, dh); cx.filter = 'none';
+    if (S.vignette) {
+      const g = cx.createRadialGradient(w/2, h/2, Math.min(w,h)*.35, w/2, h/2, Math.max(w,h)*.7);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)');
+      cx.fillStyle = g; cx.fillRect(0, 0, w, h);
+    }
+    $('time-badge').textContent = fmt(cur) + ' / ' + fmt(b);
+    if (!vid.paused) {
+      if (S.autoSfx) S.markers.forEach(m => { if (!fired.has(m.id) && cur >= m.time && cur < m.time + .4) { fired.add(m.id); sfx(m.sfx); } });
+      if (an) {
+        an.getByteFrequencyData(freq); let sum = 0; for (const x of freq) sum += x;
+        const lv = sum/(freq.length*255); $('voice-meter').style.width = Math.min(100, lv*300) + '%';
+        if (lv > .06) lastLoud = performance.now();
+        const duck = S.autoDucking && performance.now() - lastLoud < 600;
+        if (duck !== S.ducked) { S.ducked = duck; syncGains(duck); $('duck-indicator').textContent = 'Ducking: ' + (duck ? 'ON' : 'OFF'); }
+      }
+      if (!S.exporting && cur >= b - .05) { vid.currentTime = a; bgm.currentTime = 0; fired.clear(); }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- load files / playback ---------- */
+$('video-input').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  vid.pause(); bgm.pause(); vid.src = URL.createObjectURL(f);
+  vid.onloadedmetadata = () => { $('trim-start').value = 0; $('trim-end').value = 0; vid.currentTime = .01; connectSources(); say('โหลดแล้ว ความยาว ' + fmt(vid.duration)); };
+  vid.onerror = () => say('⚠️ เบราว์เซอร์เปิดไฟล์นี้ไม่ได้ ลองแปลงเป็น .mp4 (H.264) แล้วเลือกใหม่');
+};
+$('bgm-input').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  bgm.src = URL.createObjectURL(f); connectSources(); say('เลือกเพลง: ' + f.name);
+};
+vid.onseeked = () => fired.clear();
+['trim-start', 'trim-end'].forEach(id => $(id).onchange = () => { if (vid.duration) vid.currentTime = t0(); });
+$('play-btn').onclick = async () => {
+  if (!vid.src) return say('เลือกวิดีโอก่อน');
+  initAudio();
+  if (!vid.paused) { vid.pause(); bgm.pause(); return; }
+  if (vid.currentTime < t0() || vid.currentTime >= t1() - .05) vid.currentTime = t0();
+  fired.clear(); bgm.currentTime = 0; if (bgm.src) bgm.play();
+  await vid.play();
+};
+function setRatio(r) {
+  S.ratio = r; [cv.width, cv.height] = SIZES[r]; $('ratio-btn').textContent = r;
+  $('preview-container').className = 'preview-box ratio-' + r.replace(':', '-');
+}
+$('ratio-btn').onclick = () => setRatio(S.ratio === '9:16' ? '16:9' : '9:16');
+
+/* ---------- markers & SFX ---------- */
+function renderMarkers() {
+  S.markers.sort((a, b) => a.time - b.time);
+  $('markers-list').innerHTML = S.markers.map(m =>
+    `<div class="item"><div><b>${fmt(m.time)}</b><div class="meta">SFX: ${m.sfx}</div></div><button class="danger" data-del="${m.id}">ลบ</button></div>`).join('');
+}
+$('add-marker-btn').onclick = () => {
+  if (!vid.src) return say('เลือกวิดีโอก่อนปักหมุด');
+  S.markers.push({id: ++mid, time: vid.currentTime, sfx: $('sfx-type').value}); renderMarkers();
+};
+$('markers-list').onclick = e => { const d = e.target.dataset.del; if (d) { S.markers = S.markers.filter(m => m.id != d); renderMarkers(); } };
+$('test-sfx-btn').onclick = () => sfx($('sfx-type').value);
+$('auto-sfx').onchange = e => S.autoSfx = e.target.checked;
+
+/* ---------- filters / sliders / presets ---------- */
+function syncUI() {
+  document.querySelectorAll('#filter-buttons button').forEach(b => b.classList.toggle('active-chip', b.dataset.filter === S.filter));
+  $('fx-zoom').checked = S.zoom; $('fx-vignette').checked = S.vignette; $('auto-ducking').checked = S.autoDucking;
+  $('voice-vol').value = S.voiceVol*100; $('bgm-vol').value = S.bgmVol*100; $('duck-level').value = S.duckLevel*100;
+  $('voice-vol-val').textContent = Math.round(S.voiceVol*100) + '%';
+  $('bgm-vol-val').textContent = Math.round(S.bgmVol*100) + '%';
+  $('duck-level-val').textContent = Math.round(S.duckLevel*100) + '%';
+  syncGains(S.ducked);
+}
+document.querySelectorAll('#filter-buttons button').forEach(b => b.onclick = () => { S.filter = b.dataset.filter; syncUI(); });
+$('fx-zoom').onchange = e => S.zoom = e.target.checked;
+$('fx-vignette').onchange = e => S.vignette = e.target.checked;
+$('auto-ducking').onchange = e => { S.autoDucking = e.target.checked; if (!S.autoDucking) { S.ducked = false; $('duck-indicator').textContent = 'Ducking: OFF'; syncGains(false); } };
+$('voice-vol').oninput = e => { S.voiceVol = e.target.value/100; syncUI(); };
+$('bgm-vol').oninput = e => { S.bgmVol = e.target.value/100; syncUI(); };
+$('duck-level').oninput = e => { S.duckLevel = e.target.value/100; syncUI(); };
+$('auto-balance-btn').onclick = () => {
+  Object.assign(S, {voiceVol: 1.1, bgmVol: .3, duckLevel: .12, autoDucking: true}); syncUI();
+  say('Auto Balance: เสียงพูด 110% • เพลง 30% • ลดเพลงเหลือ 12% เมื่อมีเสียงพูด');
+};
+const loadP = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) { return []; } };
+const saveP = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (_) { say('บันทึกไม่ได้ (เบราว์เซอร์ปิดการเก็บข้อมูล)'); } };
+function renderPresets() {
+  $('custom-presets-list').innerHTML = loadP().map((p, i) =>
+    `<div class="item"><div><b>${p.name.replace(/</g, '&lt;')}</b><div class="meta">${p.filter} • เพลง ${Math.round(p.bgmVol*100)}%</div></div>
+     <div><button data-use="${i}">ใช้</button> <button class="danger" data-pdel="${i}">ลบ</button></div></div>`).join('');
+}
+$('save-preset-btn').onclick = () => {
+  const name = $('preset-name-input').value.trim(); if (!name) return say('ตั้งชื่อ Preset ก่อน');
+  const a = loadP(); a.push({name, filter: S.filter, zoom: S.zoom, vignette: S.vignette, voiceVol: S.voiceVol, bgmVol: S.bgmVol, autoDucking: S.autoDucking, duckLevel: S.duckLevel});
+  saveP(a); $('preset-name-input').value = ''; renderPresets(); say('บันทึก Preset แล้ว');
+};
+$('custom-presets-list').onclick = e => {
+  const a = loadP(), d = e.target.dataset;
+  if (d.use !== undefined) { const p = a[d.use]; Object.assign(S, {filter: p.filter, zoom: p.zoom, vignette: p.vignette, voiceVol: p.voiceVol, bgmVol: p.bgmVol, autoDucking: p.autoDucking, duckLevel: p.duckLevel}); syncUI(); say('ใช้ Preset: ' + p.name); }
+  if (d.pdel !== undefined) { a.splice(d.pdel, 1); saveP(a); renderPresets(); }
+};
+
+/* ---------- export ---------- */
+$('stop-export-btn').onclick = () => S.stopReq = true;
+$('export-btn').onclick = async () => {
+  if (S.exporting) return;
+  if (!vid.src) return say('เลือกวิดีโอก่อน Export');
+  if (!window.MediaRecorder) return say('⚠️ เบราว์เซอร์นี้ไม่รองรับการ Export ให้ใช้ Chrome เวอร์ชันล่าสุด');
+  S.exporting = true; S.stopReq = false;
+  $('export-btn').disabled = $('play-btn').disabled = true; $('stop-export-btn').style.display = '';
+  let wl; try { wl = await navigator.wakeLock.request('screen'); } catch (_) {}
+  try {
+    initAudio(); await ac.resume();
+    const a = t0(), b = t1(); vid.pause(); bgm.pause();
+    vid.currentTime = a; await new Promise(r => vid.addEventListener('seeked', r, {once: true}));
+    const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    const stream = cv.captureStream(30); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    const rec = new MediaRecorder(stream, {mimeType: mime || undefined, videoBitsPerSecond: 5e6, audioBitsPerSecond: 128e3});
+    const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const stopped = new Promise(r => rec.onstop = r);
+    fired.clear(); rec.start(500); bgm.currentTime = 0; if (bgm.src) bgm.play(); await vid.play();
+    await new Promise(res => { const iv = setInterval(() => {
+      say('กำลัง Export ' + Math.min(100, Math.round((vid.currentTime - a)/(b - a)*100)) + '% — อย่าสลับแอป');
+      if (vid.currentTime >= b - .05 || vid.ended || S.stopReq) { clearInterval(iv); res(); } }, 150); });
+    vid.pause(); bgm.pause(); rec.stop(); await stopped;
+    const type = rec.mimeType || mime || 'video/webm', ext = type.includes('mp4') ? 'mp4' : 'webm';
+    const url = URL.createObjectURL(new Blob(chunks, {type})), name = 'vlog-' + Date.now() + '.' + ext;
+    stEl.textContent = '✅ Export เสร็จแล้ว';
+    const l = document.createElement('a'); l.className = 'dl'; l.href = url; l.download = name; l.textContent = '⬇ ดาวน์โหลด ' + name; stEl.appendChild(l); l.click();
+  } catch (err) { say('⚠️ Export ไม่สำเร็จ: ' + (err.message || err)); }
+  finally {
+    S.exporting = false; $('export-btn').disabled = $('play-btn').disabled = false; $('stop-export-btn').style.display = 'none';
+    try { wl && wl.release(); } catch (_) {}
+    vid.currentTime = t0();
+  }
+};
+
+/* ---------- tab 2: hooks ---------- */
+let hookList = [];
+$('generate-hook-btn').onclick = () => {
+  const t = $('hook-topic').value.trim() || 'คลิปนี้', h = $('hook-highlight').value.trim() || 'ช็อตเด็ดของคลิป', m = $('hook-mood').value;
+  const tone = {'ชิลล์': 'เบา ๆ ช้า ๆ น้ำเสียงสบาย', 'ตื่นเต้น': 'เร็ว เสียงสูงขึ้น มีจังหวะเน้น', 'สนุก': 'คุยเหมือนเล่าให้เพื่อนฟัง'}[m];
+  hookList = [
+    {n: 'เปิดด้วยคำถาม', v: `ช็อต “${h}” ค้างไว้ 1.5 วิ แล้วตัดมาหน้าเรา`, t: `${t} ดีจริงไหม?`, s: `ถ้าเป็นเธอ จะลอง “${t}” ไหม? (${tone})`},
+    {n: 'โชว์จุดพีคก่อน', v: `ตัดช็อต “${h}” ที่เด็ดที่สุดมาไว้ 2 วิแรก แล้วย้อนกลับไปเริ่มต้นคลิป`, t: `ตอนจบคือสิ่งนี้เลย 👀`, s: `เดี๋ยวจะบอกว่าไปถึงตรงนี้ได้ยังไง (${tone})`},
+    {n: 'ตัวเลขชวนสงสัย', v: `ตัวเลข/ราคา/เวลาของ ${t} ขึ้นเต็มจอ ตัดสลับ “${h}”`, t: `3 สิ่งที่ไม่มีใครบอกเรื่อง ${t}`, s: `มี 3 อย่างที่ฉันอยากบอกก่อนไป ${t} (${tone})`},
+    {n: 'เตือนก่อนไป', v: `ช็อตคนเดินพลาดจุดสวย แล้วตัดไปช็อต “${h}” แบบชัด ๆ`, t: `อย่าไป ${t} ถ้ายังไม่ดูคลิปนี้`, s: `ฉันเกือบพลาด “${h}” ไปแล้ว (${tone})`},
+    {n: 'สัญญาผลลัพธ์', v: `ช็อตหน้าเราแบบใกล้ แล้วตัดเร็ว ๆ ไป “${h}” 2–3 ช็อต`, t: `วันนี้ ${t} ใน 60 วินาที`, s: `ดูจบแล้วเธอจะรู้ว่า ${t} เป็นยังไง (${tone})`}
+  ];
+  $('hook-results').innerHTML = hookList.map((k, i) =>
+    `<div class="hook-card"><b>${i+1}. ${k.n}</b><br>🎬 ภาพ: ${k.v}<br>📝 ข้อความขึ้นจอ: ${k.t}<br>🎙️ คำพูด: ${k.s}<br>
+     <button data-copy="${i}" style="margin-top:8px">คัดลอก</button></div>`).join('');
+};
+$('hook-results').onclick = async e => {
+  const i = e.target.dataset.copy; if (i === undefined) return;
+  const k = hookList[i], txt = `Hook: ${k.n}\nภาพ: ${k.v}\nข้อความขึ้นจอ: ${k.t}\nคำพูด: ${k.s}`;
+  try { await navigator.clipboard.writeText(txt); }
+  catch (_) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  e.target.textContent = 'คัดลอกแล้ว ✓';
+};
+
+/* ---------- tab 3: thumbnail ---------- */
+const tc = $('thumb-canvas'), tx = tc.getContext('2d'), base = document.createElement('canvas');
+base.width = 1280; base.height = 720; let hasBase = false;
+const THEMES = {'yellow-black': ['#ffd400', '#111'], 'red-white': ['#e11d2e', '#fff'], 'green-black': ['#22e06b', '#0b0b0b']};
+function renderThumb() {
+  tx.clearRect(0, 0, 1280, 720);
+  if (hasBase) tx.drawImage(base, 0, 0); else { tx.fillStyle = '#222732'; tx.fillRect(0, 0, 1280, 720); tx.fillStyle = '#9aa3b2'; tx.font = '40px sans-serif'; tx.textAlign = 'center'; tx.fillText('กด “ดึงภาพจากเฟรมวิดีโอปัจจุบัน”', 640, 360); }
+  const [bg, fg] = THEMES[$('thumb-badge-theme').value], lines = [$('thumb-line1').value, $('thumb-line2').value].filter(Boolean);
+  tx.save(); tx.textAlign = 'left'; tx.textBaseline = 'middle'; tx.rotate(-.03);
+  let y = 720 - 90 - (lines.length - 1)*170;
+  lines.forEach(line => {
+    let size = 130; const fam = '"Noto Sans Thai","Sarabun",Tahoma,sans-serif';
+    do { tx.font = `900 ${size}px ${fam}`; size -= 4; } while (tx.measureText(line).width > 1000 && size > 40);
+    const w = tx.measureText(line).width, x = 70, p = 28, hh = Math.min(size + 36, 150);
+    tx.shadowColor = 'rgba(0,0,0,.45)'; tx.shadowBlur = 18; tx.shadowOffsetY = 8;
+    tx.fillStyle = bg; tx.strokeStyle = '#fff'; tx.lineWidth = 10; tx.lineJoin = 'round';
+    tx.beginPath(); tx.roundRect(x - p, y - hh/2, w + p*2, hh, 24); tx.stroke(); tx.fill();
+    tx.shadowColor = 'transparent'; tx.fillStyle = fg; tx.fillText(line, x, y + 4); y += 170;
+  });
+  tx.restore();
+}
+$('grab-frame-btn').onclick = () => {
+  if (!vid.videoWidth) return $('thumb-status').textContent = 'เลือกวิดีโอในแท็บ “ตัดต่อ & เสียง” ก่อน แล้วเลื่อนไปเฟรมที่ต้องการ';
+  const b = base.getContext('2d'), s = Math.max(1280/vid.videoWidth, 720/vid.videoHeight), dw = vid.videoWidth*s, dh = vid.videoHeight*s;
+  b.filter = FILTERS[S.filter]; b.drawImage(vid, (1280-dw)/2, (720-dh)/2, dw, dh); b.filter = 'none';
+  hasBase = true; renderThumb(); $('thumb-status').textContent = 'ดึงภาพที่ ' + fmt(vid.currentTime) + ' แล้ว';
+};
+['thumb-line1', 'thumb-line2'].forEach(id => $(id).oninput = renderThumb);
+$('thumb-badge-theme').onchange = $('render-thumb-btn').onclick = renderThumb;
+$('mobile-size-btn').onclick = e => { const mini = $('thumb-box').classList.toggle('feed-mini'); e.target.textContent = 'ขนาดฟีดมือถือ: ' + (mini ? 'ย่อ' : 'ปกติ'); };
+$('download-thumb-btn').onclick = () => { renderThumb(); tc.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'thumbnail-' + Date.now() + '.png'; a.click(); }, 'image/png'); };
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === b.dataset.tab));
+  window.scrollTo(0, 0);
+});
+
+syncUI(); renderPresets(); renderThumb(); frame();
+</script>
+</body>
+</html>
