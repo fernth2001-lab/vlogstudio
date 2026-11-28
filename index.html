@@ -39,7 +39,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
 .toggle-row:last-child{border-bottom:0}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 .item{display:flex;justify-content:space-between;align-items:center;background:var(--c2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;gap:8px}
-.meta{font-size:12px;color:var(--mu);margin-top:2px}
+.item.playing{border-color:var(--ac);background:#ff5a3614}
+.meta{font-size:12px;color:var(--mu);margin-top:2px;word-break:break-all}
 .meter{height:6px;background:#0c0e12;border-radius:99px;overflow:hidden;margin-top:6px}
 #voice-meter{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#ffb020,#ff5a36)}
 .status-text{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.5}
@@ -57,20 +58,23 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 <!-- TAB 1 -->
 <section id="tab-edit" class="tab-panel active">
   <div class="card">
-    <div class="card-title"><span>พรีวิว &amp; ตัดช่วงเวลา</span><span id="duck-indicator" class="badge">Ducking: OFF</span></div>
-    <div id="preview-container" class="preview-box ratio-9-16"><canvas id="video-canvas" width="540" height="960"></canvas></div>
+    <div class="card-title"><span>พรีวิว &amp; คิววิดีโอ</span><span id="duck-indicator" class="badge">Ducking: OFF</span></div>
+    <div id="preview-container" class="preview-box ratio-9-16"><canvas id="video-canvas" width="360" height="640"></canvas></div>
     <div class="btn-row">
-      <label class="file-btn primary">เลือกวิดีโอ<input type="file" id="video-input" accept="video/*"></label>
+      <label class="file-btn primary">เลือกวิดีโอ (หลายไฟล์ได้)<input type="file" id="video-input" accept="video/*" multiple></label>
       <button id="play-btn">เล่น / หยุด</button>
       <button id="ratio-btn">9:16</button>
       <button id="export-btn" class="secondary">Export</button>
       <button id="stop-export-btn" class="danger" style="display:none">หยุด Export</button>
     </div>
+    <div id="clip-queue-list"></div>
+
     <div class="grid-2" style="margin-top:10px">
-      <div><div class="slider-label"><span>เริ่มตัด (วินาที)</span></div><input type="number" id="trim-start" step="0.1" min="0" value="0" style="margin:0"></div>
+      <div><div class="slider-label"><span>เริ่มตัดคลิปปัจจุบัน (วินาที)</span></div><input type="number" id="trim-start" step="0.1" min="0" value="0" style="margin:0"></div>
       <div><div class="slider-label"><span>จบที่ (0 = ท้ายคลิป)</span></div><input type="number" id="trim-end" step="0.1" min="0" value="0" style="margin:0"></div>
     </div>
-    <div id="edit-status" class="status-text">พร้อมใช้งาน — เลือกวิดีโอเพื่อเริ่ม</div>
+    <div id="edit-status" class="status-text">พร้อมใช้งาน — เลือกวิดีโอได้ทีละหลายไฟล์เพื่อเล่นต่อกันเป็นคิว</div>
+    <div id="export-result"></div>
   </div>
 
   <div class="card">
@@ -94,14 +98,18 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
   </div>
 
   <div class="card">
-    <div class="card-title">ฟิลเตอร์สี &amp; เอฟเฟกต์ภาพ</div>
+    <div class="card-title">ฟิลเตอร์สีแบบพิกเซล &amp; เอฟเฟกต์ภาพ</div>
     <div class="btn-row" id="filter-buttons" style="margin-top:0">
       <button data-filter="none" class="active-chip">Original</button>
       <button data-filter="sunny">Sunny Vlog</button>
       <button data-filter="pastel">Soft Korean</button>
       <button data-filter="vintage">Moody Film</button>
     </div>
-    <div style="margin-top:10px">
+    <div class="slider-group" style="margin-top:12px">
+      <div class="slider-label"><span>ความเข้มฟิลเตอร์ (Filter Intensity)</span><span id="filter-intensity-val">85%</span></div>
+      <input type="range" id="filter-intensity" min="0" max="100" value="85">
+    </div>
+    <div>
       <div class="toggle-row"><span>Slow Zoom (ซูมเข้าช้าๆ)</span><input type="checkbox" id="fx-zoom" checked></div>
       <div class="toggle-row"><span>Vignette (ขอบมืดดึงสายตา)</span><input type="checkbox" id="fx-vignette" checked></div>
     </div>
@@ -149,7 +157,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 <section id="tab-thumb" class="tab-panel">
   <div class="card">
     <div class="card-title">ออกแบบภาพหน้าปก</div>
-    <button id="grab-frame-btn" class="secondary" style="width:100%;margin-bottom:10px">ดึงภาพจากเฟรมวิดีโอปัจจุบัน</button>
+    <button id="grab-frame-btn" class="secondary" style="width:100%;margin-bottom:10px">ดึงภาพจากเฟรมวิดีโอปัจจุบัน (พร้อมฟิลเตอร์)</button>
     <input type="text" id="thumb-line1" placeholder="พาดหัวบรรทัดที่ 1 (สั้น กระชับ)" value="ห้ามพลาด!">
     <input type="text" id="thumb-line2" placeholder="พาดหัวบรรทัดที่ 2" value="มุมนี้สวยมาก">
     <div class="grid-2">
@@ -160,7 +168,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
       <button id="render-thumb-btn" class="primary" style="flex:1">อัปเดตหน้าปก</button>
       <button id="download-thumb-btn" class="secondary" style="flex:1">บันทึก PNG</button>
     </div>
-    <div id="thumb-box" class="preview-box ratio-16-9" style="margin-top:12px"><canvas id="thumb-canvas" width="1280" height="720"></canvas></div>
+    <div id="thumb-box" class="preview-box ratio-16-9" style="margin-top:12px"><canvas id="thumb-canvas" width="960" height="540"></canvas></div>
     <div id="thumb-status" class="status-text">เคล็ดลับ: กด “ขนาดฟีดมือถือ” เพื่อเช็กว่าข้อความยังอ่านชัดเมื่อย่อบนจอมือถือ</div>
   </div>
 </section>
@@ -176,25 +184,24 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
 
 <script>
 const $ = id => document.getElementById(id);
-const KEY = 'vlog_studio_custom_presets_v2';
-const FILTERS = {
-  none: 'none',
-  sunny: 'brightness(1.1) saturate(1.35) sepia(.15) contrast(1.05)',
-  pastel: 'brightness(1.12) contrast(.88) saturate(.9) sepia(.08) hue-rotate(-8deg)',
-  vintage: 'brightness(.95) contrast(1.12) saturate(.8) sepia(.35) hue-rotate(30deg)'
+const KEY = 'vlog_studio_custom_presets_v4';
+const SIZES = {'9:16': [360, 640], '16:9': [640, 360]};
+const S = {
+  filter:'none', filterIntensity:.85, ratio:'9:16', zoom:true, vignette:true,
+  voiceVol:1, bgmVol:.45, autoDucking:true, duckLevel:.15, autoSfx:true,
+  markers:[], exporting:false, ducked:false
 };
-const SIZES = {'9:16': [540, 960], '16:9': [960, 540]};
-const S = {filter:'none', ratio:'9:16', zoom:true, vignette:true, voiceVol:1, bgmVol:.45,
-           autoDucking:true, duckLevel:.15, autoSfx:true, markers:[], exporting:false, stopReq:false, ducked:false};
-const vid = $('src-video'), bgm = $('src-bgm'), cv = $('video-canvas'), cx = cv.getContext('2d');
+const vid = $('src-video'), bgm = $('src-bgm'), cv = $('video-canvas');
+const cx = cv.getContext('2d', {willReadFrequently:true});
 const stEl = $('edit-status');
-let ac, gV, gB, an, dest, freq, vSrc, bSrc, fired = new Set(), mid = 0, lastLoud = 0;
+let ac, gV, gB, an, dest, freq, vSrc, bSrc, rec, chunks = [], fired = new Set(), mid = 0, lastLoud = 0, miniFeed = false;
+let clipQueue = [], activeIdx = -1, autoAdvanceOnLoad = false;
+
 const say = t => stEl.textContent = t;
 const fmt = s => { s = Math.max(0, +s || 0); return String(Math.floor(s/60)).padStart(2,'0') + ':' + (s%60).toFixed(1).padStart(4,'0'); };
 const t0 = () => Math.max(0, +$('trim-start').value || 0);
 const t1 = () => { const e = +$('trim-end').value, d = vid.duration || 0; return (e > t0() + .2 && e <= d) ? e : d; };
 
-/* ---------- audio ---------- */
 function connectSources() {
   if (!ac) return;
   if (vid.src && !vSrc) { vSrc = ac.createMediaElementSource(vid); vSrc.connect(an); }
@@ -227,17 +234,93 @@ function sfx(type) {
   o.connect(g); g.connect(ac.destination); g.connect(dest); o.start(t); o.stop(t + P[5]);
 }
 
-/* ---------- render loop ---------- */
+function applyPixelFilter(ctx2d, w, h, name, k) {
+  if (name === 'none' || k <= 0) return;
+  const img = ctx2d.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i+1], b = d[i+2];
+    let nr = r, ng = g, nb = b;
+    if (name === 'sunny') {
+      nr = Math.min(255, r * 1.13 + 10);
+      ng = Math.min(255, g * 1.07 + 5);
+      nb = Math.max(0, b * 0.86 - 5);
+    } else if (name === 'pastel') {
+      const avg = (r + g + b) / 3;
+      nr = Math.min(255, avg + (r - avg) * .7 + 18);
+      ng = Math.min(255, avg + (g - avg) * .74 + 16);
+      nb = Math.min(255, avg + (b - avg) * .8 + 20);
+    } else if (name === 'vintage') {
+      nr = Math.min(255, r * .393 + g * .769 + b * .189);
+      ng = Math.min(255, r * .349 + g * .686 + b * .168);
+      nb = Math.min(255, r * .272 + g * .534 + b * .131);
+    }
+    d[i] = r + (nr - r) * k;
+    d[i+1] = g + (ng - g) * k;
+    d[i+2] = b + (nb - b) * k;
+  }
+  ctx2d.putImageData(img, 0, 0);
+}
+
+function renderQueue() {
+  if (!clipQueue.length) { $('clip-queue-list').innerHTML = ''; return; }
+  $('clip-queue-list').innerHTML = clipQueue.map((c, idx) =>
+    `<div class="item ${idx === activeIdx ? 'playing' : ''}">
+      <div><b>${idx + 1}. ${c.name.replace(/</g, '&lt;')}</b><div class="meta">${idx === activeIdx ? 'กำลังเลือกอยู่' : 'รอในคิว'}</div></div>
+      <div style="display:flex;gap:6px">
+        <button data-pick="${idx}" style="padding:6px 10px;min-height:36px;font-size:12px">เลือก</button>
+        <button class="danger" data-qdel="${idx}">ลบ</button>
+      </div>
+    </div>`).join('');
+}
+
+function loadClipAt(idx, shouldPlay = false) {
+  if (idx < 0 || idx >= clipQueue.length) return false;
+  activeIdx = idx;
+  autoAdvanceOnLoad = shouldPlay;
+  vid.pause();
+  vid.src = clipQueue[idx].url;
+  renderQueue();
+  return true;
+}
+
+function advanceOrFinishClip() {
+  if (activeIdx + 1 < clipQueue.length) {
+    loadClipAt(activeIdx + 1, true);
+    say(`กำลังเล่นคลิปที่ ${activeIdx + 2}/${clipQueue.length}...`);
+    return;
+  }
+  if (S.exporting) {
+    finishExport();
+  } else {
+    bgm.pause();
+    loadClipAt(0, false);
+    vid.currentTime = t0();
+    fired.clear();
+  }
+}
+
+function finishExport() {
+  if (!S.exporting) return;
+  S.exporting = false;
+  autoAdvanceOnLoad = false;
+  $('stop-export-btn').style.display = 'none';
+  vid.pause(); bgm.pause();
+  if (rec && rec.state === 'recording') rec.stop();
+}
+
 function frame() {
   const [w, h] = SIZES[S.ratio];
   cx.fillStyle = '#000'; cx.fillRect(0, 0, w, h);
   if (vid.videoWidth) {
     const a = t0(), b = t1(), cur = vid.currentTime;
-    const z = S.zoom ? 1 + .12*Math.min(1, Math.max(0, (cur - a)/Math.max(.5, b - a))) : 1;
-    const s = Math.max(w/vid.videoWidth, h/vid.videoHeight)*z, dw = vid.videoWidth*s, dh = vid.videoHeight*s;
-    cx.filter = FILTERS[S.filter]; cx.drawImage(vid, (w-dw)/2, (h-dh)/2, dw, dh); cx.filter = 'none';
+    const z = S.zoom ? 1 + .12 * Math.min(1, Math.max(0, (cur - a) / Math.max(.5, b - a))) : 1;
+    const s = Math.max(w / vid.videoWidth, h / vid.videoHeight) * z;
+    const dw = vid.videoWidth * s, dh = vid.videoHeight * s;
+    cx.drawImage(vid, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    applyPixelFilter(cx, w, h, S.filter, S.filterIntensity);
+
     if (S.vignette) {
-      const g = cx.createRadialGradient(w/2, h/2, Math.min(w,h)*.35, w/2, h/2, Math.max(w,h)*.7);
+      const g = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .7);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)');
       cx.fillStyle = g; cx.fillRect(0, 0, w, h);
     }
@@ -246,24 +329,62 @@ function frame() {
       if (S.autoSfx) S.markers.forEach(m => { if (!fired.has(m.id) && cur >= m.time && cur < m.time + .4) { fired.add(m.id); sfx(m.sfx); } });
       if (an) {
         an.getByteFrequencyData(freq); let sum = 0; for (const x of freq) sum += x;
-        const lv = sum/(freq.length*255); $('voice-meter').style.width = Math.min(100, lv*300) + '%';
+        const lv = sum / (freq.length * 255); $('voice-meter').style.width = Math.min(100, lv * 300) + '%';
         if (lv > .06) lastLoud = performance.now();
         const duck = S.autoDucking && performance.now() - lastLoud < 600;
         if (duck !== S.ducked) { S.ducked = duck; syncGains(duck); $('duck-indicator').textContent = 'Ducking: ' + (duck ? 'ON' : 'OFF'); }
       }
-      if (!S.exporting && cur >= b - .05) { vid.currentTime = a; bgm.currentTime = 0; fired.clear(); }
+      if (cur >= b - .05) {
+        advanceOrFinishClip();
+      }
     }
   }
   requestAnimationFrame(frame);
 }
 
-/* ---------- load files / playback ---------- */
-$('video-input').onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
-  vid.pause(); bgm.pause(); vid.src = URL.createObjectURL(f);
-  vid.onloadedmetadata = () => { $('trim-start').value = 0; $('trim-end').value = 0; vid.currentTime = .01; connectSources(); say('โหลดแล้ว ความยาว ' + fmt(vid.duration)); };
-  vid.onerror = () => say('⚠️ เบราว์เซอร์เปิดไฟล์นี้ไม่ได้ ลองแปลงเป็น .mp4 (H.264) แล้วเลือกใหม่');
+vid.onloadedmetadata = () => {
+  $('trim-start').value = 0; $('trim-end').value = 0; vid.currentTime = .01;
+  connectSources();
+  if (autoAdvanceOnLoad) {
+    fired.clear();
+    vid.play().catch(() => {});
+  } else {
+    say(`พร้อมแล้ว (${activeIdx + 1}/${clipQueue.length}) ความยาว ${fmt(vid.duration)}`);
+  }
 };
+vid.onended = () => advanceOrFinishClip();
+vid.onerror = () => {
+  if (S.exporting && activeIdx + 1 < clipQueue.length) {
+    loadClipAt(activeIdx + 1, true);
+  } else {
+    say('⚠️ เบราว์เซอร์เปิดไฟล์นี้ไม่ได้ ลองแปลงเป็น .mp4 (H.264) แล้วเลือกใหม่');
+  }
+};
+
+$('video-input').onchange = e => {
+  const files = [...(e.target.files || [])];
+  if (!files.length) return;
+  vid.pause(); bgm.pause();
+  clipQueue = files.map(f => ({ name: f.name, url: URL.createObjectURL(f) }));
+  loadClipAt(0, false);
+  say(`โหลดเข้าคิวแล้ว ${clipQueue.length} ไฟล์`);
+};
+
+$('clip-queue-list').onclick = e => {
+  const pick = e.target.dataset.pick, del = e.target.dataset.qdel;
+  if (pick !== undefined) {
+    loadClipAt(+pick, false);
+  } else if (del !== undefined) {
+    const idx = +del;
+    clipQueue.splice(idx, 1);
+    if (!clipQueue.length) {
+      activeIdx = -1; vid.pause(); vid.removeAttribute('src'); renderQueue(); say('ลบคลิปออกจากคิวหมดแล้ว');
+    } else {
+      loadClipAt(Math.min(idx, clipQueue.length - 1), false);
+    }
+  }
+};
+
 $('bgm-input').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   bgm.src = URL.createObjectURL(f); connectSources(); say('เลือกเพลง: ' + f.name);
@@ -271,11 +392,11 @@ $('bgm-input').onchange = e => {
 vid.onseeked = () => fired.clear();
 ['trim-start', 'trim-end'].forEach(id => $(id).onchange = () => { if (vid.duration) vid.currentTime = t0(); });
 $('play-btn').onclick = async () => {
-  if (!vid.src) return say('เลือกวิดีโอก่อน');
+  if (!clipQueue.length) return say('เลือกวิดีโอก่อน');
   initAudio();
   if (!vid.paused) { vid.pause(); bgm.pause(); return; }
   if (vid.currentTime < t0() || vid.currentTime >= t1() - .05) vid.currentTime = t0();
-  fired.clear(); bgm.currentTime = 0; if (bgm.src) bgm.play();
+  fired.clear(); bgm.currentTime = 0; if (bgm.src) bgm.play().catch(() => {});
   await vid.play();
 };
 function setRatio(r) {
@@ -284,7 +405,6 @@ function setRatio(r) {
 }
 $('ratio-btn').onclick = () => setRatio(S.ratio === '9:16' ? '16:9' : '9:16');
 
-/* ---------- markers & SFX ---------- */
 function renderMarkers() {
   S.markers.sort((a, b) => a.time - b.time);
   $('markers-list').innerHTML = S.markers.map(m =>
@@ -298,144 +418,172 @@ $('markers-list').onclick = e => { const d = e.target.dataset.del; if (d) { S.ma
 $('test-sfx-btn').onclick = () => sfx($('sfx-type').value);
 $('auto-sfx').onchange = e => S.autoSfx = e.target.checked;
 
-/* ---------- filters / sliders / presets ---------- */
 function syncUI() {
   document.querySelectorAll('#filter-buttons button').forEach(b => b.classList.toggle('active-chip', b.dataset.filter === S.filter));
+  $('filter-intensity').value = Math.round(S.filterIntensity * 100);
+  $('filter-intensity-val').textContent = Math.round(S.filterIntensity * 100) + '%';
   $('fx-zoom').checked = S.zoom; $('fx-vignette').checked = S.vignette; $('auto-ducking').checked = S.autoDucking;
-  $('voice-vol').value = S.voiceVol*100; $('bgm-vol').value = S.bgmVol*100; $('duck-level').value = S.duckLevel*100;
-  $('voice-vol-val').textContent = Math.round(S.voiceVol*100) + '%';
-  $('bgm-vol-val').textContent = Math.round(S.bgmVol*100) + '%';
-  $('duck-level-val').textContent = Math.round(S.duckLevel*100) + '%';
+  $('voice-vol').value = S.voiceVol * 100; $('bgm-vol').value = S.bgmVol * 100; $('duck-level').value = S.duckLevel * 100;
+  $('voice-vol-val').textContent = Math.round(S.voiceVol * 100) + '%';
+  $('bgm-vol-val').textContent = Math.round(S.bgmVol * 100) + '%';
+  $('duck-level-val').textContent = Math.round(S.duckLevel * 100) + '%';
   syncGains(S.ducked);
 }
 document.querySelectorAll('#filter-buttons button').forEach(b => b.onclick = () => { S.filter = b.dataset.filter; syncUI(); });
+$('filter-intensity').oninput = e => { S.filterIntensity = e.target.value / 100; syncUI(); };
 $('fx-zoom').onchange = e => S.zoom = e.target.checked;
 $('fx-vignette').onchange = e => S.vignette = e.target.checked;
 $('auto-ducking').onchange = e => { S.autoDucking = e.target.checked; if (!S.autoDucking) { S.ducked = false; $('duck-indicator').textContent = 'Ducking: OFF'; syncGains(false); } };
-$('voice-vol').oninput = e => { S.voiceVol = e.target.value/100; syncUI(); };
-$('bgm-vol').oninput = e => { S.bgmVol = e.target.value/100; syncUI(); };
-$('duck-level').oninput = e => { S.duckLevel = e.target.value/100; syncUI(); };
+$('voice-vol').oninput = e => { S.voiceVol = e.target.value / 100; syncUI(); };
+$('bgm-vol').oninput = e => { S.bgmVol = e.target.value / 100; syncUI(); };
+$('duck-level').oninput = e => { S.duckLevel = e.target.value / 100; syncUI(); };
 $('auto-balance-btn').onclick = () => {
   Object.assign(S, {voiceVol: 1.1, bgmVol: .3, duckLevel: .12, autoDucking: true}); syncUI();
   say('Auto Balance: เสียงพูด 110% • เพลง 30% • ลดเพลงเหลือ 12% เมื่อมีเสียงพูด');
 };
+
 const loadP = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) { return []; } };
 const saveP = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (_) { say('บันทึกไม่ได้ (เบราว์เซอร์ปิดการเก็บข้อมูล)'); } };
 function renderPresets() {
   $('custom-presets-list').innerHTML = loadP().map((p, i) =>
-    `<div class="item"><div><b>${p.name.replace(/</g, '&lt;')}</b><div class="meta">${p.filter} • เพลง ${Math.round(p.bgmVol*100)}%</div></div>
+    `<div class="item"><div><b>${p.name.replace(/</g, '&lt;')}</b><div class="meta">${p.filter} (${Math.round((p.filterIntensity ?? .85)*100)}%) • เพลง ${Math.round(p.bgmVol*100)}%</div></div>
      <div><button data-use="${i}">ใช้</button> <button class="danger" data-pdel="${i}">ลบ</button></div></div>`).join('');
 }
 $('save-preset-btn').onclick = () => {
-  const name = $('preset-name-input').value.trim(); if (!name) return say('ตั้งชื่อ Preset ก่อน');
-  const a = loadP(); a.push({name, filter: S.filter, zoom: S.zoom, vignette: S.vignette, voiceVol: S.voiceVol, bgmVol: S.bgmVol, autoDucking: S.autoDucking, duckLevel: S.duckLevel});
-  saveP(a); $('preset-name-input').value = ''; renderPresets(); say('บันทึก Preset แล้ว');
+  const name = ($('preset-name-input').value || '').trim() || ('สไตล์ของฉัน #' + (loadP().length + 1));
+  const list = loadP();
+  list.unshift({
+    name, filter: S.filter, filterIntensity: S.filterIntensity, ratio: S.ratio,
+    zoom: S.zoom, vignette: S.vignette, voiceVol: S.voiceVol, bgmVol: S.bgmVol,
+    autoDucking: S.autoDucking, duckLevel: S.duckLevel
+  });
+  saveP(list.slice(0, 12));
+  $('preset-name-input').value = '';
+  renderPresets();
+  say('บันทึก Preset "' + name + '" แล้ว');
 };
 $('custom-presets-list').onclick = e => {
-  const a = loadP(), d = e.target.dataset;
-  if (d.use !== undefined) { const p = a[d.use]; Object.assign(S, {filter: p.filter, zoom: p.zoom, vignette: p.vignette, voiceVol: p.voiceVol, bgmVol: p.bgmVol, autoDucking: p.autoDucking, duckLevel: p.duckLevel}); syncUI(); say('ใช้ Preset: ' + p.name); }
-  if (d.pdel !== undefined) { a.splice(d.pdel, 1); saveP(a); renderPresets(); }
-};
-
-/* ---------- export ---------- */
-$('stop-export-btn').onclick = () => S.stopReq = true;
-$('export-btn').onclick = async () => {
-  if (S.exporting) return;
-  if (!vid.src) return say('เลือกวิดีโอก่อน Export');
-  if (!window.MediaRecorder) return say('⚠️ เบราว์เซอร์นี้ไม่รองรับการ Export ให้ใช้ Chrome เวอร์ชันล่าสุด');
-  S.exporting = true; S.stopReq = false;
-  $('export-btn').disabled = $('play-btn').disabled = true; $('stop-export-btn').style.display = '';
-  let wl; try { wl = await navigator.wakeLock.request('screen'); } catch (_) {}
-  try {
-    initAudio(); await ac.resume();
-    const a = t0(), b = t1(); vid.pause(); bgm.pause();
-    vid.currentTime = a; await new Promise(r => vid.addEventListener('seeked', r, {once: true}));
-    const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-    const stream = cv.captureStream(30); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-    const rec = new MediaRecorder(stream, {mimeType: mime || undefined, videoBitsPerSecond: 5e6, audioBitsPerSecond: 128e3});
-    const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-    const stopped = new Promise(r => rec.onstop = r);
-    fired.clear(); rec.start(500); bgm.currentTime = 0; if (bgm.src) bgm.play(); await vid.play();
-    await new Promise(res => { const iv = setInterval(() => {
-      say('กำลัง Export ' + Math.min(100, Math.round((vid.currentTime - a)/(b - a)*100)) + '% — อย่าสลับแอป');
-      if (vid.currentTime >= b - .05 || vid.ended || S.stopReq) { clearInterval(iv); res(); } }, 150); });
-    vid.pause(); bgm.pause(); rec.stop(); await stopped;
-    const type = rec.mimeType || mime || 'video/webm', ext = type.includes('mp4') ? 'mp4' : 'webm';
-    const url = URL.createObjectURL(new Blob(chunks, {type})), name = 'vlog-' + Date.now() + '.' + ext;
-    stEl.textContent = '✅ Export เสร็จแล้ว';
-    const l = document.createElement('a'); l.className = 'dl'; l.href = url; l.download = name; l.textContent = '⬇ ดาวน์โหลด ' + name; stEl.appendChild(l); l.click();
-  } catch (err) { say('⚠️ Export ไม่สำเร็จ: ' + (err.message || err)); }
-  finally {
-    S.exporting = false; $('export-btn').disabled = $('play-btn').disabled = false; $('stop-export-btn').style.display = 'none';
-    try { wl && wl.release(); } catch (_) {}
-    vid.currentTime = t0();
+  const useIdx = e.target.dataset.use, delIdx = e.target.dataset.pdel;
+  if (useIdx !== undefined) {
+    const p = loadP()[+useIdx]; if (!p) return;
+    Object.assign(S, {
+      filter: p.filter || 'none', filterIntensity: p.filterIntensity ?? .85,
+      zoom: p.zoom ?? true, vignette: p.vignette ?? true,
+      voiceVol: p.voiceVol ?? 1, bgmVol: p.bgmVol ?? .45,
+      autoDucking: p.autoDucking ?? true, duckLevel: p.duckLevel ?? .15
+    });
+    if (p.ratio) setRatio(p.ratio);
+    syncUI(); say('ใช้ Preset "' + p.name + '" แล้ว');
+  } else if (delIdx !== undefined) {
+    const next = loadP().filter((_, i) => i != +delIdx);
+    saveP(next); renderPresets();
   }
 };
 
-/* ---------- tab 2: hooks ---------- */
-let hookList = [];
+$('stop-export-btn').onclick = finishExport;
+$('export-btn').onclick = async () => {
+  if (!clipQueue.length) return say('เลือกวิดีโอก่อน Export');
+  if (S.exporting) return;
+  initAudio();
+  const stream = new MediaStream([
+    ...cv.captureStream(30).getVideoTracks(),
+    ...(dest ? dest.stream.getAudioTracks() : [])
+  ]);
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
+  chunks = [];
+  rec = new MediaRecorder(stream, {mimeType: mime});
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    const blob = new Blob(chunks, {type: mime});
+    const url = URL.createObjectURL(blob);
+    $('export-result').innerHTML = `<a class="dl" href="${url}" download="vlog-studio-${Date.now()}.webm">ดาวน์โหลดวิดีโอที่ Export แล้ว</a>`;
+    say('Export เสร็จแล้ว กดปุ่มดาวน์โหลดด้านบนได้เลย');
+  };
+  S.exporting = true;
+  $('stop-export-btn').style.display = 'inline-flex';
+  $('export-result').innerHTML = '';
+  fired.clear();
+  bgm.currentTime = 0;
+  rec.start();
+  say(`กำลัง Export ทั้งหมด ${clipQueue.length} คลิป...`);
+  if (bgm.src) bgm.play().catch(() => {});
+  loadClipAt(0, true);
+};
+
 $('generate-hook-btn').onclick = () => {
-  const t = $('hook-topic').value.trim() || 'คลิปนี้', h = $('hook-highlight').value.trim() || 'ช็อตเด็ดของคลิป', m = $('hook-mood').value;
-  const tone = {'ชิลล์': 'เบา ๆ ช้า ๆ น้ำเสียงสบาย', 'ตื่นเต้น': 'เร็ว เสียงสูงขึ้น มีจังหวะเน้น', 'สนุก': 'คุยเหมือนเล่าให้เพื่อนฟัง'}[m];
-  hookList = [
-    {n: 'เปิดด้วยคำถาม', v: `ช็อต “${h}” ค้างไว้ 1.5 วิ แล้วตัดมาหน้าเรา`, t: `${t} ดีจริงไหม?`, s: `ถ้าเป็นเธอ จะลอง “${t}” ไหม? (${tone})`},
-    {n: 'โชว์จุดพีคก่อน', v: `ตัดช็อต “${h}” ที่เด็ดที่สุดมาไว้ 2 วิแรก แล้วย้อนกลับไปเริ่มต้นคลิป`, t: `ตอนจบคือสิ่งนี้เลย 👀`, s: `เดี๋ยวจะบอกว่าไปถึงตรงนี้ได้ยังไง (${tone})`},
-    {n: 'ตัวเลขชวนสงสัย', v: `ตัวเลข/ราคา/เวลาของ ${t} ขึ้นเต็มจอ ตัดสลับ “${h}”`, t: `3 สิ่งที่ไม่มีใครบอกเรื่อง ${t}`, s: `มี 3 อย่างที่ฉันอยากบอกก่อนไป ${t} (${tone})`},
-    {n: 'เตือนก่อนไป', v: `ช็อตคนเดินพลาดจุดสวย แล้วตัดไปช็อต “${h}” แบบชัด ๆ`, t: `อย่าไป ${t} ถ้ายังไม่ดูคลิปนี้`, s: `ฉันเกือบพลาด “${h}” ไปแล้ว (${tone})`},
-    {n: 'สัญญาผลลัพธ์', v: `ช็อตหน้าเราแบบใกล้ แล้วตัดเร็ว ๆ ไป “${h}” 2–3 ช็อต`, t: `วันนี้ ${t} ใน 60 วินาที`, s: `ดูจบแล้วเธอจะรู้ว่า ${t} เป็นยังไง (${tone})`}
+  const topic = ($('hook-topic').value || '').trim() || 'Vlog วันนี้';
+  const hi = ($('hook-highlight').value || '').trim() || 'จุดพีคที่สุด';
+  const mood = $('hook-mood').value;
+  const list = [
+    ['1. โชว์ภาพพีคก่อน 1.5 วิ', `ตัดเข้า ${hi} ทันทีโดยไม่เกริ่น`, `"ถ้าไม่เห็น${hi}กับตา คงไม่เชื่อว่าที่นี่คือ ${topic}!"`],
+    ['2. ตั้งคำถามกระตุ้นให้อยากดูต่อ', `แพนกล้องเร็วไปที่ ${hi} พร้อมขึ้นตัวอักษรใหญ่`, `"${topic} แบบนี้... โทน${mood}สุดๆ คุ้มค่าที่จะตามดูไหม?"`],
+    ['3. เข้าประเด็นไม่ยืดเยื้อ', `ซูมเข้า ${hi} พร้อมกดปักหมุด SFX Pop ตอนเปิดคำแรก`, `"มาดูกันว่าทำไม ${topic} ถึงมีทีเด็ดอยู่ที่ ${hi}!"`]
   ];
-  $('hook-results').innerHTML = hookList.map((k, i) =>
-    `<div class="hook-card"><b>${i+1}. ${k.n}</b><br>🎬 ภาพ: ${k.v}<br>📝 ข้อความขึ้นจอ: ${k.t}<br>🎙️ คำพูด: ${k.s}<br>
-     <button data-copy="${i}" style="margin-top:8px">คัดลอก</button></div>`).join('');
-};
-$('hook-results').onclick = async e => {
-  const i = e.target.dataset.copy; if (i === undefined) return;
-  const k = hookList[i], txt = `Hook: ${k.n}\nภาพ: ${k.v}\nข้อความขึ้นจอ: ${k.t}\nคำพูด: ${k.s}`;
-  try { await navigator.clipboard.writeText(txt); }
-  catch (_) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-  e.target.textContent = 'คัดลอกแล้ว ✓';
+  $('hook-results').innerHTML = list.map(([t, v, l]) =>
+    `<div class="hook-card"><b>${t}</b><div>ภาพ: ${v}</div><div>คำพูด: ${l}</div></div>`).join('');
 };
 
-/* ---------- tab 3: thumbnail ---------- */
-const tc = $('thumb-canvas'), tx = tc.getContext('2d'), base = document.createElement('canvas');
-base.width = 1280; base.height = 720; let hasBase = false;
-const THEMES = {'yellow-black': ['#ffd400', '#111'], 'red-white': ['#e11d2e', '#fff'], 'green-black': ['#22e06b', '#0b0b0b']};
-function renderThumb() {
-  tx.clearRect(0, 0, 1280, 720);
-  if (hasBase) tx.drawImage(base, 0, 0); else { tx.fillStyle = '#222732'; tx.fillRect(0, 0, 1280, 720); tx.fillStyle = '#9aa3b2'; tx.font = '40px sans-serif'; tx.textAlign = 'center'; tx.fillText('กด “ดึงภาพจากเฟรมวิดีโอปัจจุบัน”', 640, 360); }
-  const [bg, fg] = THEMES[$('thumb-badge-theme').value], lines = [$('thumb-line1').value, $('thumb-line2').value].filter(Boolean);
-  tx.save(); tx.textAlign = 'left'; tx.textBaseline = 'middle'; tx.rotate(-.03);
-  let y = 720 - 90 - (lines.length - 1)*170;
-  lines.forEach(line => {
-    let size = 130; const fam = '"Noto Sans Thai","Sarabun",Tahoma,sans-serif';
-    do { tx.font = `900 ${size}px ${fam}`; size -= 4; } while (tx.measureText(line).width > 1000 && size > 40);
-    const w = tx.measureText(line).width, x = 70, p = 28, hh = Math.min(size + 36, 150);
-    tx.shadowColor = 'rgba(0,0,0,.45)'; tx.shadowBlur = 18; tx.shadowOffsetY = 8;
-    tx.fillStyle = bg; tx.strokeStyle = '#fff'; tx.lineWidth = 10; tx.lineJoin = 'round';
-    tx.beginPath(); tx.roundRect(x - p, y - hh/2, w + p*2, hh, 24); tx.stroke(); tx.fill();
-    tx.shadowColor = 'transparent'; tx.fillStyle = fg; tx.fillText(line, x, y + 4); y += 170;
-  });
-  tx.restore();
+const thCv = $('thumb-canvas'), thCx = thCv.getContext('2d', {willReadFrequently:true});
+function drawThumb(fromVid) {
+  const w = thCv.width, h = thCv.height;
+  thCx.clearRect(0, 0, w, h);
+  if (fromVid && vid.videoWidth) {
+    const s = Math.max(w / vid.videoWidth, h / vid.videoHeight);
+    const dw = vid.videoWidth * s, dh = vid.videoHeight * s;
+    thCx.drawImage(vid, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    applyPixelFilter(thCx, w, h, S.filter, S.filterIntensity);
+  } else {
+    thCx.fillStyle = '#1b202c'; thCx.fillRect(0, 0, w, h);
+  }
+  const g = thCx.createLinearGradient(0, h * .35, 0, h);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)');
+  thCx.fillStyle = g; thCx.fillRect(0, 0, w, h);
+
+  const l1 = ($('thumb-line1').value || '').trim();
+  const l2 = ($('thumb-line2').value || '').trim();
+  const pal = {'red-white':['#ef4444','#ffffff'], 'green-black':['#22c55e','#0b0f14']}[$('thumb-badge-theme').value] || ['#ffb020','#0b0f14'];
+
+  if (l1) {
+    thCx.font = '900 48px system-ui,"Noto Sans Thai",sans-serif';
+    const bw = Math.min(w - 60, thCx.measureText(l1).width + 48), bh = 68, bx = (w - bw) / 2, by = h - 185;
+    thCx.fillStyle = pal[0]; thCx.beginPath(); thCx.roundRect(bx, by, bw, bh, 12); thCx.fill();
+    thCx.fillStyle = pal[1]; thCx.textAlign = 'center'; thCx.textBaseline = 'middle';
+    thCx.fillText(l1, w / 2, by + bh / 2 + 2, bw - 24);
+  }
+  if (l2) {
+    thCx.font = '900 62px system-ui,"Noto Sans Thai",sans-serif';
+    thCx.textAlign = 'center'; thCx.textBaseline = 'alphabetic';
+    thCx.lineWidth = 10; thCx.strokeStyle = '#000'; thCx.strokeText(l2, w / 2, h - 42, w - 60);
+    thCx.fillStyle = '#fff'; thCx.fillText(l2, w / 2, h - 42, w - 60);
+  }
 }
-$('grab-frame-btn').onclick = () => {
-  if (!vid.videoWidth) return $('thumb-status').textContent = 'เลือกวิดีโอในแท็บ “ตัดต่อ & เสียง” ก่อน แล้วเลื่อนไปเฟรมที่ต้องการ';
-  const b = base.getContext('2d'), s = Math.max(1280/vid.videoWidth, 720/vid.videoHeight), dw = vid.videoWidth*s, dh = vid.videoHeight*s;
-  b.filter = FILTERS[S.filter]; b.drawImage(vid, (1280-dw)/2, (720-dh)/2, dw, dh); b.filter = 'none';
-  hasBase = true; renderThumb(); $('thumb-status').textContent = 'ดึงภาพที่ ' + fmt(vid.currentTime) + ' แล้ว';
+$('grab-frame-btn').onclick = () => drawThumb(true);
+$('render-thumb-btn').onclick = () => drawThumb(Boolean(vid.videoWidth));
+$('thumb-badge-theme').onchange = () => drawThumb(Boolean(vid.videoWidth));
+$('mobile-size-btn').onclick = () => {
+  miniFeed = !miniFeed;
+  $('thumb-box').classList.toggle('feed-mini', miniFeed);
+  $('mobile-size-btn').textContent = 'ขนาดฟีดมือถือ: ' + (miniFeed ? 'ย่อจริง' : 'ปกติ');
 };
-['thumb-line1', 'thumb-line2'].forEach(id => $(id).oninput = renderThumb);
-$('thumb-badge-theme').onchange = $('render-thumb-btn').onclick = renderThumb;
-$('mobile-size-btn').onclick = e => { const mini = $('thumb-box').classList.toggle('feed-mini'); e.target.textContent = 'ขนาดฟีดมือถือ: ' + (mini ? 'ย่อ' : 'ปกติ'); };
-$('download-thumb-btn').onclick = () => { renderThumb(); tc.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'thumbnail-' + Date.now() + '.png'; a.click(); }, 'image/png'); };
+$('download-thumb-btn').onclick = () => {
+  const a = document.createElement('a');
+  a.download = 'thumbnail-' + Date.now() + '.png';
+  a.href = thCv.toDataURL('image/png');
+  a.click();
+};
 
-/* ---------- tabs ---------- */
-document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === b.dataset.tab));
-  window.scrollTo(0, 0);
+document.querySelectorAll('.nav-btn').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  $(btn.dataset.tab).classList.add('active');
 });
 
-syncUI(); renderPresets(); renderThumb(); frame();
+renderMarkers();
+renderPresets();
+syncUI();
+drawThumb(false);
+frame();
 </script>
 </body>
 </html>
