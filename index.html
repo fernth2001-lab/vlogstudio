@@ -5,16 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vlog Studio Easy</title>
 <style>
-:root{--bg:#101216;--card:#191d24;--c2:#232833;--tx:#f6f8fb;--mu:#9aa3b2;--ac:#ff5a36;--ok:#22c55e;--bd:#2e3545;color-scheme:dark}
+:root{
+  --bg:#fff5f8;
+  --card:#ffffff;
+  --c2:#ffeaf1;
+  --tx:#3b1d2a;
+  --mu:#8a5a6e;
+  --ac:#ec4899;
+  --ac-dark:#db2777;
+  --ok:#16a34a;
+  --warn:#d97706;
+  --bd:#f9c5d8;
+  color-scheme:light;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"CustomCaptionFont",system-ui,"Noto Sans Thai",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(82px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:20;background:#101216f2;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;font-size:17px}
-.pill{font-size:12px;background:var(--c2);border:1px solid var(--bd);padding:4px 10px;border-radius:99px;color:var(--mu)}
+header{position:sticky;top:0;z-index:20;background:#ffffffeb;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:17px;color:var(--ac-dark)}
+.pill{font-size:12px;background:var(--c2);border:1px solid var(--bd);padding:4px 10px;border-radius:99px;color:var(--ac-dark);font-weight:600}
 main{padding:14px;max-width:640px;margin:auto}
 .panel{display:none}.panel.active{display:block}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
-.preview-wrap{position:relative;background:#050608;border-radius:14px;overflow:hidden;border:1px solid var(--bd);margin:0 auto;touch-action:none}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(236,72,153,.07)}
+.preview-wrap{position:relative;background:#1f1218;border-radius:14px;overflow:hidden;border:2px solid var(--bd);margin:0 auto;touch-action:none}
 .r-9-16{height:min(54vh,390px);aspect-ratio:9/16}
 .r-16-9{width:100%;aspect-ratio:16/9}
 .feed-mini{width:240px}
@@ -25,34 +37,34 @@ canvas{width:100%;height:100%;display:block}
 .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 button,.file-btn{border:1px solid var(--bd);background:var(--c2);color:var(--tx);padding:11px 12px;border-radius:12px;font:600 13px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;flex:1}
 button:active,.file-btn:active{transform:scale(.98)}
-.primary{background:var(--ac);border-color:var(--ac);color:#fff}
-.ok-btn{background:#22c55e22;border-color:#22c55e66;color:#86efac}
-.warn-btn{background:#ffb02022;border-color:#ffb02066;color:#ffd176}
+.primary{background:linear-gradient(135deg,#f472b6,#ec4899);border-color:#ec4899;color:#fff;box-shadow:0 3px 10px rgba(236,72,153,.25)}
+.ok-btn{background:#dcfce7;border-color:#86efac;color:#15803d}
+.warn-btn{background:#fff0f6;border-color:#f472b6;color:#be185d}
 .chip.active{background:var(--ac);border-color:var(--ac);color:#fff}
 .sm{min-height:36px;padding:6px 10px;font-size:12px;flex:0 0 auto}
-.emo-tap{min-height:44px;padding:6px 10px;font-size:22px;flex:0 0 auto}
-.del{background:#ef444422;border-color:#ef444455;color:#fca5a5}
-button:disabled{opacity:.4}
+.emo-tap{min-height:44px;padding:6px 10px;font-size:22px;flex:0 0 auto;background:#fff}
+.del{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+button:disabled{opacity:.45}
 input[type=file]{display:none}
-input[type=text],input[type=number],input[type=color],select{width:100%;background:var(--c2);color:var(--tx);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;font-size:14px;margin-top:6px;font-family:inherit}
+input[type=text],input[type=number],input[type=color],select{width:100%;background:#fff8fb;color:var(--tx);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;font-size:14px;margin-top:6px;font-family:inherit}
 input[type=color]{padding:4px 8px;height:42px}
-.lbl{font-size:12px;color:var(--mu)}
+.lbl{font-size:12px;color:var(--mu);font-weight:600}
 input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
-.box-item{display:flex;justify-content:space-between;align-items:center;background:var(--c2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;gap:8px}
-.box-item.active{border-color:var(--ac)}
+.box-item{display:flex;justify-content:space-between;align-items:center;background:#fff8fb;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;gap:8px}
+.box-item.active{border-color:var(--ac);background:var(--c2)}
 .box-item.cut{opacity:.45}
 .box-item.cut b,.box-item.cut .sub{text-decoration:line-through}
 .sub{font-size:12px;color:var(--mu);margin-top:2px;word-break:break-all}
-.status{font-size:12px;color:var(--mu);margin-top:10px;line-height:1.5}
-.dl{display:block;margin-top:10px;padding:13px;text-align:center;background:var(--ok);color:#061109;border-radius:12px;font-weight:800;text-decoration:none;font-size:14px}
+.status{font-size:12px;color:var(--mu);margin-top:10px;line-height:1.5;background:#fff8fb;padding:8px 10px;border-radius:10px;border:1px dashed var(--bd)}
+.dl{display:block;margin-top:10px;padding:13px;text-align:center;background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;border-radius:12px;font-weight:800;text-decoration:none;font-size:14px;box-shadow:0 4px 14px rgba(219,39,119,.28)}
 .sub-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .sub-tabs button{flex:1 0 auto;min-height:40px;padding:8px 10px;font-size:12px}
 .sub-panel{display:none;margin-top:10px}.sub-panel.active{display:block}
-.emo-img{width:32px;height:32px;object-fit:contain;border-radius:8px;background:#0f1115;border:1px solid var(--bd)}
-.hook-box{background:var(--c2);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.55}
-.bottom-nav{position:fixed;inset:auto 0 0 0;background:#14171ef5;backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(3,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
-.nav-btn{background:transparent;border:0;border-radius:0;color:var(--mu);padding:14px 6px;font-size:12px}
-.nav-btn.active{color:var(--ac);background:#ff5a3614}
+.emo-img{width:32px;height:32px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--bd)}
+.hook-box{background:#fff8fb;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.55}
+.bottom-nav{position:fixed;inset:auto 0 0 0;background:#fffffff5;backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(3,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{background:transparent;border:0;border-radius:0;color:var(--mu);padding:14px 6px;font-size:12px;font-weight:700}
+.nav-btn.active{color:var(--ac-dark);background:#ffeaf1}
 </style>
 </head>
 <body>
@@ -100,12 +112,12 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
       <div id="sub-emo" class="sub-panel active">
         <div class="lbl" style="margin-top:4px">แตะอีโมจิเพื่อแปะลงจอทันที (ค้าง 3 วิ · ลากย้ายได้เลย)</div>
         <div class="row" id="quick-emojis" style="margin-top:6px">
-          <button class="emo-tap" data-qemo="🔥">🔥</button>
+          <button class="emo-tap" data-qemo="🌸">🌸</button>
           <button class="emo-tap" data-qemo="✨">✨</button>
+          <button class="emo-tap" data-qemo="💖">💖</button>
           <button class="emo-tap" data-qemo="😂">😂</button>
-          <button class="emo-tap" data-qemo="❤️">❤️</button>
-          <button class="emo-tap" data-qemo="👏">👏</button>
-          <button class="emo-tap" data-qemo="💡">💡</button>
+          <button class="emo-tap" data-qemo="🔥">🔥</button>
+          <button class="emo-tap" data-qemo="🎀">🎀</button>
           <label class="file-btn warn-btn sm">+ รูปอีโมจิ<input type="file" id="emoji-input" accept="image/*" multiple></label>
         </div>
         <div id="emoji-lib"></div>
@@ -165,7 +177,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
           <input type="range" id="fi-range" min="0" max="100" value="85">
         </label>
         <div class="row">
-          <label class="file-btn">+ เลือกเพลง BGM<input type="file" id="bgm-input" accept="audio/*"></label>
+          <label class="file-btn warn-btn">+ เลือกเพลง BGM<input type="file" id="bgm-input" accept="audio/*"></label>
         </div>
         <label class="lbl">เสียงคลิป: <span id="vv-val">100%</span>
           <input type="range" id="vv-range" min="0" max="150" value="100">
@@ -382,14 +394,3 @@ function pt(ev) {
 cv.addEventListener('pointerdown', ev => {
   const {x, y} = pt(ev), cur = vid.currentTime || 0;
   for (let i = placed.length - 1; i >= 0; i--) {
-    const p = placed[i];
-    if (cur >= p.start && cur <= p.end && Math.abs(x - p.x) <= p.size*.7 && Math.abs(y - p.y) <= p.size*.7) {
-      dragEmo = p; cv.setPointerCapture(ev.pointerId); break;
-    }
-  }
-});
-cv.addEventListener('pointermove', ev => {
-  if (!dragEmo) return;
-  const {x, y} = pt(ev);
-  dragEmo.x = Math.max(dragEmo.size/2, Math.min(cv.width - dragEmo.size/2, x));
-  dragEmo.y = Math.max(dragEmo.size/2, Math.min(cv.heig
