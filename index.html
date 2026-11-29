@@ -865,6 +865,7 @@ function drawOverlayTracks(ctx2d,cur,w,h){
   });
 }
 function syncOverlayPlayback(cur){
+  if(vid.paused){overlayTracks.forEach(t=>t.el.pause());return;}
   overlayTracks.forEach(t=>{
     const should=t.enabled&&cur>=t.start&&cur<=t.end;
     if(!should){if(!t.el.paused)t.el.pause();return;}
