@@ -52,6 +52,10 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
 .nav-btn{background:transparent;border:0;border-radius:0;color:#64748b;padding:13px 6px;font-size:12px;font-weight:750}.nav-btn.active{color:var(--ac-dark);background:#eef2ff}
 @media(min-width:600px){main{padding:22px 18px}.card{padding:20px}.r-9-16{height:min(62vh,520px)}}
 @media(max-width:380px){main{padding:10px}.card{padding:12px}.grid-3{gap:5px}.grid-3 input{padding:9px 7px}.row{gap:6px}button,.file-btn{padding:10px 9px;font-size:12px}}
+.thumb-portrait{width:min(100%,360px);height:auto;aspect-ratio:9/16}
+.thumb-landscape{width:100%;height:auto;aspect-ratio:16/9}
+#thumb-canvas{width:100%;height:100%;object-fit:contain}
+
 
 
 :root{--bg:#f7f8fc;--card:#fff;--c2:#f1efff;--tx:#20243a;--mu:#747b91;--ac:#7565df;--ac-dark:#5948c6;--bd:#e7e8f1}
@@ -191,9 +195,14 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
           </label>
         </div>
         <div class="grid-2">
-          <label class="lbl">ขนาด (px)<input type="number" id="cap-size" min="16" max="80" value="28"></label>
+          <label class="lbl">ขนาด (px)<input type="number" id="cap-size" min="14" max="100" value="32"></label>
           <label class="lbl">สีตัวอักษร<input type="color" id="cap-color" value="#ffffff"></label>
         </div>
+        <div class="grid-2">
+          <label class="lbl">ตำแหน่งแนวนอน <span id="cap-x-val">50%</span><input type="range" id="cap-x" min="5" max="95" value="50"></label>
+          <label class="lbl">ตำแหน่งแนวตั้ง <span id="cap-y-val">85%</span><input type="range" id="cap-y" min="5" max="95" value="85"></label>
+        </div>
+        <div class="help-note">ปรับตำแหน่งได้ละเอียด และระบบจะตัดข้อความเป็นหลายบรรทัดโดยไม่บีบตัวอักษร</div>
         <div class="row">
           <button id="add-cap-btn" class="primary" type="button">+ เพิ่มแคปชั่น</button>
         </div>
@@ -244,6 +253,14 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
       <label class="lbl" style="display:block;margin-top:8px">จุดพีค 3 วินาทีแรก
         <input type="text" id="hook-hi" placeholder="เช่น เล่าเรื่องจริงกระชับ ไม่ยืดเยื้อ">
       </label>
+      <div class="grid-2">
+        <label class="lbl">ตำแหน่งฮุก<select id="hook-pos"><option value="top">ด้านบน</option><option value="center">ตรงกลาง</option><option value="bottom">ด้านล่าง</option></select></label>
+        <label class="lbl">ขนาดตัวอักษร<input id="hook-size" type="number" min="14" max="100" value="34"></label>
+      </div>
+      <div class="grid-2">
+        <label class="lbl">แนวนอน <span id="hook-x-val">50%</span><input id="hook-x" type="range" min="5" max="95" value="50"></label>
+        <label class="lbl">แนวตั้ง <span id="hook-y-val">18%</span><input id="hook-y" type="range" min="5" max="95" value="18"></label>
+      </div>
       <div class="row">
         <button id="gen-hook-btn" class="primary" type="button">สร้างฮุก 3 วิ</button>
       </div>
@@ -255,6 +272,11 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
   <section id="tab-thumb" class="panel">
     <div class="card">
       <div class="row" style="margin-top:0">
+        <button type="button" class="chip active" id="thumb-916">9:16 แนวตั้ง</button>
+        <button type="button" class="chip" id="thumb-169">16:9 แนวนอน</button>
+      </div>
+      <div class="help-note" id="thumb-ratio-note">ปกแนวตั้ง 9:16 · 1080 × 1920 px</div>
+      <div class="row">
         <button id="grab-thumb-btn" class="warn-btn" type="button">ดึงภาพจากเฟรมปัจจุบัน</button>
         <button id="mini-thumb-btn" class="sm" type="button">ย่อดูฟีดมือถือ</button>
       </div>
@@ -268,8 +290,8 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
         <button id="draw-thumb-btn" class="primary" type="button">อัปเดตปก</button>
         <button id="dl-thumb-btn" class="ok-btn" type="button">บันทึก PNG</button>
       </div>
-      <div class="preview-wrap r-16-9" id="thumb-wrap" style="margin-top:12px">
-        <canvas id="thumb-canvas" width="960" height="540"></canvas>
+      <div class="preview-wrap thumb-portrait" id="thumb-wrap" style="margin-top:12px">
+        <canvas id="thumb-canvas" width="1080" height="1920"></canvas>
       </div>
     </div>
   </section>
@@ -482,12 +504,15 @@ $('vv-range').oninput = e => { voiceVol = e.target.value / 100; $('vv-val').text
 $('bv-range').oninput = e => { bgmVol = e.target.value / 100; $('bv-val').textContent = e.target.value + '%'; if (gB) gB.gain.value = bgmVol; };
 
 /* Captions */
+$('cap-x').oninput=()=> $('cap-x-val').textContent=$('cap-x').value+'%';
+$('cap-y').oninput=()=> $('cap-y-val').textContent=$('cap-y').value+'%';
 $('add-cap-btn').onclick = () => {
   const text = ($('cap-text').value || '').trim(); if (!text) return say('พิมพ์แคปชั่นก่อนครับ');
   const start = Math.max(0, +$('cap-start').value || 0);
   const end = Math.max(start + .3, +$('cap-end').value || (start + 3));
-  const size = Math.max(16, Math.min(80, +$('cap-size').value || 28));
-  captions.push({id: ++capId, text, start, end, size, color: $('cap-color').value, pos: $('cap-pos').value});
+  const size = Math.max(14, Math.min(100, +$('cap-size').value || 32));
+  const pos=$('cap-pos').value, defaultY=pos==='top'?15:pos==='center'?50:85;
+  captions.push({id: ++capId, text, start, end, size, color: $('cap-color').value, pos, x:+$('cap-x').value/100, y:(pos==='bottom'||pos==='top'||pos==='center')?defaultY/100:+$('cap-y').value/100});
   $('cap-text').value = ''; renderCaptions();
 };
 function renderCaptions() {
@@ -495,16 +520,21 @@ function renderCaptions() {
     `<div class="box-item"><div><b>${c.text.replace(/</g,'&lt;')}</b><div class="sub">${c.start.toFixed(1)}s–${c.end.toFixed(1)}s · ${c.pos}</div></div><button class="del sm" type="button" data-cdel="${c.id}">ลบ</button></div>`).join('');
 }
 $('captions-list').onclick = e => { if (e.target.dataset.cdel) { captions = captions.filter(c => c.id != e.target.dataset.cdel); renderCaptions(); } };
-function drawCaps(ctx2d, w, h, cur) {
-  captions.filter(c => !c.plusStyle && cur >= c.start && cur <= c.end).forEach(c => {
-    ctx2d.save(); ctx2d.font = `800 ${c.size}px ${fontFamily}`;
-    ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
-    const y = c.pos === 'top' ? Math.max(44, c.size + 20) : c.pos === 'center' ? h * .5 : h - Math.max(60, c.size + 38);
-    const tw = Math.min(w - 32, ctx2d.measureText(c.text).width);
-    ctx2d.fillStyle = 'rgba(236,72,153,.88)';
-    ctx2d.beginPath(); ctx2d.roundRect((w - tw - 28)/2, y - c.size*.68, tw + 28, c.size*1.36, 12); ctx2d.fill();
-    ctx2d.fillStyle = c.color; ctx2d.fillText(c.text, w/2, y, w - 36); ctx2d.restore();
-  });
+function wrapCanvasText(ctx2d,text,maxWidth){
+  const words=String(text).split(/\s+/),lines=[];let line='';
+  words.forEach(word=>{const test=line?line+' '+word:word;if(line&&ctx2d.measureText(test).width>maxWidth){lines.push(line);line=word;}else line=test;});
+  if(line)lines.push(line);return lines.length?lines:[''];
+}
+function drawCaps(ctx2d,w,h,cur){
+ captions.filter(c=>!c.plusStyle&&cur>=c.start&&cur<=c.end).forEach(c=>{
+  ctx2d.save();const size=Math.max(14,Math.min(100,Number(c.size)||32));ctx2d.font=`800 ${size}px ${fontFamily}`;ctx2d.textAlign='center';ctx2d.textBaseline='middle';
+  const lines=wrapCanvasText(ctx2d,c.text,w*.84),lineH=size*1.22,totalH=lines.length*lineH;
+  const x=(Number.isFinite(c.x)?c.x:.5)*w,y=(Number.isFinite(c.y)?c.y:(c.pos==='top'?.15:c.pos==='center'?.5:.85))*h;
+  const widest=Math.min(w*.88,Math.max(...lines.map(t=>ctx2d.measureText(t).width))),boxW=widest+size*.8;
+  ctx2d.fillStyle='rgba(30,25,55,.78)';ctx2d.beginPath();ctx2d.roundRect(Math.max(4,x-boxW/2),y-totalH/2-size*.2,Math.min(w-8,boxW),totalH+size*.4,Math.max(8,size*.25));ctx2d.fill();
+  ctx2d.fillStyle=c.color||'#fff';lines.forEach((line,i)=>ctx2d.fillText(line,x,y-totalH/2+lineH*(i+.5)));
+  ctx2d.restore();
+ });
 }
 
 /* Split & Cut Segments */
@@ -645,36 +675,34 @@ $('gen-hook-btn').onclick = () => {
   ];
   $('hook-list').innerHTML = items.map((txt, i) =>
     `<div class="hook-box"><div>${txt}</div><div class="row"><button class="sm primary" type="button" data-huse="${i}">ใส่เป็นแคปชั่น 0–3.5s</button></div></div>`).join('');
+  $('hook-x').oninput=()=> $('hook-x-val').textContent=$('hook-x').value+'%';
+  $('hook-y').oninput=()=> $('hook-y-val').textContent=$('hook-y').value+'%';
   $('hook-list').onclick = e => {
-    const b = e.target.closest('[data-huse]'); if (!b) return;
-    captions.push({id: ++capId, text: items[+b.dataset.huse].split('"')[1] || items[+b.dataset.huse], start: 0, end: 3.5, size: 28, color: '#ffffff', pos: 'top'});
-    renderCaptions(); $('sub-tabs').querySelector('[data-sub="sub-cap"]').click();
-    switchMainTab('tab-main'); say('ส่งฮุกไปเป็นแคปชั่นต้นคลิปแล้ว');
+    const b=e.target.closest('[data-huse]');if(!b)return;
+    const pos=$('hook-pos').value,defaultY=pos==='top'?18:pos==='center'?50:82;
+    captions.push({id:++capId,text:items[+b.dataset.huse].split('"')[1]||items[+b.dataset.huse],start:0,end:3.5,size:Math.max(14,Math.min(100,+$('hook-size').value||34)),color:'#ffffff',pos,x:+$('hook-x').value/100,y:defaultY/100});
+    renderCaptions();$('sub-tabs').querySelector('[data-sub="sub-cap"]').click();switchMainTab('tab-main');say('ส่งฮุกไปเป็นแคปชั่นแล้ว ปรับตำแหน่งและขนาดได้');
   };
 };
 
 /* Thumbnail */
 const thCv = $('thumb-canvas'), thCx = thCv.getContext('2d', {willReadFrequently:true});
+let thumbRatio='9:16';
+function setThumbRatio(r){
+ thumbRatio=r;const portrait=r==='9:16';thCv.width=portrait?1080:1920;thCv.height=portrait?1920:1080;
+ $('thumb-wrap').className='preview-wrap '+(portrait?'thumb-portrait':'thumb-landscape');
+ $('thumb-916').classList.toggle('active',portrait);$('thumb-169').classList.toggle('active',!portrait);
+ $('thumb-ratio-note').textContent=portrait?'ปกแนวตั้ง 9:16 · 1080 × 1920 px':'ปกแนวนอน 16:9 · 1920 × 1080 px';drawThumb(Boolean(vid.videoWidth));
+}
+$('thumb-916').onclick=()=>setThumbRatio('9:16');$('thumb-169').onclick=()=>setThumbRatio('16:9');
 function drawThumb(fromVid) {
-  const w = thCv.width, h = thCv.height;
-  thCx.clearRect(0, 0, w, h);
-  if (fromVid && vid.videoWidth) {
-    const s = Math.max(w/vid.videoWidth, h/vid.videoHeight);
-    thCx.drawImage(vid, (w - vid.videoWidth*s)/2, (h - vid.videoHeight*s)/2, vid.videoWidth*s, vid.videoHeight*s);
-    applyFilter(thCx, w, h); drawEmojis(thCx, vid.currentTime || 0);
-  } else { thCx.fillStyle = '#ffeaf1'; thCx.fillRect(0, 0, w, h); }
-  const l1 = ($('th-l1').value || '').trim(), l2 = ($('th-l2').value || '').trim();
-  if (l1) {
-    thCx.font = `900 46px ${fontFamily}`; thCx.textAlign = 'center'; thCx.textBaseline = 'middle';
-    const bw = Math.min(w - 60, thCx.measureText(l1).width + 44);
-    thCx.fillStyle = '#ec4899'; thCx.beginPath(); thCx.roundRect((w-bw)/2, h-180, bw, 64, 14); thCx.fill();
-    thCx.fillStyle = '#ffffff'; thCx.fillText(l1, w/2, h-148, bw-20);
-  }
-  if (l2) {
-    thCx.font = `900 58px ${fontFamily}`; thCx.textAlign = 'center'; thCx.textBaseline = 'alphabetic';
-    thCx.lineWidth = 9; thCx.strokeStyle = '#3b1d2a'; thCx.strokeText(l2, w/2, h-42, w-60);
-    thCx.fillStyle = '#ffffff'; thCx.fillText(l2, w/2, h-42, w-60);
-  }
+ const w=thCv.width,h=thCv.height;thCx.clearRect(0,0,w,h);
+ if(fromVid&&vid.videoWidth){const scale=Math.max(w/vid.videoWidth,h/vid.videoHeight);thCx.drawImage(vid,(w-vid.videoWidth*scale)/2,(h-vid.videoHeight*scale)/2,vid.videoWidth*scale,vid.videoHeight*scale);applyFilter(thCx,w,h);drawEmojis(thCx,vid.currentTime||0);}
+ else{thCx.fillStyle='#ffeaf1';thCx.fillRect(0,0,w,h);}
+ const l1=($('th-l1').value||'').trim(),l2=($('th-l2').value||'').trim(),portrait=thumbRatio==='9:16';
+ const fs1=portrait?88:76,fs2=portrait?104:92,baseY=portrait?h-340:h-180;
+ if(l1){thCx.font=`900 ${fs1}px ${fontFamily}`;thCx.textAlign='center';thCx.textBaseline='middle';const lines=wrapCanvasText(thCx,l1,w*.82),lineH=fs1*1.15,bw=Math.min(w*.9,Math.max(...lines.map(t=>thCx.measureText(t).width))+54),bh=lines.length*lineH+40;thCx.fillStyle='#ec4899';thCx.beginPath();thCx.roundRect((w-bw)/2,baseY-bh/2,bw,bh,22);thCx.fill();thCx.fillStyle='#fff';lines.forEach((line,i)=>thCx.fillText(line,w/2,baseY-bh/2+20+lineH*(i+.5)));}
+ if(l2){thCx.font=`900 ${fs2}px ${fontFamily}`;thCx.textAlign='center';thCx.textBaseline='middle';const lines=wrapCanvasText(thCx,l2,w*.86),lineH=fs2*1.12,y=portrait?h-110:h-75;thCx.lineWidth=12;thCx.strokeStyle='#3b1d2a';thCx.fillStyle='#fff';lines.forEach((line,i)=>{const yy=y-(lines.length-1)*lineH/2+i*lineH;thCx.strokeText(line,w/2,yy,w*.9);thCx.fillText(line,w/2,yy,w*.9);});}
 }
 $('grab-thumb-btn').onclick = () => drawThumb(true);
 $('draw-thumb-btn').onclick = () => drawThumb(Boolean(vid.videoWidth));
