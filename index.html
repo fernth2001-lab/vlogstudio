@@ -85,6 +85,44 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
 @media(min-width:700px){main{padding:22px 20px}.hero-v2{padding:22px}.step-pill{font-size:12px}}
 
 .pip-hidden{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}.plus-note{font-size:11px;color:#77718e;line-height:1.5;margin-top:6px}.plus-preview{white-space:pre-wrap;background:#f5f2ff;padding:10px;border-radius:12px;margin-top:8px;font-size:13px}
+/* Mobile-first editing workspace refresh */
+:root{--bg:#101116;--card:#1b1d25;--tx:#f4f5f8;--mu:#a7adbb;--bd:#303441;--ac:#a78bfa;--ac-dark:#c4b5fd}
+body{background:#101116;color:#f4f5f8;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{background:rgba(20,21,27,.96);border-color:#303441;box-shadow:0 5px 20px #0005}
+h1{color:#fff;font-size:16px;letter-spacing:.1px}
+main{max-width:720px;padding:12px 10px}
+.hero-v2{padding:12px 14px;background:#1b1d25;border-color:#303441;margin-bottom:10px}
+.hero-v2 h2{font-size:15px;color:#fff}.hero-v2 p{font-size:11px;color:#a7adbb}
+.step-row{display:none}
+.card{background:#1b1d25;border-color:#303441;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 8px 24px #0002}
+.tool-head{color:#f4f5f8;font-size:13px}
+.help-note,.sub,.lbl{color:#a7adbb}
+button,.file-btn{background:#252833;color:#e9eaf0;border-color:#3a3e4c;border-radius:11px;min-height:42px;font-size:12px;padding:9px 11px}
+button:hover,.file-btn:hover{background:#303443;border-color:#575d70}
+.primary{background:#8b72e8;border-color:#8b72e8;color:#fff}.primary:hover{background:#765bd5}
+.ok-btn{background:#183d30;border-color:#27664d;color:#9ce4bd}
+.warn-btn{background:#42321e;border-color:#73552a;color:#f4d39b}
+.del{background:#42232c;border-color:#733644;color:#ffb7c5}
+.chip.active,.nav-btn.active{background:#8b72e8;color:#fff;border-color:#8b72e8}
+input[type=text],input[type=number],input[type=color],select,textarea{background:#14161d;color:#f4f5f8;border-color:#3a3e4c;border-radius:10px}
+.status{background:#222530;border-color:#3a3e4c;color:#d1d5e0}
+.hook-box,.ai-result{background:#222530;border-color:#3a3e4c;color:#f4f5f8}
+.sub-tabs{display:none}
+.sub-panel{display:none!important}
+.workspace-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;position:sticky;top:58px;z-index:15;background:#101116;padding:7px 0;margin:0 0 9px}
+.workspace-tab{flex-direction:column;gap:3px;min-height:56px;padding:6px 2px;font-size:10px;border-radius:10px;background:#1b1d25}
+.workspace-tab .ico{font-size:18px;line-height:1.1}
+.workspace-panel{display:none!important}
+.workspace-panel.workspace-active{display:block!important}
+#sub-emo,#sub-cap,#sub-fx{display:none!important}
+#preview-wrap{border:1px solid #3a3e4c;background:#08090c}
+.preview-wrap.r-9-16{height:min(48vh,390px);aspect-ratio:9/16}
+#segments-list .box-item{background:#222530;border-color:#3a3e4c}
+#queue-list .box-item{background:#222530;border-color:#3a3e4c}
+.bottom-nav{background:#171920;border-color:#303441}
+.nav-btn{color:#a7adbb}
+@media(max-width:380px){main{padding:8px}.card{padding:10px}.workspace-tab{font-size:9px}.workspace-tab .ico{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -139,13 +177,40 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
         <button class="chip" type="button" data-sub="sub-fx">สี &amp; เสียงเพลง</button>
       </div>
 
-<div class="card" id="studio-plus-v3"><div class="tool-head">ภาพซ้อนภาพ (PiP)</div><label class="file-btn warn-btn" for="pip-file">+ เลือกคลิปภาพซ้อน</label><input id="pip-file" type="file" accept="video/*"><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาด<select id="pip-scale"><option value=".28">เล็ก</option><option value=".36" selected>กลาง</option><option value=".46">ใหญ่</option></select></label></div><button id="pip-clear" class="del sm">นำภาพซ้อนออก</button><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
-<div class="card"><div class="tool-head">ซับไตเติลแบบหลายบรรทัด</div><label class="lbl">หนึ่งบรรทัดต่อหนึ่งช่วงเวลา<textarea id="sub-batch" rows="4" placeholder="วันนี้พามาทำอาหารกันค่ะ&#10;เริ่มจากเตรียมวัตถุดิบ&#10;พร้อมเสิร์ฟแล้ว"></textarea></label><div class="grid-2"><label class="lbl">เวลาเริ่ม<input id="sub-start" type="number" value="0" min="0" step=".1"></label><label class="lbl">วินาทีต่อบรรทัด<input id="sub-dur" type="number" value="3" min=".5" step=".5"></label></div><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="sub-pos"><option value="bottom">ล่าง</option><option value="center">กลาง</option><option value="top">บน</option></select></label><label class="lbl">สไตล์<select id="sub-style"><option value="box">กล่อง</option><option value="outline">ขอบตัวอักษร</option><option value="highlight">ไฮไลต์</option></select></label></div><button id="sub-add" class="primary">สร้างซับตามเวลา</button><button id="sub-dictate">🎙️ พิมพ์ด้วยเสียง</button><div class="plus-note">การพิมพ์ด้วยเสียงใช้ไมโครโฟน ไม่ใช่การถอดเสียงจากไฟล์วิดีโออัตโนมัติ</div><div id="sub-status" class="plus-preview">พร้อมสร้างซับ</div></div>
-<div class="card"><div class="tool-head">AI Content Creator · ไอเดียและสคริปต์</div><label class="lbl">หัวข้อ<input id="cc-topic" type="text" placeholder="เรื่องที่อยากเล่า"></label><label class="lbl">แนวคอนเทนต์<select id="cc-type"><option value="viral">ไอเดียชวนหยุดดู</option><option value="story">Storytelling</option><option value="experiment">ทดลองสิ่งใหม่</option><option value="reaction">Reaction</option><option value="review">รีวิวและเล่าประสบการณ์</option></select></label><button id="cc-generate" class="primary">สร้างไอเดียและบท</button><div id="cc-result" class="plus-preview" hidden></div><button id="cc-copy" disabled>คัดลอก</button><button id="cc-captions" disabled>เพิ่มข้อความเป็นซับ</button><div class="plus-note">ใช้แม่แบบในเว็บ ยังไม่ได้เชื่อมต่อโมเดล AI และไม่รับประกันยอดวิว</div></div>
-<div class="card"><div class="tool-head">เสียงพากย์</div><label class="lbl">ข้อความทดลองเสียงอ่าน<textarea id="tts-text" rows="3"></textarea></label><button id="tts-speak" class="primary">ฟังเสียงอ่าน</button><button id="tts-stop">หยุด</button><div class="plus-note">ใช้เสียงอ่านที่มีในอุปกรณ์ เสียงอ่านนี้เป็นตัวอย่างฟัง ไม่ได้ฝังลงไฟล์ Export</div></div>
-<div class="card"><div class="tool-head">ชุดแต่งคลิปสำเร็จรูป</div><div class="row"><button data-vpreset="clean">Clean</button><button data-vpreset="soft">Soft</button><button data-vpreset="film">Film</button><button data-vpreset="bold">Bold</button></div><div class="grid-2"><label class="lbl">ทรานซิชัน<select id="v-transition"><option value="none">ไม่มี</option><option value="fade">Fade</option><option value="flash">Flash</option></select></label><label class="lbl">ความยาว (วิ)<input id="v-transition-duration" type="number" value=".35" min=".1" max="1.5" step=".1"></label></div><div class="plus-note">ชุดสำเร็จรูปปรับสีและรูปแบบซับไตเติล</div></div>
+<div class="workspace-tabs" role="tablist" aria-label="เครื่องมือตัดต่อ">
+<button class="workspace-tab active" data-workspace="edit"><span class="ico">✂️</span>ตัดต่อ</button>
+<button class="workspace-tab" data-workspace="text"><span class="ico">Ｔ</span>ข้อความ</button>
+<button class="workspace-tab" data-workspace="effects"><span class="ico">✦</span>เอฟเฟกต์</button>
+<button class="workspace-tab" data-workspace="audio"><span class="ico">♫</span>เสียง</button>
+<button class="workspace-tab" data-workspace="creator"><span class="ico">✧</span>ครีเอเตอร์</button>
+</div>
+<div class="card workspace-panel workspace-active" data-panel="edit">
+<div class="tool-head">🎞️ ไทม์ไลน์และคลิป</div>
+<div class="help-note">เลือกคลิปแล้วหั่นท่อน จัดลำดับ และแตะท่อนที่ต้องการแก้ไข</div>
+</div>
+<div class="card workspace-panel" data-panel="text">
+<div class="tool-head">Ｔ ข้อความและซับไตเติล</div>
+<div class="help-note">สร้างข้อความตามช่วงเวลา แก้ไขฟอนต์ ขนาด และตำแหน่งได้</div>
+</div>
+<div class="card workspace-panel" data-panel="effects">
+<div class="tool-head">✦ เอฟเฟกต์และฟิลเตอร์</div>
+<div class="help-note">เอฟเฟกต์ทำงานบนพรีวิวและวิดีโอ ไม่ต้องส่งภาพไปแก้ในแอปอื่น</div>
+</div>
+<div class="card workspace-panel" data-panel="audio">
+<div class="tool-head">♫ เสียงและเพลง</div>
+<div class="help-note">จัดการเสียงคลิป เพลงประกอบ และเสียงเอฟเฟกต์</div>
+</div>
+<div class="card workspace-panel" data-panel="creator">
+<div class="tool-head">✧ ผู้ช่วยคอนเทนต์</div>
+<div class="help-note">ร่างไอเดีย ฮุก และบทพูดสำหรับคลิป</div>
+</div>
+<div class="card workspace-panel" data-panel="effects" id="studio-plus-v3"><div class="tool-head">ภาพซ้อนภาพ (PiP)</div><label class="file-btn warn-btn" for="pip-file">+ เลือกคลิปภาพซ้อน</label><input id="pip-file" type="file" accept="video/*"><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาด<select id="pip-scale"><option value=".28">เล็ก</option><option value=".36" selected>กลาง</option><option value=".46">ใหญ่</option></select></label></div><button id="pip-clear" class="del sm">นำภาพซ้อนออก</button><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
+<div class="card workspace-panel" data-panel="text"><div class="tool-head">ซับไตเติลแบบหลายบรรทัด</div><label class="lbl">หนึ่งบรรทัดต่อหนึ่งช่วงเวลา<textarea id="sub-batch" rows="4" placeholder="วันนี้พามาทำอาหารกันค่ะ&#10;เริ่มจากเตรียมวัตถุดิบ&#10;พร้อมเสิร์ฟแล้ว"></textarea></label><div class="grid-2"><label class="lbl">เวลาเริ่ม<input id="sub-start" type="number" value="0" min="0" step=".1"></label><label class="lbl">วินาทีต่อบรรทัด<input id="sub-dur" type="number" value="3" min=".5" step=".5"></label></div><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="sub-pos"><option value="bottom">ล่าง</option><option value="center">กลาง</option><option value="top">บน</option></select></label><label class="lbl">สไตล์<select id="sub-style"><option value="box">กล่อง</option><option value="outline">ขอบตัวอักษร</option><option value="highlight">ไฮไลต์</option></select></label></div><button id="sub-add" class="primary">สร้างซับตามเวลา</button><button id="sub-dictate">🎙️ พิมพ์ด้วยเสียง</button><div class="plus-note">การพิมพ์ด้วยเสียงใช้ไมโครโฟน ไม่ใช่การถอดเสียงจากไฟล์วิดีโออัตโนมัติ</div><div id="sub-status" class="plus-preview">พร้อมสร้างซับ</div></div>
+<div class="card workspace-panel" data-panel="creator"><div class="tool-head">AI Content Creator · ไอเดียและสคริปต์</div><label class="lbl">หัวข้อ<input id="cc-topic" type="text" placeholder="เรื่องที่อยากเล่า"></label><label class="lbl">แนวคอนเทนต์<select id="cc-type"><option value="viral">ไอเดียชวนหยุดดู</option><option value="story">Storytelling</option><option value="experiment">ทดลองสิ่งใหม่</option><option value="reaction">Reaction</option><option value="review">รีวิวและเล่าประสบการณ์</option></select></label><button id="cc-generate" class="primary">สร้างไอเดียและบท</button><div id="cc-result" class="plus-preview" hidden></div><button id="cc-copy" disabled>คัดลอก</button><button id="cc-captions" disabled>เพิ่มข้อความเป็นซับ</button><div class="plus-note">ใช้แม่แบบในเว็บ ยังไม่ได้เชื่อมต่อโมเดล AI และไม่รับประกันยอดวิว</div></div>
+<div class="card workspace-panel" data-panel="audio"><div class="tool-head">เสียงพากย์</div><label class="lbl">ข้อความทดลองเสียงอ่าน<textarea id="tts-text" rows="3"></textarea></label><button id="tts-speak" class="primary">ฟังเสียงอ่าน</button><button id="tts-stop">หยุด</button><div class="plus-note">ใช้เสียงอ่านที่มีในอุปกรณ์ เสียงอ่านนี้เป็นตัวอย่างฟัง ไม่ได้ฝังลงไฟล์ Export</div></div>
+<div class="card workspace-panel" data-panel="effects"><div class="tool-head">ชุดแต่งคลิปสำเร็จรูป</div><div class="row"><button data-vpreset="clean">Clean</button><button data-vpreset="soft">Soft</button><button data-vpreset="film">Film</button><button data-vpreset="bold">Bold</button></div><div class="grid-2"><label class="lbl">ทรานซิชัน<select id="v-transition"><option value="none">ไม่มี</option><option value="fade">Fade</option><option value="flash">Flash</option></select></label><label class="lbl">ความยาว (วิ)<input id="v-transition-duration" type="number" value=".35" min=".1" max="1.5" step=".1"></label></div><div class="plus-note">ชุดสำเร็จรูปปรับสีและรูปแบบซับไตเติล</div></div>
       <!-- SUB 1: ONE-TAP EMOJI & SFX -->
-      <div id="sub-emo" class="sub-panel active">
+      <div id="sub-emo" class="sub-panel active workspace-panel" data-panel="effects">
         <div class="lbl" style="margin-top:4px">แตะอีโมจิเพื่อแปะลงจอทันที (ค้าง 3 วิ · ลากย้ายได้เลย)</div>
         <div class="row" id="quick-emojis" style="margin-top:6px">
           <button class="emo-tap" type="button" data-qemo="🌸">🌸</button>
@@ -154,13 +219,13 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
           <button class="emo-tap" type="button" data-qemo="😂">😂</button>
           <button class="emo-tap" type="button" data-qemo="🔥">🔥</button>
           <button class="emo-tap" type="button" data-qemo="🎀">🎀</button>
-          <label class="file-btn warn-btn sm" for="emoji-input">+ รูปอีโมจิ</label>
+          <label class="file-btn warn-btn sm" for="emoji-input">＋ เพิ่มรูป / สติกเกอร์</label>
           <input type="file" id="emoji-input" accept="image/*" multiple>
         </div>
         <div id="emoji-lib"></div>
         <div id="placed-emojis"></div>
 
-        <div class="lbl" style="display:block;margin-top:14px">กดเสียงเอฟเฟกต์ (SFX) เพื่อฟังและปักหมุดจุดนี้ทันที</div>
+        <div class="lbl" style="display:block;margin-top:14px">เอฟเฟกต์เสียง · แตะเพื่อวางบนไทม์ไลน์</div>
         <div class="row" style="margin-top:6px">
           <button class="primary" type="button" data-sfx="pop">🔊 Pop</button>
           <button class="primary" type="button" data-sfx="whoosh">🔊 Whoosh</button>
@@ -173,7 +238,7 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
       </div>
 
       <!-- SUB 2: FONT & CAPTION -->
-      <div id="sub-cap" class="sub-panel">
+      <div id="sub-cap" class="sub-panel workspace-panel" data-panel="text">
         <div class="row" style="margin-top:6px">
           <label class="file-btn warn-btn" for="font-input">+ โหลดฟอนต์ (.ttf/.otf/.woff2)</label>
           <input type="file" id="font-input" accept=".ttf,.otf,.woff,.woff2,font/*">
@@ -210,7 +275,7 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
       </div>
 
       <!-- SUB 3: COLOR & MUSIC -->
-      <div id="sub-fx" class="sub-panel">
+      <div id="sub-fx" class="sub-panel workspace-panel" data-panel="audio">
         <div class="row" id="filter-btns" style="margin-top:6px">
           <button type="button" data-filter="none" class="chip active sm">Original</button>
           <button type="button" data-filter="sunny" class="chip sm">Sunny</button>
@@ -334,6 +399,7 @@ $('bottom-nav').addEventListener('click', e => {
   if (b && b.dataset.tab) switchMainTab(b.dataset.tab);
 });
 
+document.querySelectorAll('.workspace-tab').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.workspace;document.querySelectorAll('.workspace-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.workspace-panel').forEach(p=>p.classList.toggle('workspace-active',p.dataset.panel===key));}));
 document.querySelectorAll('#sub-tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#sub-tabs button').forEach(x => x.classList.remove('active'));
   document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
