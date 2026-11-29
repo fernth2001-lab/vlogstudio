@@ -82,16 +82,17 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
       </div>
 
       <div class="row">
-        <label class="file-btn primary">เลือกคลิป<input type="file" id="video-input" accept="video/*" multiple></label>
-        <button id="play-btn">เล่น / หยุด</button>
-        <button id="ratio-btn" class="sm">9:16</button>
+        <label class="file-btn primary" for="video-input">เลือกคลิป</label>
+        <input type="file" id="video-input" accept="video/*" multiple>
+        <button id="play-btn" type="button">เล่น / หยุด</button>
+        <button id="ratio-btn" class="sm" type="button">9:16</button>
       </div>
 
       <div class="row">
-        <button id="split-btn" class="warn-btn">หั่นท่อนตรงนี้</button>
-        <button id="reset-seg-btn" class="sm">คืนท่อนเต็ม</button>
-        <button id="export-btn" class="ok-btn">Export วิดีโอ</button>
-        <button id="stop-export-btn" class="del sm" style="display:none">หยุด</button>
+        <button id="split-btn" class="warn-btn" type="button">หั่นท่อนตรงนี้</button>
+        <button id="reset-seg-btn" class="sm" type="button">คืนท่อนเต็ม</button>
+        <button id="export-btn" class="ok-btn" type="button">Export วิดีโอ</button>
+        <button id="stop-export-btn" class="del sm" type="button" style="display:none">หยุด</button>
       </div>
 
       <div id="segments-list"></div>
@@ -103,32 +104,34 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
     <!-- Collapsible Sub-sections -->
     <div class="card">
       <div class="sub-tabs" id="sub-tabs">
-        <button class="chip active" data-sub="sub-emo">อีโมจิ &amp; เอฟเฟกต์</button>
-        <button class="chip" data-sub="sub-cap">ฟอนต์ &amp; แคปชั่น</button>
-        <button class="chip" data-sub="sub-fx">สี &amp; เสียงเพลง</button>
+        <button class="chip active" type="button" data-sub="sub-emo">อีโมจิ &amp; เอฟเฟกต์</button>
+        <button class="chip" type="button" data-sub="sub-cap">ฟอนต์ &amp; แคปชั่น</button>
+        <button class="chip" type="button" data-sub="sub-fx">สี &amp; เสียงเพลง</button>
       </div>
 
       <!-- SUB 1: ONE-TAP EMOJI & SFX -->
       <div id="sub-emo" class="sub-panel active">
         <div class="lbl" style="margin-top:4px">แตะอีโมจิเพื่อแปะลงจอทันที (ค้าง 3 วิ · ลากย้ายได้เลย)</div>
         <div class="row" id="quick-emojis" style="margin-top:6px">
-          <button class="emo-tap" data-qemo="🌸">🌸</button>
-          <button class="emo-tap" data-qemo="✨">✨</button>
-          <button class="emo-tap" data-qemo="💖">💖</button>
-          <button class="emo-tap" data-qemo="😂">😂</button>
-          <button class="emo-tap" data-qemo="🔥">🔥</button>
-          <button class="emo-tap" data-qemo="🎀">🎀</button>
-          <label class="file-btn warn-btn sm">+ รูปอีโมจิ<input type="file" id="emoji-input" accept="image/*" multiple></label>
+          <button class="emo-tap" type="button" data-qemo="🌸">🌸</button>
+          <button class="emo-tap" type="button" data-qemo="✨">✨</button>
+          <button class="emo-tap" type="button" data-qemo="💖">💖</button>
+          <button class="emo-tap" type="button" data-qemo="😂">😂</button>
+          <button class="emo-tap" type="button" data-qemo="🔥">🔥</button>
+          <button class="emo-tap" type="button" data-qemo="🎀">🎀</button>
+          <label class="file-btn warn-btn sm" for="emoji-input">+ รูปอีโมจิ</label>
+          <input type="file" id="emoji-input" accept="image/*" multiple>
         </div>
         <div id="emoji-lib"></div>
         <div id="placed-emojis"></div>
 
         <div class="lbl" style="display:block;margin-top:14px">กดเสียงเอฟเฟกต์ (SFX) เพื่อฟังและปักหมุดจุดนี้ทันที</div>
         <div class="row" style="margin-top:6px">
-          <button class="primary" data-sfx="pop">🔊 Pop</button>
-          <button class="primary" data-sfx="whoosh">🔊 Whoosh</button>
-          <button class="primary" data-sfx="ding">🔊 Ding</button>
-          <label class="file-btn warn-btn sm">+ เสียง SFX<input type="file" id="sfx-file-input" accept="audio/*" multiple></label>
+          <button class="primary" type="button" data-sfx="pop">🔊 Pop</button>
+          <button class="primary" type="button" data-sfx="whoosh">🔊 Whoosh</button>
+          <button class="primary" type="button" data-sfx="ding">🔊 Ding</button>
+          <label class="file-btn warn-btn sm" for="sfx-file-input">+ เสียง SFX</label>
+          <input type="file" id="sfx-file-input" accept="audio/*" multiple>
         </div>
         <div id="custom-sfx-row" class="row" style="margin-top:6px"></div>
         <div id="markers-list"></div>
@@ -137,7 +140,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
       <!-- SUB 2: FONT & CAPTION -->
       <div id="sub-cap" class="sub-panel">
         <div class="row" style="margin-top:6px">
-          <label class="file-btn warn-btn">+ โหลดฟอนต์ (.ttf/.otf/.woff2)<input type="file" id="font-input" accept=".ttf,.otf,.woff,.woff2,font/*"></label>
+          <label class="file-btn warn-btn" for="font-input">+ โหลดฟอนต์ (.ttf/.otf/.woff2)</label>
+          <input type="file" id="font-input" accept=".ttf,.otf,.woff,.woff2,font/*">
         </div>
         <div class="sub" id="font-label">ฟอนต์ปัจจุบัน: ระบบเริ่มต้น</div>
 
@@ -160,7 +164,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
           <label class="lbl">สีตัวอักษร<input type="color" id="cap-color" value="#ffffff"></label>
         </div>
         <div class="row">
-          <button id="add-cap-btn" class="primary">+ เพิ่มแคปชั่น</button>
+          <button id="add-cap-btn" class="primary" type="button">+ เพิ่มแคปชั่น</button>
         </div>
         <div id="captions-list"></div>
       </div>
@@ -168,16 +172,17 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
       <!-- SUB 3: COLOR & MUSIC -->
       <div id="sub-fx" class="sub-panel">
         <div class="row" id="filter-btns" style="margin-top:6px">
-          <button data-filter="none" class="chip active sm">Original</button>
-          <button data-filter="sunny" class="chip sm">Sunny</button>
-          <button data-filter="pastel" class="chip sm">Pastel</button>
-          <button data-filter="vintage" class="chip sm">Film</button>
+          <button type="button" data-filter="none" class="chip active sm">Original</button>
+          <button type="button" data-filter="sunny" class="chip sm">Sunny</button>
+          <button type="button" data-filter="pastel" class="chip sm">Pastel</button>
+          <button type="button" data-filter="vintage" class="chip sm">Film</button>
         </div>
         <label class="lbl" style="display:block;margin-top:10px">ความเข้มฟิลเตอร์: <span id="fi-val">85%</span>
           <input type="range" id="fi-range" min="0" max="100" value="85">
         </label>
         <div class="row">
-          <label class="file-btn warn-btn">+ เลือกเพลง BGM<input type="file" id="bgm-input" accept="audio/*"></label>
+          <label class="file-btn warn-btn" for="bgm-input">+ เลือกเพลง BGM</label>
+          <input type="file" id="bgm-input" accept="audio/*">
         </div>
         <label class="lbl">เสียงคลิป: <span id="vv-val">100%</span>
           <input type="range" id="vv-range" min="0" max="150" value="100">
@@ -199,7 +204,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
         <input type="text" id="hook-hi" placeholder="เช่น เล่าเรื่องจริงกระชับ ไม่ยืดเยื้อ">
       </label>
       <div class="row">
-        <button id="gen-hook-btn" class="primary">สร้างฮุก 3 วิ</button>
+        <button id="gen-hook-btn" class="primary" type="button">สร้างฮุก 3 วิ</button>
       </div>
       <div id="hook-list"></div>
     </div>
@@ -209,8 +214,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
   <section id="tab-thumb" class="panel">
     <div class="card">
       <div class="row" style="margin-top:0">
-        <button id="grab-thumb-btn" class="warn-btn">ดึงภาพจากเฟรมปัจจุบัน</button>
-        <button id="mini-thumb-btn" class="sm">ย่อดูฟีดมือถือ</button>
+        <button id="grab-thumb-btn" class="warn-btn" type="button">ดึงภาพจากเฟรมปัจจุบัน</button>
+        <button id="mini-thumb-btn" class="sm" type="button">ย่อดูฟีดมือถือ</button>
       </div>
       <label class="lbl" style="display:block;margin-top:8px">พาดหัวบรรทัด 1
         <input type="text" id="th-l1" value="ห้ามพลาด!">
@@ -219,8 +224,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
         <input type="text" id="th-l2" value="ทริคนี้เห็นผลจริง">
       </label>
       <div class="row">
-        <button id="draw-thumb-btn" class="primary">อัปเดตปก</button>
-        <button id="dl-thumb-btn" class="ok-btn">บันทึก PNG</button>
+        <button id="draw-thumb-btn" class="primary" type="button">อัปเดตปก</button>
+        <button id="dl-thumb-btn" class="ok-btn" type="button">บันทึก PNG</button>
       </div>
       <div class="preview-wrap r-16-9" id="thumb-wrap" style="margin-top:12px">
         <canvas id="thumb-canvas" width="960" height="540"></canvas>
@@ -229,10 +234,10 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
   </section>
 </main>
 
-<nav class="bottom-nav">
-  <button class="nav-btn active" data-tab="tab-main">ตัดต่อ</button>
-  <button class="nav-btn" data-tab="tab-hook">ฮุก 3 วิ</button>
-  <button class="nav-btn" data-tab="tab-thumb">ภาพปก</button>
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="nav-btn active" type="button" data-tab="tab-main">ตัดต่อ</button>
+  <button class="nav-btn" type="button" data-tab="tab-hook">ฮุก 3 วิ</button>
+  <button class="nav-btn" type="button" data-tab="tab-thumb">ภาพปก</button>
 </nav>
 
 <video id="src-video" playsinline preload="auto"></video>
@@ -256,12 +261,16 @@ let fontFamily = 'system-ui,"Noto Sans Thai",Roboto,sans-serif';
 const say = m => $('status-text').textContent = m;
 const fmt = s => { s = Math.max(0, +s || 0); return String(Math.floor(s/60)).padStart(2,'0') + ':' + (s%60).toFixed(1).padStart(4,'0'); };
 
-/* Navigation */
-document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  b.classList.add('active'); $(b.dataset.tab).classList.add('active');
+/* Navigation (delegated so it always responds) */
+function switchMainTab(tabId) {
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === tabId));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+}
+$('bottom-nav').addEventListener('click', e => {
+  const b = e.target.closest('.nav-btn');
+  if (b && b.dataset.tab) switchMainTab(b.dataset.tab);
 });
+
 document.querySelectorAll('#sub-tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#sub-tabs button').forEach(x => x.classList.remove('active'));
   document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
@@ -331,7 +340,7 @@ $('sfx-file-input').onchange = e => {
   const files = [...(e.target.files || [])]; if (!files.length) return;
   files.forEach((f, i) => customSfx.push({id: Date.now() + '_' + i, name: f.name, url: URL.createObjectURL(f)}));
   $('custom-sfx-row').innerHTML = customSfx.map(x =>
-    `<button class="warn-btn sm" data-csfx="${x.id}">🔊 ${x.name.slice(0,12)}</button>`).join('');
+    `<button class="warn-btn sm" type="button" data-csfx="${x.id}">🔊 ${x.name.slice(0,12)}</button>`).join('');
   $('custom-sfx-row').onclick = ev => {
     const btn = ev.target.closest('[data-csfx]'); if (!btn) return;
     const it = customSfx.find(z => z.id === btn.dataset.csfx);
@@ -342,7 +351,7 @@ $('sfx-file-input').onchange = e => {
 function renderMarkers() {
   markers.sort((a,b) => a.time - b.time);
   $('markers-list').innerHTML = markers.map(m =>
-    `<div class="box-item"><div><b>${fmt(m.time)} · ${m.label || m.sfx}</b></div><button class="del sm" data-mdel="${m.id}">ลบ</button></div>`).join('');
+    `<div class="box-item"><div><b>${fmt(m.time)} · ${m.label || m.sfx}</b></div><button class="del sm" type="button" data-mdel="${m.id}">ลบ</button></div>`).join('');
 }
 $('markers-list').onclick = e => { if (e.target.dataset.mdel) { markers = markers.filter(m => m.id != e.target.dataset.mdel); renderMarkers(); } };
 
@@ -364,7 +373,7 @@ $('emoji-input').onchange = e => {
     emojis.push({name: f.name, img});
   });
   $('emoji-lib').innerHTML = `<div class="row">` + emojis.map((em, i) =>
-    `<button class="sm" data-eadd="${i}"><img src="${em.img.src}" class="emo-img" alt=""><span>${em.name.slice(0,8)}</span></button>`).join('') + `</div>`;
+    `<button class="sm" type="button" data-eadd="${i}"><img src="${em.img.src}" class="emo-img" alt=""><span>${em.name.slice(0,8)}</span></button>`).join('') + `</div>`;
 };
 $('emoji-lib').onclick = e => {
   const btn = e.target.closest('[data-eadd]'); if (!btn) return;
@@ -372,7 +381,7 @@ $('emoji-lib').onclick = e => {
 };
 function renderPlaced() {
   $('placed-emojis').innerHTML = placed.map(p =>
-    `<div class="box-item"><div><b>${p.label}</b><div class="sub">${p.start.toFixed(1)}s–${p.end.toFixed(1)}s</div></div><button class="del sm" data-edel="${p.id}">ลบ</button></div>`).join('');
+    `<div class="box-item"><div><b>${p.label}</b><div class="sub">${p.start.toFixed(1)}s–${p.end.toFixed(1)}s</div></div><button class="del sm" type="button" data-edel="${p.id}">ลบ</button></div>`).join('');
 }
 $('placed-emojis').onclick = e => { if (e.target.dataset.edel) { placed = placed.filter(p => p.id != e.target.dataset.edel); renderPlaced(); } };
 function drawEmojis(ctx2d, cur) {
@@ -394,3 +403,267 @@ function pt(ev) {
 cv.addEventListener('pointerdown', ev => {
   const {x, y} = pt(ev), cur = vid.currentTime || 0;
   for (let i = placed.length - 1; i >= 0; i--) {
+    const p = placed[i];
+    if (cur >= p.start && cur <= p.end && Math.abs(x - p.x) <= p.size*.7 && Math.abs(y - p.y) <= p.size*.7) {
+      dragEmo = p; cv.setPointerCapture(ev.pointerId); break;
+    }
+  }
+});
+cv.addEventListener('pointermove', ev => {
+  if (!dragEmo) return;
+  const {x, y} = pt(ev);
+  dragEmo.x = Math.max(dragEmo.size/2, Math.min(cv.width - dragEmo.size/2, x));
+  dragEmo.y = Math.max(dragEmo.size/2, Math.min(cv.height - dragEmo.size/2, y));
+});
+cv.addEventListener('pointerup', () => dragEmo = null);
+
+/* Filter & Music */
+function applyFilter(ctx2d, w, h) {
+  if (filter === 'none' || filterK <= 0) return;
+  const img = ctx2d.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i+1], b = d[i+2];
+    let nr = r, ng = g, nb = b;
+    if (filter === 'sunny') { nr = Math.min(255, r*1.12+8); ng = Math.min(255, g*1.06+4); nb = Math.max(0, b*.88-4); }
+    else if (filter === 'pastel') { const a = (r+g+b)/3; nr = Math.min(255, a+(r-a)*.72+16); ng = Math.min(255, a+(g-a)*.75+14); nb = Math.min(255, a+(b-a)*.8+18); }
+    else if (filter === 'vintage') { nr = Math.min(255, r*.393+g*.769+b*.189); ng = Math.min(255, r*.349+g*.686+b*.168); nb = Math.min(255, r*.272+g*.534+b*.131); }
+    d[i] = r + (nr - r) * filterK; d[i+1] = g + (ng - g) * filterK; d[i+2] = b + (nb - b) * filterK;
+  }
+  ctx2d.putImageData(img, 0, 0);
+}
+document.querySelectorAll('#filter-btns button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#filter-btns button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); filter = b.dataset.filter;
+});
+$('fi-range').oninput = e => { filterK = e.target.value / 100; $('fi-val').textContent = e.target.value + '%'; };
+$('bgm-input').onchange = e => { const f = e.target.files?.[0]; if (f) { bgm.src = URL.createObjectURL(f); connectAudio(); say('เลือกเพลง: ' + f.name); } };
+$('vv-range').oninput = e => { voiceVol = e.target.value / 100; $('vv-val').textContent = e.target.value + '%'; if (gV) gV.gain.value = voiceVol; };
+$('bv-range').oninput = e => { bgmVol = e.target.value / 100; $('bv-val').textContent = e.target.value + '%'; if (gB) gB.gain.value = bgmVol; };
+
+/* Captions */
+$('add-cap-btn').onclick = () => {
+  const text = ($('cap-text').value || '').trim(); if (!text) return say('พิมพ์แคปชั่นก่อนครับ');
+  const start = Math.max(0, +$('cap-start').value || 0);
+  const end = Math.max(start + .3, +$('cap-end').value || (start + 3));
+  const size = Math.max(16, Math.min(80, +$('cap-size').value || 28));
+  captions.push({id: ++capId, text, start, end, size, color: $('cap-color').value, pos: $('cap-pos').value});
+  $('cap-text').value = ''; renderCaptions();
+};
+function renderCaptions() {
+  $('captions-list').innerHTML = captions.map(c =>
+    `<div class="box-item"><div><b>${c.text.replace(/</g,'&lt;')}</b><div class="sub">${c.start.toFixed(1)}s–${c.end.toFixed(1)}s · ${c.pos}</div></div><button class="del sm" type="button" data-cdel="${c.id}">ลบ</button></div>`).join('');
+}
+$('captions-list').onclick = e => { if (e.target.dataset.cdel) { captions = captions.filter(c => c.id != e.target.dataset.cdel); renderCaptions(); } };
+function drawCaps(ctx2d, w, h, cur) {
+  captions.filter(c => cur >= c.start && cur <= c.end).forEach(c => {
+    ctx2d.save(); ctx2d.font = `800 ${c.size}px ${fontFamily}`;
+    ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
+    const y = c.pos === 'top' ? Math.max(44, c.size + 20) : c.pos === 'center' ? h * .5 : h - Math.max(60, c.size + 38);
+    const tw = Math.min(w - 32, ctx2d.measureText(c.text).width);
+    ctx2d.fillStyle = 'rgba(236,72,153,.88)';
+    ctx2d.beginPath(); ctx2d.roundRect((w - tw - 28)/2, y - c.size*.68, tw + 28, c.size*1.36, 12); ctx2d.fill();
+    ctx2d.fillStyle = c.color; ctx2d.fillText(c.text, w/2, y, w - 36); ctx2d.restore();
+  });
+}
+
+/* Split & Cut Segments */
+function resetSegs() {
+  if (!vid.duration) { segments = []; renderSegs(); return; }
+  segments = [{id: ++segId, start: 0, end: vid.duration, keep: true}];
+  activeSeg = 0; renderSegs();
+}
+function nextKept(from) {
+  for (let i = from; i < segments.length; i++) if (segments[i].keep && segments[i].end - segments[i].start > .08) return i;
+  return -1;
+}
+function renderSegs() {
+  $('segments-list').innerHTML = segments.map((s, i) =>
+    `<div class="box-item ${s.keep ? '' : 'cut'} ${i === activeSeg ? 'active' : ''}">
+      <div><b>ท่อนที่ ${i+1}</b><div class="sub">${fmt(s.start)}–${fmt(s.end)} · ${s.keep ? 'เก็บไว้' : 'ตัดทิ้ง'}</div></div>
+      <div style="display:flex;gap:6px">
+        <button class="sm" type="button" data-stog="${s.id}">${s.keep ? 'ตัดทิ้ง' : 'เก็บไว้'}</button>
+        <button class="sm" type="button" data-sgo="${i}">ไปดู</button>
+      </div>
+    </div>`).join('');
+}
+$('split-btn').onclick = () => {
+  if (!segments.length) return say('เลือกคลิปก่อนครับ');
+  const cur = vid.currentTime;
+  const i = segments.findIndex(s => cur > s.start + .15 && cur < s.end - .15);
+  if (i === -1) return say('เลื่อนเวลาให้อยู่กลางท่อนก่อนกดหั่นครับ');
+  const t = segments[i];
+  segments.splice(i, 1, {id: ++segId, start: t.start, end: cur, keep: t.keep}, {id: ++segId, start: cur, end: t.end, keep: t.keep});
+  activeSeg = i; renderSegs(); say('หั่นท่อนแล้ว กด "ตัดทิ้ง" ท่อนที่ไม่เอาได้เลย');
+};
+$('reset-seg-btn').onclick = () => { resetSegs(); if (vid.duration) vid.currentTime = 0; };
+$('segments-list').onclick = e => {
+  if (e.target.dataset.stog) { const s = segments.find(x => x.id == e.target.dataset.stog); if (s) { s.keep = !s.keep; renderSegs(); } }
+  else if (e.target.dataset.sgo !== undefined) { const i = +e.target.dataset.sgo; activeSeg = i; vid.currentTime = segments[i].start; fired.clear(); renderSegs(); }
+};
+
+/* Footage Queue */
+$('video-input').onchange = e => {
+  const files = [...(e.target.files || [])]; if (!files.length) return;
+  clipQueue = [...clipQueue, ...files.map(f => ({name: f.name, url: URL.createObjectURL(f)}))];
+  if (activeIdx === -1) loadClip(0, false); else renderQueue();
+};
+function renderQueue() {
+  $('queue-list').innerHTML = clipQueue.map((c, i) =>
+    `<div class="box-item ${i === activeIdx ? 'active' : ''}">
+      <div><b>${i+1}. ${c.name.replace(/</g,'&lt;')}</b></div>
+      <div style="display:flex;gap:4px">
+        <button class="sm" type="button" data-up="${i}" ${i===0?'disabled':''}>↑</button>
+        <button class="sm" type="button" data-dn="${i}" ${i===clipQueue.length-1?'disabled':''}>↓</button>
+        <button class="sm" type="button" data-pick="${i}">เลือก</button>
+        <button class="del sm" type="button" data-qdel="${i}">ลบ</button>
+      </div>
+    </div>`).join('');
+}
+function loadClip(i, playAfter) {
+  if (i < 0 || i >= clipQueue.length) return;
+  activeIdx = i; autoPlayOnLoad = playAfter; vid.pause(); vid.src = clipQueue[i].url; renderQueue();
+}
+$('queue-list').onclick = e => {
+  const {up, dn, pick, qdel} = e.target.dataset;
+  if (up !== undefined) { const i = +up; [clipQueue[i-1],clipQueue[i]]=[clipQueue[i],clipQueue[i-1]]; if (activeIdx===i) activeIdx=i-1; else if (activeIdx===i-1) activeIdx=i; renderQueue(); }
+  else if (dn !== undefined) { const i = +dn; [clipQueue[i+1],clipQueue[i]]=[clipQueue[i],clipQueue[i+1]]; if (activeIdx===i) activeIdx=i+1; else if (activeIdx===i+1) activeIdx=i; renderQueue(); }
+  else if (pick !== undefined) loadClip(+pick, false);
+  else if (qdel !== undefined) { clipQueue.splice(+qdel, 1); if (!clipQueue.length) { activeIdx=-1; segments=[]; renderSegs(); vid.removeAttribute('src'); renderQueue(); } else loadClip(Math.min(+qdel, clipQueue.length-1), false); }
+};
+
+function stopExport() {
+  exporting = false; autoPlayOnLoad = false; $('stop-export-btn').style.display = 'none';
+  vid.pause(); bgm.pause(); if (rec && rec.state === 'recording') rec.stop();
+}
+function advance() {
+  if (segments.length) {
+    const n = nextKept(activeSeg + 1);
+    if (n !== -1) { activeSeg = n; vid.currentTime = segments[n].start; fired.clear(); renderSegs(); if (!vid.paused) vid.play().catch(()=>{}); return; }
+  }
+  if (activeIdx + 1 < clipQueue.length) { loadClip(activeIdx + 1, true); return; }
+  if (exporting) stopExport(); else { bgm.pause(); loadClip(0, false); }
+}
+
+vid.onloadedmetadata = () => {
+  resetSegs();
+  const k = nextKept(0);
+  if (k !== -1) { activeSeg = k; vid.currentTime = segments[k].start; }
+  connectAudio();
+  if (autoPlayOnLoad) { fired.clear(); vid.play().catch(()=>{}); }
+  else say(`พร้อมตัดต่อ (${activeIdx+1}/${clipQueue.length}) · ยาว ${fmt(vid.duration)}`);
+};
+vid.onended = advance;
+
+$('play-btn').onclick = async () => {
+  if (!clipQueue.length) return say('เลือกคลิปก่อนครับ');
+  initAudio();
+  if (!vid.paused) { vid.pause(); bgm.pause(); return; }
+  if (segments.length) {
+    const curS = segments[activeSeg];
+    if (!curS || !curS.keep || vid.currentTime < curS.start || vid.currentTime >= curS.end - .05) {
+      const n = nextKept(activeSeg); const target = n !== -1 ? n : nextKept(0);
+      if (target === -1) return say('ไม่มีท่อนที่เลือกเก็บไว้เลยครับ');
+      activeSeg = target; vid.currentTime = segments[target].start; renderSegs();
+    }
+  }
+  fired.clear(); if (bgm.src) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
+  await vid.play();
+};
+$('ratio-btn').onclick = () => {
+  ratio = ratio === '9:16' ? '16:9' : '9:16';
+  [cv.width, cv.height] = SIZES[ratio]; $('ratio-btn').textContent = ratio;
+  $('preview-wrap').className = 'preview-wrap r-' + ratio.replace(':','-');
+};
+$('stop-export-btn').onclick = stopExport;
+$('export-btn').onclick = () => {
+  if (!clipQueue.length) return say('เลือกคลิปก่อน Export ครับ');
+  if (segments.length && nextKept(0) === -1) return say('กด "เก็บไว้" อย่างน้อย 1 ท่อนก่อนครับ');
+  initAudio();
+  const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...(dest ? dest.stream.getAudioTracks() : [])]);
+  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
+  chunks = []; rec = new MediaRecorder(stream, {mimeType: mime});
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    const url = URL.createObjectURL(new Blob(chunks, {type: mime}));
+    $('export-result').innerHTML = `<a class="dl" href="${url}" download="vlog-${Date.now()}.webm">ดาวน์โหลดวิดีโอที่ตัดต่อเสร็จแล้ว</a>`;
+    say('Export เสร็จแล้ว กดปุ่มดาวน์โหลดด้านบนได้เลย');
+  };
+  exporting = true; $('stop-export-btn').style.display = 'inline-flex'; $('export-result').innerHTML = '';
+  fired.clear(); if (bgm.src) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
+  rec.start(); say('กำลังตัดต่อและบันทึกวิดีโอ...'); loadClip(0, true);
+};
+
+/* Hook 3s */
+$('gen-hook-btn').onclick = () => {
+  const top = ($('hook-topic').value || '').trim() || 'ทำคอนเทนต์';
+  const hi = ($('hook-hi').value || '').trim() || 'จุดพีคต้นคลิป';
+  const items = [
+    `เปิดประเด็นทันที: "${hi} — เรื่องที่คนทำ ${top} มักมองข้าม!"`,
+    `ชวนดูต่อ: "ถ้าอยากทำ ${top} ให้คนดูอยู่จบ ต้องเริ่มจาก ${hi}"`,
+    `สรุปสั้น 3 วิ: "ทริค ${top}: ${hi} ทำได้จริงในคลิปนี้"`
+  ];
+  $('hook-list').innerHTML = items.map((txt, i) =>
+    `<div class="hook-box"><div>${txt}</div><div class="row"><button class="sm primary" type="button" data-huse="${i}">ใส่เป็นแคปชั่น 0–3.5s</button></div></div>`).join('');
+  $('hook-list').onclick = e => {
+    const b = e.target.closest('[data-huse]'); if (!b) return;
+    captions.push({id: ++capId, text: items[+b.dataset.huse].split('"')[1] || items[+b.dataset.huse], start: 0, end: 3.5, size: 28, color: '#ffffff', pos: 'top'});
+    renderCaptions(); $('sub-tabs').querySelector('[data-sub="sub-cap"]').click();
+    switchMainTab('tab-main'); say('ส่งฮุกไปเป็นแคปชั่นต้นคลิปแล้ว');
+  };
+};
+
+/* Thumbnail */
+const thCv = $('thumb-canvas'), thCx = thCv.getContext('2d', {willReadFrequently:true});
+function drawThumb(fromVid) {
+  const w = thCv.width, h = thCv.height;
+  thCx.clearRect(0, 0, w, h);
+  if (fromVid && vid.videoWidth) {
+    const s = Math.max(w/vid.videoWidth, h/vid.videoHeight);
+    thCx.drawImage(vid, (w - vid.videoWidth*s)/2, (h - vid.videoHeight*s)/2, vid.videoWidth*s, vid.videoHeight*s);
+    applyFilter(thCx, w, h); drawEmojis(thCx, vid.currentTime || 0);
+  } else { thCx.fillStyle = '#ffeaf1'; thCx.fillRect(0, 0, w, h); }
+  const l1 = ($('th-l1').value || '').trim(), l2 = ($('th-l2').value || '').trim();
+  if (l1) {
+    thCx.font = `900 46px ${fontFamily}`; thCx.textAlign = 'center'; thCx.textBaseline = 'middle';
+    const bw = Math.min(w - 60, thCx.measureText(l1).width + 44);
+    thCx.fillStyle = '#ec4899'; thCx.beginPath(); thCx.roundRect((w-bw)/2, h-180, bw, 64, 14); thCx.fill();
+    thCx.fillStyle = '#ffffff'; thCx.fillText(l1, w/2, h-148, bw-20);
+  }
+  if (l2) {
+    thCx.font = `900 58px ${fontFamily}`; thCx.textAlign = 'center'; thCx.textBaseline = 'alphabetic';
+    thCx.lineWidth = 9; thCx.strokeStyle = '#3b1d2a'; thCx.strokeText(l2, w/2, h-42, w-60);
+    thCx.fillStyle = '#ffffff'; thCx.fillText(l2, w/2, h-42, w-60);
+  }
+}
+$('grab-thumb-btn').onclick = () => drawThumb(true);
+$('draw-thumb-btn').onclick = () => drawThumb(Boolean(vid.videoWidth));
+$('mini-thumb-btn').onclick = () => $('thumb-wrap').classList.toggle('feed-mini');
+$('dl-thumb-btn').onclick = () => { const a = document.createElement('a'); a.download = 'thumb-' + Date.now() + '.png'; a.href = thCv.toDataURL('image/png'); a.click(); };
+
+function frame() {
+  const [w, h] = SIZES[ratio];
+  cx.fillStyle = '#1f1218'; cx.fillRect(0, 0, w, h);
+  const cur = vid.currentTime || 0;
+  if (vid.videoWidth) {
+    const s = Math.max(w/vid.videoWidth, h/vid.videoHeight);
+    cx.drawImage(vid, (w - vid.videoWidth*s)/2, (h - vid.videoHeight*s)/2, vid.videoWidth*s, vid.videoHeight*s);
+    applyFilter(cx, w, h);
+    $('time-pill').textContent = fmt(cur) + ' / ' + fmt(vid.duration);
+    if (!vid.paused) {
+      markers.forEach(m => { if (!fired.has(m.id) && cur >= m.time && cur < m.time + .4) { fired.add(m.id); playSfx(m.sfx); } });
+      if (segments.length) {
+        const curS = segments[activeSeg];
+        if (!curS || !curS.keep) { const n = nextKept(activeSeg + 1); if (n !== -1) { activeSeg = n; vid.currentTime = segments[n].start; renderSegs(); } else advance(); }
+        else if (cur >= curS.end - .05) advance();
+      } else if (cur >= vid.duration - .05) advance();
+    }
+  }
+  drawEmojis(cx, cur);
+  drawCaps(cx, w, h, cur);
+  requestAnimationFrame(frame);
+}
+drawThumb(false);
+frame();
+</script>
+</body>
+</html>
