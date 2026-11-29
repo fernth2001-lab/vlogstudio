@@ -163,7 +163,7 @@ Commit ที่ตรวจ: `20d8cdb7e5de171bca6e78a96b50a1d2f0233f23`
 ### Phase 0 — Stabilize & Verify
 - [x] ตรวจ repository inventory และ current source
 - [x] แยก feature ที่พบใน source ออกจาก feature ที่ยืนยัน runtime
-- [ ] เพิ่ม automated syntax/ID checks และ smoke tests
+- [x] เพิ่ม automated syntax/ID checks และ smoke tests (GitHub Actions quality check ผ่าน run #1)
 - [ ] ตรวจ production Worker health และ provider readiness
 - [ ] ทำ baseline test บน Android และ Desktop
 
