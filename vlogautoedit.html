@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ตัดต่ออัตโนมัติ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff5f8;--card:#fff;--ink:#3a2330;--mut:#8a6b79;--pri:#e0457b;--onpri:#fff;--line:#f3d3df;--bad:#c2410c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1218;--card:#2a1b23;--ink:#f8e8ef;--mut:#c39fb1;--pri:#ff6b9d;--onpri:#2a0f1b;--line:#4a2f3d;--bad:#fb923c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1218;--card:#2a1b23;--ink:#f8e8ef;--mut:#c39fb1;--pri:#ff6b9d;--onpri:#2a0f1b;--line:#4a2f3d;--bad:#fb923c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Thai',system-ui,sans-serif;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+button,.pick{font:inherit;cursor:pointer}
+.pick{display:block;text-align:center;background:var(--pri);color:var(--onpri);border-radius:12px;padding:14px;font-weight:700}
+input[type=file]{display:none}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 10px}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;background:var(--pri);color:var(--onpri);font-weight:700;margin-top:6px}
+.btn:disabled{opacity:.5}
+.chips{display:flex;gap:8px;margin:6px 0 12px}
+.chips button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px}
+.chips button.on{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+label.t{font-size:14px;color:var(--mut)}
+#list{font-size:13px;color:var(--mut);margin-top:8px;word-break:break-all}
+#msg{min-height:22px;font-size:14px;margin:8px 0}#msg.bad{color:var(--bad)}
+video{width:100%;max-height:60vh;border-radius:12px;background:#000}
+.note{font-size:12px;color:var(--mut)}
+#warn{white-space:pre-wrap;font-size:13px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px}
+.pick.alt{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600;margin-bottom:10px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>ตัดต่ออัตโนมัติ</h1>
+<p class="sub">ใส่คลิป → บอกทิศทางบรรทัดเดียว → กดปุ่มเดียว ได้คลิปแนวตั้งพร้อมฮุก ซับ และแคปชั่น</p>
+
+<div class="card"><h2>1 · ใส่คลิป</h2>
+<label class="pick" for="f">＋ เลือกวิดีโอ (เลือกได้หลายไฟล์)</label>
+<input id="f" type="file" accept="video/*" multiple><div id="list"></div></div>
+
+<div class="card"><h2>2 · บอกทิศทาง</h2>
+<label class="t">เรื่องอะไร ทำเพื่ออะไร</label>
+<input id="dir" type="text" placeholder="เช่น แนะนำเทคนิคถ่าย vlog สำหรับมือใหม่">
+<label class="t">สคริปต์ที่พูด (ไม่บังคับ) บรรทัดละ 1 ซับ</label>
+<textarea id="script" rows="4" placeholder="ถ้าใส่ จะได้ซับบนคลิป เวลาของซับเป็นแบบประมาณตามความยาวสคริปต์"></textarea>
+<label class="t">สไตล์การตัด</label>
+<div class="chips" id="styles"><button class="on" data-v="tips">สอน/Tips</button><button data-v="vlog">Vlog ชิล</button><button data-v="viral">ไวรัลไว ๆ</button></div>
+<label class="t">ความยาวสูงสุด</label>
+<div class="chips" id="lens"><button data-v="30">30 วิ</button><button class="on" data-v="60">60 วิ</button><button data-v="90">90 วิ</button></div>
+<label class="pick alt" id="mlab" for="music">♪ เลือกเพลงพื้นหลัง (ไม่บังคับ)</label>
+<input id="music" type="file" accept="audio/*">
+<button class="btn" id="go">✨ ทำให้อัตโนมัติ</button>
+<div id="msg"></div></div>
+
+<div class="card" id="out" hidden><h2>ผลลัพธ์</h2>
+<video id="rv" controls playsinline></video>
+<button class="btn" id="save">💾 บันทึกไฟล์</button>
+<button class="btn" id="savecover" hidden>🖼 บันทึกปกคลิป (PNG)</button>
+<div id="warn" hidden></div>
+<h2 style="margin-top:14px">แคปชั่นโพสต์</h2>
+<textarea id="cap" rows="6" readonly></textarea>
+<p class="note">ไฟล์เป็น MP4 ถ้า Chrome รุ่นนี้รองรับ ไม่งั้นเป็น WebM และเรนเดอร์แบบเล่นจริง อย่าสลับแอปหรือปิดหน้านี้ระหว่างทำ</p></div>
+<canvas id="cv" width="540" height="960" hidden></canvas>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let files=[],maxLen=60,busy=false,outBlob=null,sample=null,dl=null,sty='tips',coverBlob=null;
+const WORKER='https://YOUR-WORKER.workers.dev';
+const hasW=()=>WORKER&&!WORKER.includes('YOUR-');
+const PRE={tips:{len:2.6,zoom:1.14,hook:'#ffe14d'},vlog:{len:3.4,zoom:1.08,hook:'#ffffff'},viral:{len:1.8,zoom:1.2,hook:'#ff8fb8'}};
+(async()=>{try{dl=await claude.use('downloads');sample=await claude.use('sample')}catch(e){}
+if(!dl)dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove()}}})();
+const msg=(t,b)=>{const m=$('#msg');m.textContent=t||'';m.className=b?'bad':''};
+$('#lens').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#lens').children].forEach(x=>x.classList.toggle('on',x===b));maxLen=+b.dataset.v};
+$('#styles').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#styles').children].forEach(x=>x.classList.toggle('on',x===b));sty=b.dataset.v};
+$('#music').onchange=e=>{const f=e.target.files[0];$('#mlab').textContent=f?'♪ '+f.name:'♪ เลือกเพลงพื้นหลัง (ไม่บังคับ)'};
+const KEY='autoedit-prefs';
+const savePrefs=()=>{try{localStorage.setItem(KEY,JSON.stringify({dir:$('#dir').value,sty,maxLen}))}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p){$('#dir').value=p.dir||'';sty=PRE[p.sty]?p.sty:'tips';maxLen=p.maxLen||60;[...$('#styles').children].forEach(b=>b.classList.toggle('on',b.dataset.v===sty));[...$('#lens').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===maxLen))}}catch(e){}
+$('#f').onchange=e=>{files=[...e.target.files];$('#list').textContent=files.map(f=>f.name).join(' · ')};
+
+const V=document.createElement('video');V.playsInline=true;V.preload='auto';let curUrl=null;
+const load=f=>new Promise((res,rej)=>{if(curUrl)URL.revokeObjectURL(curUrl);V.onloadedmetadata=()=>res(V.duration);V.onerror=()=>rej(new Error('load'));curUrl=URL.createObjectURL(f);V.src=curUrl});
+const seek=t=>new Promise(r=>{let ok=false;const f=()=>{if(!ok){ok=true;r()}};V.addEventListener('seeked',f,{once:true});setTimeout(f,1500);V.currentTime=t});
+
+async function silence(file,dur){
+  const ac=new(window.AudioContext||window.webkitAudioContext)();
+  const au=await ac.decodeAudioData(await file.arrayBuffer());ac.close();
+  const d=au.getChannelData(0),w=Math.floor(au.sampleRate*0.05),n=Math.floor(d.length/w),dt=w/au.sampleRate;
+  const o=[];let st=-1,last=-1;
+  for(let i=0;i<n;i++){let s=0;for(let j=i*w;j<(i+1)*w;j++)s+=d[j]*d[j];
+    if(Math.sqrt(s/w)>0.02){if(st<0)st=i;last=i}else if(st>=0&&i-last>10){o.push([st,last]);st=-1}}
+  if(st>=0)o.push([st,last]);
+  return o.map(([a,b])=>({s:Math.max(0,a*dt-0.15),e:Math.min(dur,(b+1)*dt+0.15)})).filter(c=>c.e-c.s>=0.8);
+}
+function grab(){return new Promise(r=>{const k=document.createElement('canvas');k.width=288;k.height=512;const x=k.getContext('2d');
+  const vw=V.videoWidth||288,vh=V.videoHeight||512,sc=Math.max(288/vw,512/vh);x.drawImage(V,(288-vw*sc)/2,(512-vh*sc)/2,vw*sc,vh*sc);k.toBlob(r,'image/jpeg',0.6)})}
+
+async function transcribe(file){
+  const ac=new(window.AudioContext||window.webkitAudioContext)();
+  const au=await ac.decodeAudioData(await file.arrayBuffer());ac.close();
+  const n=Math.ceil(au.duration*16000),oc=new OfflineAudioContext(1,n,16000),s=oc.createBufferSource();s.buffer=au;s.connect(oc.destination);s.start();
+  const d=(await oc.startRendering()).getChannelData(0),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const w=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  const r=await fetch(WORKER+'/transcribe',{method:'POST',body:buf});
+  if(!r.ok)throw new Error('stt');return (await r.json()).segments||[];
+}
+$('#go').onclick=async()=>{
+  if(busy)return;if(!files.length){msg('เลือกวิดีโอก่อนนะ',1);return}
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){msg('เบราว์เซอร์นี้ยังไม่รองรับ ลองเปิดด้วย Chrome',1);return}
+  savePrefs();coverBlob=null;busy=true;$('#go').disabled=true;$('#out').hidden=true;
+  try{
+    msg('1/4 กำลังดูคลิปและตัดช่วงเงียบ...');
+    const all=[],frames=[],tr=[];
+    for(let i=0;i<files.length;i++){
+      const d=await load(files[i]);let sg=[];
+      try{sg=await silence(files[i],d)}catch(e){}
+      if(hasW()){msg('1/4 กำลังถอดเสียงคลิป '+(i+1)+'/'+files.length+' ...');try{tr[i]=await transcribe(files[i])}catch(e){tr[i]=null}}
+      if(!sg.length)sg=[{s:0,e:d}];
+      sg.forEach(g=>all.push({f:i,s:g.s,e:g.e}));
+      for(const k of [0.1,0.5,0.85]){await seek(d*k);frames.push(await grab())}
+    }
+    const shots=[];let tot=0,z=0;
+    for(const g of all){const L=g.e-g.s,n=Math.max(1,Math.round(L/PRE[sty].len)),p=L/n;
+      for(let k=0;k<n&&tot<maxLen;k++){const len=Math.min(p,maxLen-tot);shots.push({f:g.f,s:g.s+k*p,e:g.s+k*p+len,z:(z++%2)?PRE[sty].zoom:1});tot+=len}}
+
+    let scriptText=$('#script').value;if(!scriptText)scriptText=tr.flat().filter(Boolean).map(x=>x.text).join(' ').slice(0,3000);
+    msg('2/4 AI กำลังคิดฮุกและแคปชั่น...');
+    let plan={hook:['ดูก่อนพลาด'],caption:'',tags:'',cta:'เก็บไว้ดูได้เลย'};
+    try{
+      if(sample||hasW()){
+        const caps=sample?await sample.limits().catch(()=>null):null,opt={modelTier:'quick'};
+        if(caps&&caps.images)opt.images=frames.slice(0,Math.min(caps.images.maxCount,8));
+        const p='คุณเป็นนักตัดต่อ TikTok ภาษาไทย ทิศทางของงาน: '+($('#dir').value||'ไม่ได้ระบุ ให้ดูจากภาพ')+'\nสคริปต์: '+(scriptText||'ไม่มี')+'\nภาพแนบคือเฟรมตัวอย่างจากคลิป ตอบเป็น JSON เท่านั้น รูปแบบ {"hook":["บรรทัด1","บรรทัด2"],"caption":"แคปชั่นโพสต์ 2-3 บรรทัด ชวนคอมเมนต์","tags":"แฮชแท็ก 5 อัน คั่นด้วยช่องว่าง","cta":"ข้อความปิดท้าย","alt":["ฮุกสำรอง 1 บรรทัด","ฮุกสำรองอีกแบบ"],"warn":["สิ่งที่ควรตรวจก่อนโพสต์ที่เห็นในเฟรม เช่น ป้ายชื่อ โลโก้สถานที่ ยูนิฟอร์ม ใบหน้าคนอื่น ลายน้ำ ตัวหนังสือที่อ่านได้ ถ้าไม่พบให้เป็นอาร์เรย์ว่าง"]} โดย hook เป็นประโยคดึงคนดูใน 2 วินาทีแรก แต่ละบรรทัดไม่เกิน 14 ตัวอักษร และ cta ไม่เกิน 16 ตัวอักษร';
+        const r=sample?await sample.json(p,opt):await (await fetch(WORKER+'/plan',{method:'POST',body:p})).json();
+        if(r){plan.hook=Array.isArray(r.hook)?r.hook.slice(0,2).map(String):[String(r.hook||plan.hook[0])];plan.caption=String(r.caption||'');plan.tags=String(r.tags||'');plan.cta=String(r.cta||plan.cta);plan.alt=(Array.isArray(r.alt)?r.alt:[]).map(String);plan.warn=(sample&&Array.isArray(r.warn)?r.warn:[]).map(String);plan.ok=!!sample}
+      }
+    }catch(e){msg('AI ไม่ตอบ ใช้ข้อความมาตรฐานแทน แล้วทำต่อ...',1)}
+
+    msg('3/4 กำลังเรนเดอร์ (ใช้เวลาประมาณเท่าความยาวคลิป ห้ามสลับแอป)...');
+    try{await document.fonts.load('700 48px "Noto Sans Thai"')}catch(e){}
+    const cv=$('#cv'),c=cv.getContext('2d'),W=540,H=960;
+    const ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();
+    const dest=ac.createMediaStreamDestination();ac.createMediaElementSource(V).connect(dest);
+    const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+    const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    const rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:3500000}:undefined),ch=[];
+    rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+    const stopped=new Promise(r=>rec.onstop=r);
+
+    const lines=$('#script').value.split('\n').map(s=>s.trim()).filter(Boolean),wt=lines.reduce((a,l)=>a+l.length,0)||1;
+    let acc=0;let subs=lines.map(l=>{const a=acc/wt*tot;acc+=l.length;return{a,b:acc/wt*tot,t:l}});
+    if(tr.some(Boolean)){subs=[];let off=0;for(const sh of shots){for(const g of (tr[sh.f]||[])){const a=Math.max(g.start,sh.s),b=Math.min(g.end,sh.e);if(b-a<0.2)continue;
+      const tx=g.text.trim(),n=Math.max(1,Math.ceil(tx.length/18)),d=(b-a)/n,sz=Math.ceil(tx.length/n);
+      for(let k=0;k<n;k++)subs.push({a:off+(a-sh.s)+k*d,b:off+(a-sh.s)+(k+1)*d,t:tx.slice(k*sz,(k+1)*sz)})}off+=sh.e-sh.s}}
+    const txt=(ls,y,sz,fill,stroke)=>{c.font='700 '+sz+'px "Noto Sans Thai",sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=sz/5;c.strokeStyle=stroke;
+      ls.forEach((l,i)=>{c.strokeText(l,W/2,y+i*sz*1.3);c.fillStyle=fill;c.fillText(l,W/2,y+i*sz*1.3)})};
+    const wrap=(s,max)=>{const o=[];let cur='';for(const ch2 of s){if(c.measureText(cur+ch2).width>max){o.push(cur);cur=ch2}else cur+=ch2}if(cur)o.push(cur);return o};
+    const frame=(t,zm)=>{
+      c.fillStyle='#000';c.fillRect(0,0,W,H);
+      const vw=V.videoWidth||W,vh=V.videoHeight||H,sc=Math.max(W/vw,H/vh)*zm;
+      c.drawImage(V,(W-vw*sc)/2,(H-vh*sc)/2,vw*sc,vh*sc);
+      if(t<2.6){txt(plan.hook,200,56,PRE[sty].hook,'#000');if(!coverReq&&t>=1){coverReq=true;cv.toBlob(b=>{coverBlob=b},'image/png')}}
+      if(t>tot-2.6)txt([plan.cta],H*0.58,40,'#fff','#e0457b');
+      const s=subs.find(x=>t>=x.a&&t<x.b);
+      if(s){c.font='700 34px "Noto Sans Thai",sans-serif';const w2=wrap(s.t,460);txt(w2,H-190-(w2.length-1)*44,34,'#fff','#000')}
+    };
+    const mf=$('#music').files[0];let A=null;
+    if(mf){A=new Audio(URL.createObjectURL(mf));A.loop=true;const gn=ac.createGain();gn.gain.value=0.12;ac.createMediaElementSource(A).connect(gn);gn.connect(dest)}
+    let cur=-1,done=0,coverReq=false;rec.start(500);if(A)A.play().catch(()=>{});
+    for(const sh of shots){
+      if(cur!==sh.f){await load(files[sh.f]);cur=sh.f}
+      rec.pause();await seek(sh.s);rec.resume();
+      await new Promise(res=>{V.play().catch(()=>{});
+        const draw=()=>{frame(done+Math.max(0,V.currentTime-sh.s),sh.z);if(V.currentTime>=sh.e||V.ended){V.pause();res()}else requestAnimationFrame(draw)};draw()});
+      done+=sh.e-sh.s;msg('3/4 เรนเดอร์แล้ว '+Math.round(done)+' / '+Math.round(tot)+' วินาที (ห้ามสลับแอป)');
+    }
+    if(A)A.pause();rec.stop();await stopped;ac.close();
+    outBlob=new Blob(ch,{type:(rec.mimeType||'video/webm').split(';')[0]});
+    $('#rv').src=URL.createObjectURL(outBlob);
+    $('#cap').value=(plan.caption+'\n\n'+plan.tags).trim();
+    const w=[];
+    if((plan.warn||[]).length)w.push('⚠ ตรวจก่อนโพสต์ (ดูจากเฟรมตัวอย่างบางเฟรมเท่านั้น):\n'+plan.warn.map(x=>'• '+x).join('\n'));
+    else if(plan.ok)w.push('✅ ไม่พบสิ่งที่ควรระวังในเฟรมตัวอย่าง แต่ดูซ้ำเองอีกรอบก่อนโพสต์นะ');
+    if((plan.alt||[]).length)w.push('💡 ฮุกสำรอง:\n'+plan.alt.map(x=>'• '+x).join('\n'));
+    $('#warn').textContent=w.join('\n\n');$('#warn').hidden=!w.length;$('#savecover').hidden=!coverBlob;
+    $('#out').hidden=false;msg('4/4 เสร็จแล้ว ดูผลลัพธ์ด้านล่างได้เลย');
+  }catch(err){msg('ทำไม่สำเร็จ ลองใช้คลิปที่สั้นลงหรือน้อยไฟล์ลง',1)}
+  busy=false;$('#go').disabled=false;
+};
+$('#savecover').onclick=async()=>{
+  if(!coverBlob)return;if(!dl){msg('เปิดหน้านี้ผ่านแอป Claude เพื่อบันทึกไฟล์',1);return}
+  try{await dl.save({filename:'cover.png',data:coverBlob});msg('เก็บปกเรียบร้อย')}catch(e){msg(e&&e.code==='declined'?'ยกเลิกการบันทึก':'บันทึกปกไม่สำเร็จ ลองใหม่อีกครั้ง',1)}
+};
+$('#save').onclick=async()=>{
+  if(!outBlob)return;if(!dl){msg('เปิดหน้านี้ผ่านแอป Claude เพื่อบันทึกไฟล์',1);return}
+  try{await dl.save({filename:'auto-edit.'+(outBlob.type.includes('mp4')?'mp4':'webm'),data:outBlob});msg('เก็บไฟล์เรียบร้อย')}catch(e){msg(e&&e.code==='declined'?'ยกเลิกการบันทึก':'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง',1)}
+};
+</script></body></html>
