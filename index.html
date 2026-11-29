@@ -230,6 +230,21 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
 #sub-cap{padding:12px;background:#20232d;border:1px solid #383d4c;border-radius:14px}
 #sub-cap .lbl{color:#e8eaf2}
 #sub-cap .help-note{color:#b9c0d0}
+
+/* Multi-provider AI Studio */
+.ai-studio{border:1px solid #d9d4f5;background:linear-gradient(155deg,#fff,#f7f5ff)}
+.ai-studio .tool-head{font-size:17px;font-weight:850;margin-bottom:5px}
+.ai-studio .ai-tool-block{border-top:1px solid #e8e5f3;padding-top:13px;margin-top:13px;display:grid;gap:8px}
+.ai-studio .ai-tool-block>b{font-size:14px}
+.ai-studio .help-note{font-size:11px;color:#65708a}
+.ai-studio textarea,.ai-studio input,.ai-studio select{width:100%;min-width:0}
+.ai-studio textarea{padding:11px;resize:vertical}
+.ai-connect-wrap{display:flex;flex-direction:column;gap:5px}
+.ai-connect-wrap button{min-height:42px}
+.ai-studio .ai-result{white-space:pre-wrap;max-height:360px;overflow:auto;line-height:1.65;padding:12px;border-radius:12px;background:#f4f2ff;color:#28213d}
+.ai-studio .status{font-size:12px;padding:9px;border-radius:10px}
+.ai-studio .file-btn{width:100%;text-align:center}
+@media(max-width:380px){.ai-studio .grid-2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -288,7 +303,53 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
   <div id="youtube-reference-frame" class="youtube-reference-frame" hidden></div>
   <a id="youtube-open-original" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube</a>
  </section>
- <section class="card" id="ai-director"><div class="tool-head">🧠 AI Director · วิเคราะห์คลิปก่อนตัดต่อ</div><div class="help-note">วิเคราะห์วิดีโอจริงเพื่อหาช่วงเปลี่ยนภาพและคุณสมบัติภาพเบื้องต้น แล้วสร้างแผนเฉพาะคลิปที่อัปโหลด</div><div class="grid-2" style="margin-top:10px"><label class="lbl">โหมดการทำงาน<select id="ai-mode"><option value="auto" selected>อัตโนมัติ · ให้ AI ช่วยจัดให้</option><option value="review">ตรวจแผนก่อน · อนุมัติก่อนใช้</option></select></label><label class="lbl">จังหวะการตัด<select id="ai-pace"><option value="calm">ช้า · เล่าเรื่อง</option><option value="balanced" selected>สมดุล · Vlog</option><option value="fast">เร็ว · กระชับ</option></select></label></div><div class="row"><button id="ai-analyze" class="primary" type="button">วิเคราะห์วิดีโอและสร้างแผน</button><button id="ai-apply" type="button" disabled>นำแผนไปใช้</button></div><div id="ai-progress" class="status" role="status">รอวิดีโอสำหรับวิเคราะห์</div><div id="ai-plan" class="ai-result" hidden></div><div class="help-note">รุ่นนี้ตรวจจับความต่างของเฟรมและความสว่างได้ แต่ยังไม่รู้จำวัตถุ/เหตุการณ์หรือถอดเสียงเพื่อสร้างแคปชั่นเชิงความหมาย การเข้าใจบริบทจริงต้องเชื่อมต่อโมเดล AI ภายนอกผ่าน Backend ที่ปลอดภัย</div></section>\n<div class="preview-wrap r-9-16" id="preview-wrap">
+ <section class="card" id="ai-director"><div class="tool-head">🧠 AI Director · วิเคราะห์คลิปก่อนตัดต่อ</div><div class="help-note">วิเคราะห์วิดีโอจริงเพื่อหาช่วงเปลี่ยนภาพและคุณสมบัติภาพเบื้องต้น แล้วสร้างแผนเฉพาะคลิปที่อัปโหลด</div><div class="grid-2" style="margin-top:10px"><label class="lbl">โหมดการทำงาน<select id="ai-mode"><option value="auto" selected>อัตโนมัติ · ให้ AI ช่วยจัดให้</option><option value="review">ตรวจแผนก่อน · อนุมัติก่อนใช้</option></select></label><label class="lbl">จังหวะการตัด<select id="ai-pace"><option value="calm">ช้า · เล่าเรื่อง</option><option value="balanced" selected>สมดุล · Vlog</option><option value="fast">เร็ว · กระชับ</option></select></label></div><div class="row"><button id="ai-analyze" class="primary" type="button">วิเคราะห์วิดีโอและสร้างแผน</button><button id="ai-apply" type="button" disabled>นำแผนไปใช้</button></div><div id="ai-progress" class="status" role="status">รอวิดีโอสำหรับวิเคราะห์</div><div id="ai-plan" class="ai-result" hidden></div><div class="help-note">รุ่นนี้ตรวจจับความต่างของเฟรมและความสว่างได้ แต่ยังไม่รู้จำวัตถุ/เหตุการณ์หรือถอดเสียงเพื่อสร้างแคปชั่นเชิงความหมาย การเข้าใจบริบทจริงต้องเชื่อมต่อโมเดล AI ภายนอกผ่าน Backend ที่ปลอดภัย</div></section>
+<section class="card ai-studio" id="ai-studio">
+ <div class="tool-head">✨ AI Studio · Multi-model</div>
+ <p class="help-note">เชื่อม AI ผ่าน Gateway ส่วนตัว เลือก OpenAI, Gemini หรือ Auto fallback ได้ · ไม่ต้องใส่ API Key ในหน้าเว็บ</p>
+ <label class="lbl">Gateway URL
+  <input id="ai-gateway-url" type="url" inputmode="url" placeholder="https://your-worker.workers.dev" autocomplete="url">
+ </label>
+ <div class="grid-2">
+  <label class="lbl">โมเดลผู้ให้บริการ
+   <select id="ai-provider"><option value="auto">Auto · OpenAI → Gemini</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select>
+  </label>
+  <div class="ai-connect-wrap"><span class="lbl">สถานะการเชื่อมต่อ</span><button id="ai-connect" type="button">ตรวจการเชื่อมต่อ</button></div>
+ </div>
+ <div id="ai-connection-status" class="status" role="status">ยังไม่ได้เชื่อมต่อ Gateway</div>
+ <div class="ai-tool-block">
+  <b>🎬 วิเคราะห์ภาพจากคลิป</b>
+  <p class="help-note">ส่งภาพตัวอย่างจากคลิปที่เลือกให้ AI เข้าใจเนื้อหาและแนะนำแนวตัดต่อ</p>
+  <button id="ai-visual-analyze" class="primary" type="button">วิเคราะห์คลิปด้วย AI</button>
+  <div id="ai-visual-result" class="ai-result" hidden></div>
+ </div>
+ <div class="ai-tool-block">
+  <b>✍️ เขียนบท / คำบรรยาย</b>
+  <textarea id="ai-script-prompt" rows="3" placeholder="เช่น เขียนสคริปต์ Vlog ทำอาหาร 45 วินาที เปิดคลิปให้น่าสนใจ"></textarea>
+  <button id="ai-script-generate" class="primary" type="button">สร้างบทด้วย AI</button>
+  <textarea id="ai-script-result" rows="6" placeholder="บทที่ AI สร้างจะแสดงตรงนี้"></textarea>
+  <button id="ai-script-to-voice" type="button">ใช้บทนี้สร้างเสียงบรรยาย</button>
+ </div>
+ <div class="ai-tool-block">
+  <b>🗣️ ถอดเสียงและสร้างซับ</b>
+  <label class="file-btn" for="ai-audio-file">เลือกไฟล์เสียง (MP3 / WAV / M4A)</label>
+  <input id="ai-audio-file" type="file" accept="audio/*" hidden>
+  <div id="ai-transcribe-status" class="help-note">รองรับไฟล์เสียงไม่เกินประมาณ 18 MB ต่อครั้ง</div>
+  <button id="ai-transcribe" type="button">ถอดเสียงด้วย AI</button>
+  <textarea id="ai-transcript" rows="5" placeholder="ข้อความถอดเสียงจะแสดงตรงนี้"></textarea>
+  <button id="ai-transcript-captions" type="button">แบ่งข้อความเป็นซับในโปรเจกต์</button>
+  <p class="help-note">การแบ่งเวลาเป็นค่าประมาณจากความยาวคลิป ควรตรวจและปรับเวลาในหน้า ข้อความ ก่อน Export</p>
+ </div>
+ <div class="ai-tool-block">
+  <b>🔊 สร้างเสียงบรรยาย</b>
+  <div class="grid-2">
+   <label class="lbl">เสียง<select id="ai-voice"><option value="alloy">Alloy</option><option value="nova">Nova</option><option value="shimmer">Shimmer</option><option value="echo">Echo</option></select></label>
+   <button id="ai-tts" type="button">สร้างและเล่นเสียง</button>
+  </div>
+  <div id="ai-tts-status" class="help-note">ใช้บริการเสียง OpenAI ผ่าน Gateway</div>
+  <audio id="ai-tts-player" controls style="width:100%;margin-top:8px" hidden></audio>
+ </div>
+</section>\n<div class="preview-wrap r-9-16" id="preview-wrap">
         <canvas id="video-canvas" width="360" height="640"></canvas>
       </div>
       <div class="preview-transport">
@@ -1193,6 +1254,71 @@ $("ai-apply").addEventListener("click",()=>{if(!aiEditPlan)return;if(aiEditPlan.
   status.textContent="เปิด Reference แล้ว · วิดีโอนี้ใช้ดูประกอบเท่านั้น ไม่สามารถนำภาพหรือเสียงจาก Player ไปตัดต่อใน Timeline ได้";
  });
  input.addEventListener("keydown",e=>{if(e.key==="Enter")load.click();});
+})();
+
+
+/* Secure Multi-provider AI Gateway client */
+(function setupMultiAI(){
+ const $id=id=>document.getElementById(id);
+ const urlInput=$id("ai-gateway-url"),provider=$id("ai-provider");
+ if(!urlInput||!provider)return;
+ const saved=localStorage.getItem("vlogstudio_ai_gateway")||"";
+ urlInput.value=saved;
+ const gateway=()=>urlInput.value.trim().replace(/\/+$/,"");
+ const setStatus=(id,msg)=>{const el=$id(id);if(el)el.textContent=msg;};
+ async function post(path,body){
+  const base=gateway();if(!base)throw new Error("กรุณาใส่ Gateway URL ก่อน");
+  const res=await fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!res.ok){let err={};try{err=await res.json();}catch(_){}throw new Error(err.error||"Gateway ตอบกลับ "+res.status);}
+  return res;
+ }
+ async function aiText(prompt,images=[]){
+  const res=await post("/api/ai",{provider:provider.value,prompt,images});
+  const data=await res.json();return data;
+ }
+ $id("ai-connect").addEventListener("click",async()=>{
+  try{if(!gateway())throw new Error("ใส่ Gateway URL ก่อน");setStatus("ai-connection-status","กำลังตรวจสอบ…");const res=await fetch(gateway()+"/api/health");if(!res.ok)throw new Error("Gateway ตอบกลับ "+res.status);const d=await res.json();localStorage.setItem("vlogstudio_ai_gateway",gateway());setStatus("ai-connection-status","เชื่อมต่อแล้ว · OpenAI: "+(d.providers.openai?"พร้อม":"ยังไม่ตั้งค่า")+" · Gemini: "+(d.providers.gemini?"พร้อม":"ยังไม่ตั้งค่า"));}catch(e){setStatus("ai-connection-status","เชื่อมต่อไม่สำเร็จ: "+e.message);}
+ });
+ urlInput.addEventListener("change",()=>localStorage.setItem("vlogstudio_ai_gateway",gateway()));
+ async function sampleFrames(){
+  if(typeof clipQueue==="undefined"||!clipQueue.length)throw new Error("กรุณาเลือกคลิปวิดีโอก่อน");
+  const idx=typeof activeIdx==="number"&&activeIdx>=0?activeIdx:0,item=clipQueue[idx];
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=item.url;
+  await aiWait(v,"loadedmetadata");if(v.readyState<2)await aiWait(v,"loadeddata");
+  const duration=v.duration||0;if(!duration)throw new Error("อ่านความยาวคลิปไม่ได้");
+  const c=document.createElement("canvas");c.width=640;c.height=360;const ctx=c.getContext("2d"),frames=[];
+  for(const fraction of [.08,.32,.58,.84]){const t=Math.min(Math.max(.05,duration*fraction),Math.max(.05,duration-.05));if(Math.abs(v.currentTime-t)>.02){const wait=aiWait(v,"seeked");v.currentTime=t;await wait;}const scale=Math.min(c.width/v.videoWidth,c.height/v.videoHeight),w=v.videoWidth*scale,h=v.videoHeight*scale;ctx.fillStyle="#111";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(v,(c.width-w)/2,(c.height-h)/2,w,h);frames.push(c.toDataURL("image/jpeg",.72));}
+  v.removeAttribute("src");v.load();return {frames,duration,name:item.name};
+ }
+ $id("ai-visual-analyze").addEventListener("click",async()=>{
+  const b=$id("ai-visual-analyze"),out=$id("ai-visual-result");b.disabled=true;out.hidden=false;out.textContent="กำลังเลือกภาพตัวอย่างจากคลิป…";
+  try{const sample=await sampleFrames();out.textContent="กำลังส่งภาพให้โมเดล AI…";const prompt="คุณเป็นผู้กำกับวิดีโอและผู้ช่วยตัดต่อมืออาชีพ วิเคราะห์ภาพตัวอย่าง 4 เฟรมจากคลิปชื่อ "+sample.name+" ความยาว "+sample.duration.toFixed(1)+" วินาที ระบุสิ่งที่เห็นจริงเท่านั้น ห้ามเดาเหตุการณ์ที่มองไม่เห็น จากนั้นเสนอ hook, ลำดับการเล่าเรื่อง, จังหวะตัด, คำบรรยายที่เหมาะสม และข้อควรระวังในการตัดต่อ ตอบเป็นภาษาไทยแบบนำไปใช้ได้จริง";const d=await aiText(prompt,sample.frames.map(dataUrl=>({dataUrl})));out.textContent="ผู้ให้บริการ: "+d.provider+"\n\n"+d.text;}catch(e){out.textContent="ทำรายการไม่สำเร็จ: "+e.message;}finally{b.disabled=false;}
+ });
+ $id("ai-script-generate").addEventListener("click",async()=>{
+  const b=$id("ai-script-generate"),out=$id("ai-script-result"),prompt=$id("ai-script-prompt").value.trim();if(!prompt){out.value="กรุณาบอกหัวข้อหรือแนววิดีโอก่อน";return;}b.disabled=true;
+  try{const d=await aiText("เขียนบทวิดีโอภาษาไทยสำหรับ Vlog Studio ตามคำขอนี้: "+prompt+"\nจัดให้มี Hook, เนื้อหาหลัก, ประโยคปิด และคำแนะนำภาพประกอบ ไม่ต้องอ้างข้อมูลที่ไม่ได้ให้มา");out.value=d.text||"ไม่มีข้อความตอบกลับ";}catch(e){out.value="ทำรายการไม่สำเร็จ: "+e.message;}finally{b.disabled=false;}
+ });
+ $id("ai-transcribe").addEventListener("click",async()=>{
+  const file=$id("ai-audio-file").files?.[0];if(!file){setStatus("ai-transcribe-status","กรุณาเลือกไฟล์เสียงก่อน");return;}if(file.size>18*1024*1024){setStatus("ai-transcribe-status","ไฟล์ใหญ่เกินไป กรุณาเลือกไฟล์ไม่เกิน 18 MB");return;}
+  const b=$id("ai-transcribe");b.disabled=true;setStatus("ai-transcribe-status","กำลังเตรียมและส่งไฟล์เสียง…");
+  try{const buf=await file.arrayBuffer(),bytes=new Uint8Array(buf);let binary="";const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));const base64=btoa(binary);const res=await post("/api/transcribe",{provider:provider.value,audio:{base64,mimeType:file.type||"audio/mpeg",filename:file.name},language:"th"});const d=await res.json();$id("ai-transcript").value=d.text||"";setStatus("ai-transcribe-status","ถอดเสียงสำเร็จด้วย "+d.provider+" · "+(d.text||"").length+" ตัวอักษร");}catch(e){setStatus("ai-transcribe-status","ถอดเสียงไม่สำเร็จ: "+e.message);}finally{b.disabled=false;}
+ });
+ $id("ai-transcript-captions").addEventListener("click",()=>{
+  const text=$id("ai-transcript").value.trim();if(!text){setStatus("ai-transcribe-status","ยังไม่มีข้อความถอดเสียง");return;}
+  if(typeof captions==="undefined")return setStatus("ai-transcribe-status","ไม่พบระบบแคปชั่นในโปรเจกต์");
+  const duration=(typeof vid!=="undefined"&&Number.isFinite(vid.duration)&&vid.duration>0)?vid.duration:Math.max(3,text.length/12);
+  const lines=text.split(/(?<=[.!?。！？])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
+  const chunks=lines.length>1?lines:text.match(/.{1,42}(?:\s|$)/g)?.map(x=>x.trim()).filter(Boolean)||[text];
+  const span=duration/chunks.length;
+  chunks.forEach((line,i)=>captions.push({id:++capId,text:line,start:+(i*span).toFixed(2),end:+Math.min(duration,(i+1)*span).toFixed(2),size:28,color:"#ffffff",pos:"bottom",x:.5,y:.85,plusStyle:"box"}));
+  renderCaptions();setStatus("ai-transcribe-status","เพิ่มซับ "+chunks.length+" ช่วงแล้ว · เวลาเป็นค่าประมาณ กรุณาตรวจในแท็บข้อความ");
+ });
+ async function makeTTS(){
+  const text=$id("ai-script-result").value.trim()||$id("ai-transcript").value.trim();if(!text){setStatus("ai-tts-status","กรุณาสร้างหรือใส่บทก่อน");return;}
+  const b=$id("ai-tts");b.disabled=true;setStatus("ai-tts-status","กำลังสร้างเสียงบรรยาย…");
+  try{const res=await post("/api/tts",{text,voice:$id("ai-voice").value});const blob=await res.blob(),audio=$id("ai-tts-player");if(audio.dataset.objectUrl)URL.revokeObjectURL(audio.dataset.objectUrl);const u=URL.createObjectURL(blob);audio.dataset.objectUrl=u;audio.src=u;audio.hidden=false;await audio.play().catch(()=>{});setStatus("ai-tts-status","สร้างเสียงสำเร็จ · กด Play เพื่อฟังหรือบันทึกเสียงจากเครื่องเล่น");}catch(e){setStatus("ai-tts-status","สร้างเสียงไม่สำเร็จ: "+e.message);}finally{b.disabled=false;}
+ }
+ $id("ai-tts").addEventListener("click",makeTTS);$id("ai-script-to-voice").addEventListener("click",makeTTS);
 })();
 
 </script>
