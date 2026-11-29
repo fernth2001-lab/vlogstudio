@@ -195,6 +195,17 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
 #segments-list button,#queue-list button{min-width:42px}
 .home-primary:focus-visible,button:focus-visible,.file-btn:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
 
+
+/* YouTube reference player and editor foundation */
+#youtube-reference{margin:0 0 16px;padding:14px;border:1px solid #e7eaf2;border-radius:18px;background:#fff}
+#youtube-reference .row{display:flex;gap:8px;align-items:center}
+#youtube-url-input{min-height:44px;padding:10px 12px;border:1px solid #dfe3ec;border-radius:12px;font:inherit;font-size:14px}
+#youtube-load-btn{min-height:44px;border-radius:12px;white-space:nowrap}
+.youtube-reference-frame{position:relative;width:100%;aspect-ratio:16/9;margin-top:12px;overflow:hidden;border-radius:14px;background:#101522}
+.youtube-reference-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#youtube-open-original{display:inline-block;margin-top:8px;font-size:12px;color:#5865c7}
+@media(max-width:480px){#youtube-reference .row{flex-direction:column;align-items:stretch}#youtube-load-btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -242,7 +253,18 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
       <div class="template-library-head">คลัง Template ของฉัน</div><div id="template-library" class="template-library"></div>
     </section>
     <div class="card">
-      <section class="card" id="ai-director"><div class="tool-head">🧠 AI Director · วิเคราะห์คลิปก่อนตัดต่อ</div><div class="help-note">วิเคราะห์วิดีโอจริงเพื่อหาช่วงเปลี่ยนภาพและคุณสมบัติภาพเบื้องต้น แล้วสร้างแผนเฉพาะคลิปที่อัปโหลด</div><div class="grid-2" style="margin-top:10px"><label class="lbl">โหมดการทำงาน<select id="ai-mode"><option value="auto" selected>อัตโนมัติ · ให้ AI ช่วยจัดให้</option><option value="review">ตรวจแผนก่อน · อนุมัติก่อนใช้</option></select></label><label class="lbl">จังหวะการตัด<select id="ai-pace"><option value="calm">ช้า · เล่าเรื่อง</option><option value="balanced" selected>สมดุล · Vlog</option><option value="fast">เร็ว · กระชับ</option></select></label></div><div class="row"><button id="ai-analyze" class="primary" type="button">วิเคราะห์วิดีโอและสร้างแผน</button><button id="ai-apply" type="button" disabled>นำแผนไปใช้</button></div><div id="ai-progress" class="status" role="status">รอวิดีโอสำหรับวิเคราะห์</div><div id="ai-plan" class="ai-result" hidden></div><div class="help-note">รุ่นนี้ตรวจจับความต่างของเฟรมและความสว่างได้ แต่ยังไม่รู้จำวัตถุ/เหตุการณ์หรือถอดเสียงเพื่อสร้างแคปชั่นเชิงความหมาย การเข้าใจบริบทจริงต้องเชื่อมต่อโมเดล AI ภายนอกผ่าน Backend ที่ปลอดภัย</div></section>\n<div class="preview-wrap r-9-16" id="preview-wrap">
+      <section class="card" id="youtube-reference" aria-label="YouTube reference">
+  <div class="tool-head">YouTube Reference</div>
+  <div class="help-note">วางลิงก์เพื่อเปิดดูวิดีโออ้างอิงในโปรเจกต์ได้ โดยระบบจะไม่ดาวน์โหลดหรือดึงไฟล์วิดีโอจาก YouTube มาแก้ไข</div>
+  <div class="row" style="margin-top:10px">
+    <input id="youtube-url-input" type="url" inputmode="url" placeholder="วาง YouTube URL ที่นี่" aria-label="YouTube URL" style="flex:1;min-width:0">
+    <button id="youtube-load-btn" class="primary" type="button">Open Reference</button>
+  </div>
+  <div id="youtube-reference-status" class="help-note" role="status">Reference only · ใช้ดูแนวทางภาพ จังหวะ และสไตล์</div>
+  <div id="youtube-reference-frame" class="youtube-reference-frame" hidden></div>
+  <a id="youtube-open-original" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube</a>
+ </section>
+ <section class="card" id="ai-director"><div class="tool-head">🧠 AI Director · วิเคราะห์คลิปก่อนตัดต่อ</div><div class="help-note">วิเคราะห์วิดีโอจริงเพื่อหาช่วงเปลี่ยนภาพและคุณสมบัติภาพเบื้องต้น แล้วสร้างแผนเฉพาะคลิปที่อัปโหลด</div><div class="grid-2" style="margin-top:10px"><label class="lbl">โหมดการทำงาน<select id="ai-mode"><option value="auto" selected>อัตโนมัติ · ให้ AI ช่วยจัดให้</option><option value="review">ตรวจแผนก่อน · อนุมัติก่อนใช้</option></select></label><label class="lbl">จังหวะการตัด<select id="ai-pace"><option value="calm">ช้า · เล่าเรื่อง</option><option value="balanced" selected>สมดุล · Vlog</option><option value="fast">เร็ว · กระชับ</option></select></label></div><div class="row"><button id="ai-analyze" class="primary" type="button">วิเคราะห์วิดีโอและสร้างแผน</button><button id="ai-apply" type="button" disabled>นำแผนไปใช้</button></div><div id="ai-progress" class="status" role="status">รอวิดีโอสำหรับวิเคราะห์</div><div id="ai-plan" class="ai-result" hidden></div><div class="help-note">รุ่นนี้ตรวจจับความต่างของเฟรมและความสว่างได้ แต่ยังไม่รู้จำวัตถุ/เหตุการณ์หรือถอดเสียงเพื่อสร้างแคปชั่นเชิงความหมาย การเข้าใจบริบทจริงต้องเชื่อมต่อโมเดล AI ภายนอกผ่าน Backend ที่ปลอดภัย</div></section>\n<div class="preview-wrap r-9-16" id="preview-wrap">
         <canvas id="video-canvas" width="360" height="640"></canvas>
       </div>
 
@@ -1095,6 +1117,44 @@ function aiPlanText(plan){let out="ผลวิเคราะห์ "+plan.clip
 $("ai-analyze").addEventListener("click",async()=>{if(!clipQueue.length){$("ai-progress").textContent="กรุณาอัปโหลดวิดีโอก่อน";return;}$("ai-analyze").disabled=true;$("ai-apply").disabled=true;$("ai-plan").hidden=true;try{const clips=[];for(let i=0;i<clipQueue.length;i++){$("ai-progress").textContent="กำลังวิเคราะห์ "+(i+1)+"/"+clipQueue.length+" · "+clipQueue[i].name;clips.push(await aiInspectClip(clipQueue[i],i));}aiEditPlan={clips,mode:$("ai-mode").value,pace:$("ai-pace").value};$("ai-plan").textContent=aiPlanText(aiEditPlan);$("ai-plan").hidden=false;$("ai-apply").disabled=false;$("ai-progress").textContent="Analysis complete · พบ "+clips.reduce((n,c)=>n+c.shots.length,0)+" ช่วงภาพ";if(aiEditPlan.mode==="auto"&&clips.length===1&&activeIdx===0){$("ai-progress").textContent="Analysis complete · กำลังนำแผนไปจัดช่วงคลิปให้อัตโนมัติ";$("ai-apply").click();}}catch(e){$("ai-progress").textContent="วิเคราะห์ไม่สำเร็จ: "+e.message;}finally{$("ai-analyze").disabled=false;}});
 $("ai-mode").addEventListener("change",()=>{if(aiEditPlan){aiEditPlan.mode=$("ai-mode").value;$("ai-progress").textContent=$("ai-mode").value==="auto"?"โหมดอัตโนมัติ: พร้อมจัดช่วงภาพตามผลวิเคราะห์":"โหมดตรวจแผน: ตรวจผลก่อนนำไปใช้";}});
 $("ai-apply").addEventListener("click",()=>{if(!aiEditPlan)return;if(aiEditPlan.clips.length!==1){$("ai-progress").textContent="วิเคราะห์ครบทุกไฟล์แล้ว แต่ตัวตัดต่อปัจจุบันยังนำแผนไปใช้ได้ทีละคลิป กรุณาวิเคราะห์ทีละไฟล์";return;}const c=aiEditPlan.clips[0];if(activeIdx<0||clipQueue[activeIdx].name!==c.name){$("ai-progress").textContent="กรุณาเลือกคลิปที่วิเคราะห์เป็นคลิปหลักก่อน";return;}segments=c.shots.map(sh=>({id:++segId,start:sh.start,end:sh.end,keep:true}));activeSeg=0;segmentFilters={};renderSegs();vid.currentTime=0;$("ai-progress").textContent="สร้างท่อนตัดต่อตามช่วงภาพแล้ว · ตรวจและแก้ไขก่อน Export ได้";say("AI Director สร้างช่วงภาพจากการวิเคราะห์แล้ว");});
+
+
+/* YouTube reference: embedded playback only, never extracts media */
+(function setupYouTubeReference(){
+ const input=$("youtube-url-input"),load=$("youtube-load-btn"),frame=$("youtube-reference-frame"),status=$("youtube-reference-status"),link=$("youtube-open-original");
+ if(!input||!load||!frame||!status||!link)return;
+ function parseYouTubeId(raw){
+  try{
+   const u=new URL(raw.trim());
+   const host=u.hostname.toLowerCase().replace("www.","");
+   let id="";
+   if(host==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||"";
+   else if(host==="youtube.com"||host==="m.youtube.com"||host==="music.youtube.com"){
+    if(u.pathname==="/watch")id=u.searchParams.get("v")||"";
+    else {
+     const parts=u.pathname.split("/").filter(Boolean);
+     if(["embed","shorts","live"].includes(parts[0]))id=parts[1]||"";
+    }
+   }
+   return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+  }catch(_){return null;}
+ }
+ load.addEventListener("click",()=>{
+  const raw=input.value.trim(),id=parseYouTubeId(raw);
+  if(!id){status.textContent="ลิงก์ไม่ถูกต้อง · กรุณาวางลิงก์ YouTube แบบปกติ";frame.hidden=true;frame.replaceChildren();link.hidden=true;return;}
+  const iframe=document.createElement("iframe");
+  iframe.src="https://www.youtube-nocookie.com/embed/"+id;
+  iframe.title="YouTube reference video";
+  iframe.loading="lazy";
+  iframe.referrerPolicy="strict-origin-when-cross-origin";
+  iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen=true;
+  frame.replaceChildren(iframe);frame.hidden=false;
+  link.href="https://www.youtube.com/watch?v="+id;link.hidden=false;
+  status.textContent="เปิด Reference แล้ว · วิดีโอนี้ใช้ดูประกอบเท่านั้น ไม่สามารถนำภาพหรือเสียงจาก Player ไปตัดต่อใน Timeline ได้";
+ });
+ input.addEventListener("keydown",e=>{if(e.key==="Enter")load.click();});
+})();
 
 </script>
 </body>
