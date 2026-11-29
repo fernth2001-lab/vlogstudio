@@ -144,6 +144,32 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
 .template-empty{grid-column:1/-1;color:var(--mu);font-size:12px;padding:12px;border:1px dashed #555;border-radius:10px;text-align:center}
 @media(min-width:600px){.template-grid{grid-template-columns:1fr 1fr}.template-library{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+
+/* Friendly mobile-app redesign */
+body{background:#f6f7fb;color:#172033;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+header{padding:12px 18px;background:rgba(255,255,255,.96);border-bottom:1px solid #edf0f5}header h1{font-size:18px;letter-spacing:-.5px}header .pill{font-size:11px}
+main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
+.home-welcome{padding:26px 22px 22px;border-radius:27px;background:linear-gradient(145deg,#252c57,#4d5ed1);color:#fff;box-shadow:0 16px 34px rgba(53,69,155,.18)}
+.home-kicker{font-size:10px;font-weight:800;letter-spacing:2px;opacity:.72}.home-welcome h2{font-size:29px;line-height:1.27;margin:14px 0 9px;letter-spacing:-.8px}.home-welcome p{font-size:14px;line-height:1.65;color:#e0e5ff;margin:0 0 21px}
+.home-primary{width:100%;border:0;border-radius:16px;background:#fff;color:#3548b5;font-size:16px;font-weight:800;padding:15px 18px;box-shadow:0 5px 15px #1d286455}.home-primary span{font-size:20px;vertical-align:-1px}.home-support{font-size:11px;color:#e2e6ff;text-align:center;margin-top:11px}
+.home-section-title{font-weight:800;font-size:16px;margin:24px 2px 12px}.home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.home-shortcuts button{border:1px solid #edf0f5;background:#fff;border-radius:18px;padding:14px 9px;text-align:left;min-width:0;display:flex;flex-direction:column;gap:6px;box-shadow:0 5px 16px #17203308;color:#172033}
+.home-shortcuts button span{font-size:22px}.home-shortcuts button b{font-size:12px}.home-shortcuts button small{font-size:10px;line-height:1.4;color:#718096}
+.home-tip{display:flex;gap:12px;padding:15px;margin-top:15px;border-radius:18px;background:#fff;border:1px solid #edf0f5}.home-tip>span{font-size:22px}.home-tip b{font-size:13px}.home-tip p{font-size:12px;color:#718096;margin:3px 0 0;line-height:1.5}
+.bottom-nav{height:calc(66px + env(safe-area-inset-bottom));padding:7px 12px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(255,255,255,.97);border-top:1px solid #edf0f5;box-shadow:0 -6px 22px #1720330a}
+.nav-btn{border:0;background:transparent;border-radius:14px;color:#8791a5;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.nav-btn span{font-size:20px;line-height:1.1}.nav-btn.active{color:#4f5fd0;background:#f0f2ff}
+.hero-v2{display:none!important}#tab-main>.card:first-of-type{display:none}#template-studio{display:none}#tab-main .simple-tools #template-studio{display:block}
+#ai-director{border:0;box-shadow:none;padding:0;margin:0 0 14px;background:transparent}#ai-director>.tool-head{font-size:17px;font-weight:800;margin-bottom:4px}#ai-director>.help-note:last-child{font-size:10px;color:#8a93a5;margin-top:10px}
+#ai-director .grid-2{display:none}#ai-analyze{min-height:48px;border-radius:15px;font-size:14px;font-weight:800;flex:1}#ai-apply{min-height:44px;border-radius:14px}
+#ai-progress{font-size:12px;background:#f4f6ff;border:1px solid #e7eaff;border-radius:12px;padding:10px}#ai-plan{white-space:pre-wrap;font-size:12px;line-height:1.6;background:#f8f9fc;border-radius:12px;padding:12px;max-height:300px;overflow:auto}
+#preview-wrap{border-radius:22px;max-height:55vh;border:0;box-shadow:0 10px 26px #1118271c}#tab-main .card:has(#preview-wrap){padding:13px;border-radius:22px}
+#tab-main .card:has(#preview-wrap)>.row:first-of-type{justify-content:center}#tab-main .card:has(#preview-wrap)>.row:first-of-type .file-btn{flex:1;justify-content:center;min-height:46px;border-radius:14px}#tab-main .card:has(#preview-wrap)>.row:first-of-type button{min-height:44px;border-radius:14px}
+#tab-main .card:has(#preview-wrap)>.row:nth-of-type(2) button{min-height:42px;border-radius:13px}#segments-list:empty,#queue-list:empty{display:none}#status-text{font-size:11px}
+#tab-main .simple-tools{margin-top:12px;border:1px solid #edf0f5;border-radius:17px;background:#fff;overflow:hidden}#tab-main .simple-tools summary{padding:15px;font-weight:800;font-size:13px;cursor:pointer;list-style:none}#tab-main .simple-tools summary:after{content:"＋";float:right;color:#6573d5;font-size:18px}#tab-main .simple-tools[open] summary:after{content:"−"}
+#tab-main .simple-tools .advanced-content{padding:0 10px 12px}#tab-main .simple-tools .workspace-tabs{display:none!important}#tab-main .simple-tools .workspace-panel{display:block!important}#tab-main .simple-tools .workspace-panel .tool-head{font-size:14px}#tab-main .simple-tools .workspace-panel{border-radius:14px;box-shadow:none}
+#tab-hook .card,#tab-thumb .card{border-radius:20px}button,.file-btn{touch-action:manipulation}
+@media(max-width:380px){.home-welcome h2{font-size:25px}.home-shortcuts{gap:6px}.home-shortcuts button{padding:11px 7px}.home-shortcuts button b{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -158,7 +184,8 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
 <h2>สร้าง Vlog ให้น่าดู เริ่มได้ใน 3 ขั้นตอน</h2><p>นำคลิปเข้ามา ตัดต่อและแต่งเรื่องราว แล้วบันทึกวิดีโอของคุณ</p>
 <div class="step-row"><div class="step-pill"><span>🎬</span>1. เลือกคลิป</div><div class="step-pill"><span>✂️</span>2. ตัดต่อ</div><div class="step-pill"><span>⬇️</span>3. ส่งออก</div></div></section>
   <!-- MAIN TAB 1: CUT & DECORATE -->
-  <section id="tab-main" class="panel active">
+  <section id="tab-home" class="panel active home-screen"><div class="home-welcome"><div class="home-kicker">VIDEO MADE SIMPLE</div><h2>ไอเดียของคุณ<br>กลายเป็นวิดีโอได้ง่าย ๆ</h2><p>เลือกรูปหรือคลิป แล้วให้ Vlog Studio ช่วยจัดการส่วนที่เหลือ</p><button id="home-create" class="home-primary" type="button"><span>＋</span> สร้างวิดีโอใหม่</button><div class="home-support">เริ่มได้เลย ไม่ต้องมีประสบการณ์ตัดต่อ</div></div><div class="home-section-title">ทำอะไรได้บ้าง</div><div class="home-shortcuts"><button type="button" data-home-action="tab-main"><span>✂️</span><b>ตัดต่อวิดีโอ</b><small>จัดคลิป ใส่ข้อความ และเพลง</small></button><button type="button" data-home-action="tab-hook"><span>💡</span><b>หาไอเดียคลิป</b><small>ช่วยคิดหัวข้อและฮุกเปิดคลิป</small></button><button type="button" data-home-action="tab-thumb"><span>🖼️</span><b>ทำภาพปก</b><small>สร้างภาพหน้าปกวิดีโอ</small></button></div><div class="home-tip"><span>✨</span><div><b>เริ่มต้นง่าย ๆ</b><p>กด “สร้างวิดีโอใหม่” เลือกคลิป แล้วเลือกให้ AI ช่วยตัดต่อหรือปรับเองก็ได้</p></div></div></section>
+<section id="tab-main" class="panel">
 
 <div class="card"><div class="tool-head">โปรเจกต์ของฉัน</div>
 <div class="help-note">บันทึกค่าการตัดต่อและข้อความเป็นไฟล์โปรเจกต์ เพื่อนำกลับมาแก้ไขต่อได้ (ไฟล์วิดีโอต้นฉบับต้องเลือกใหม่เมื่อเปิดโปรเจกต์)</div>
@@ -190,7 +217,7 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
       <div class="template-library-head">คลัง Template ของฉัน</div><div id="template-library" class="template-library"></div>
     </section>
     <div class="card">
-      <section class="card" id="ai-director"><div class="tool-head">🧠 AI Director · วิเคราะห์คลิปก่อนตัดต่อ</div><div class="help-note">วิเคราะห์วิดีโอจริงเพื่อหาช่วงเปลี่ยนภาพและคุณสมบัติภาพเบื้องต้น แล้วสร้างแผนเฉพาะคลิปที่อัปโหลด</div><div class="grid-2" style="margin-top:10px"><label class="lbl">โหมดการทำงาน<select id="ai-mode"><option value="auto">อัตโนมัติ · จัดช่วงภาพให้</option><option value="review" selected>ตรวจแผนก่อน · อนุมัติก่อนใช้</option></select></label><label class="lbl">จังหวะการตัด<select id="ai-pace"><option value="calm">ช้า · เล่าเรื่อง</option><option value="balanced" selected>สมดุล · Vlog</option><option value="fast">เร็ว · กระชับ</option></select></label></div><div class="row"><button id="ai-analyze" class="primary" type="button">วิเคราะห์วิดีโอและสร้างแผน</button><button id="ai-apply" type="button" disabled>นำแผนไปใช้</button></div><div id="ai-progress" class="status" role="status">รอวิดีโอสำหรับวิเคราะห์</div><div id="ai-plan" class="ai-result" hidden></div><div class="help-note">รุ่นนี้ตรวจจับความต่างของเฟรมและความสว่างได้ แต่ยังไม่รู้จำวัตถุ/เหตุการณ์หรือถอดเสียงเพื่อสร้างแคปชั่นเชิงความหมาย การเข้าใจบริบทจริงต้องเชื่อมต่อโมเดล AI ภายนอกผ่าน Backend ที่ปลอดภัย</div></section>\n<div class="preview-wrap r-9-16" id="preview-wrap">
+      <section class="card" id="ai-director"><div class="tool-head">🧠 AI Director · วิเคราะห์คลิปก่อนตัดต่อ</div><div class="help-note">วิเคราะห์วิดีโอจริงเพื่อหาช่วงเปลี่ยนภาพและคุณสมบัติภาพเบื้องต้น แล้วสร้างแผนเฉพาะคลิปที่อัปโหลด</div><div class="grid-2" style="margin-top:10px"><label class="lbl">โหมดการทำงาน<select id="ai-mode"><option value="auto" selected>อัตโนมัติ · ให้ AI ช่วยจัดให้</option><option value="review">ตรวจแผนก่อน · อนุมัติก่อนใช้</option></select></label><label class="lbl">จังหวะการตัด<select id="ai-pace"><option value="calm">ช้า · เล่าเรื่อง</option><option value="balanced" selected>สมดุล · Vlog</option><option value="fast">เร็ว · กระชับ</option></select></label></div><div class="row"><button id="ai-analyze" class="primary" type="button">วิเคราะห์วิดีโอและสร้างแผน</button><button id="ai-apply" type="button" disabled>นำแผนไปใช้</button></div><div id="ai-progress" class="status" role="status">รอวิดีโอสำหรับวิเคราะห์</div><div id="ai-plan" class="ai-result" hidden></div><div class="help-note">รุ่นนี้ตรวจจับความต่างของเฟรมและความสว่างได้ แต่ยังไม่รู้จำวัตถุ/เหตุการณ์หรือถอดเสียงเพื่อสร้างแคปชั่นเชิงความหมาย การเข้าใจบริบทจริงต้องเชื่อมต่อโมเดล AI ภายนอกผ่าน Backend ที่ปลอดภัย</div></section>\n<div class="preview-wrap r-9-16" id="preview-wrap">
         <canvas id="video-canvas" width="360" height="640"></canvas>
       </div>
 
@@ -416,9 +443,9 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
 </main>
 
 <nav class="bottom-nav" id="bottom-nav">
-  <button class="nav-btn active" type="button" data-tab="tab-main">ตัดต่อ</button>
-  <button class="nav-btn" type="button" data-tab="tab-hook">ฮุก 3 วิ</button>
-  <button class="nav-btn" type="button" data-tab="tab-thumb">ภาพปก</button>
+  <button class="nav-btn active" type="button" data-tab="tab-home"><span>⌂</span>หน้าแรก</button>
+  <button class="nav-btn" type="button" data-tab="tab-main"><span>✂</span>สร้างวิดีโอ</button>
+  <button class="nav-btn" type="button" data-tab="tab-thumb"><span>▧</span>ภาพปก</button>
 </nav>
 
 <video id="src-video" playsinline preload="auto"></video><video id="pip-video" class="pip-hidden" playsinline muted loop></video>
@@ -1013,6 +1040,22 @@ $("template-import-file").addEventListener("change",async e=>{
  e.target.value="";
 });
 renderTemplateLibrary();
+
+(function setupSimpleApp(){
+ const create=$("home-create");if(create)create.addEventListener("click",()=>$("video-input").click());
+ document.querySelectorAll("[data-home-action]").forEach(b=>b.addEventListener("click",()=>switchMainTab(b.dataset.homeAction)));
+ const toolRoot=$("sub-tabs")&&$("sub-tabs").parentElement;
+ if(toolRoot&&!toolRoot.querySelector(".simple-tools")){
+  const details=document.createElement("details");details.className="simple-tools";
+  const summary=document.createElement("summary");summary.textContent="เครื่องมือเพิ่มเติม · ข้อความ เพลง เอฟเฟกต์ และ Template";
+  const inner=document.createElement("div");inner.className="advanced-content";
+  while(toolRoot.firstChild)inner.append(toolRoot.firstChild);
+  details.append(summary,inner);toolRoot.append(details);
+  const template=$("template-studio");if(template)inner.prepend(template);
+  const project=$("save-project-v2");if(project){const projectCard=project.closest(".card");if(projectCard)inner.append(projectCard);}
+ }
+ const input=$("video-input");if(input)input.addEventListener("change",()=>{if(input.files&&input.files.length){switchMainTab("tab-main");$("ai-mode").value="auto";$("ai-progress").textContent="รับคลิปแล้ว · กำลังเตรียมวิเคราะห์";setTimeout(()=>$("ai-analyze").click(),350);}});
+})();
 
 let aiEditPlan=null;
 function aiWait(el,event,timeout=12000){return new Promise((resolve,reject)=>{let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);el.removeEventListener(event,yes);el.removeEventListener("error",no);ok?resolve():reject(new Error("อ่านวิดีโอไม่สำเร็จ"));};const yes=()=>finish(true),no=()=>finish(false),timer=setTimeout(()=>finish(false),timeout);el.addEventListener(event,yes,{once:true});el.addEventListener("error",no,{once:true});});}
