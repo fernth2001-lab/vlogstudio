@@ -716,10 +716,10 @@ function frame() {
   requestAnimationFrame(frame);
 }
 const pipV=$("pip-video");
+let pipOn=false,pipObject="",ccDraft="";
 drawThumb(false);
 frame();
 
-let pipOn=false,pipObject="",ccDraft="";
 $("pip-file").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(pipObject)URL.revokeObjectURL(pipObject);pipObject=URL.createObjectURL(f);pipV.src=pipObject;pipOn=true;pipV.play().catch(()=>{});say("เพิ่มคลิปภาพซ้อนแล้ว");};
 $("pip-clear").onclick=()=>{pipOn=false;pipV.pause();pipV.removeAttribute("src");if(pipObject)URL.revokeObjectURL(pipObject);pipObject="";say("นำภาพซ้อนออกแล้ว");};
 function paintPip(ctx,w,h){if(!pipOn||!pipV.videoWidth)return;const sc=Number($("pip-scale").value)||.36,pw=w*sc,ph=pw*pipV.videoHeight/pipV.videoWidth,pad=12,pos=$("pip-pos").value,x=pos.endsWith("r")?w-pw-pad:pad,y=pos.startsWith("t")?pad:h-ph-pad;ctx.save();ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=12;ctx.fillStyle="#fff";ctx.fillRect(x-3,y-3,pw+6,ph+6);ctx.drawImage(pipV,x,y,pw,ph);ctx.restore();}
