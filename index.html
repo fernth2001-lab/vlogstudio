@@ -132,6 +132,7 @@ main{max-width:1600px}
 button,.file-btn{min-height:36px;padding:8px 11px;font-size:12px;flex:0 0 auto;border-radius:9px}
 button:focus-visible,.file-btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #a99eff;outline-offset:2px}
 .row{gap:7px}
+.sm{min-height:30px;padding:5px 8px}
 .card{padding:14px}
 .preview-wrap{width:min(100%,calc(68vh * 9 / 16));height:auto;aspect-ratio:9/16;max-height:68vh;display:flex;align-items:center;justify-content:center}
 .preview-wrap.r-16-9{width:min(100%,calc(68vh * 16 / 9));aspect-ratio:16/9}
@@ -1032,6 +1033,7 @@ function drawThumb(fromVid) {
     thCx.fillStyle = '#ffffff'; thCx.fillText(l2, w/2, h-42, w-60);
   }
 }
+[thCv.width,thCv.height]=[720,1280];
 $('thumb-ratio').onchange=()=>{const r=$('thumb-ratio').value,dims={'9:16':[720,1280],'16:9':[1280,720],'1:1':[1080,1080],'4:5':[1080,1350]};[thCv.width,thCv.height]=dims[r];$('thumb-wrap').className='preview-wrap r-'+r.replace(':','-');drawThumb(Boolean(vid.videoWidth));};
 $('grab-thumb-btn').onclick = () => drawThumb(true);
 $('draw-thumb-btn').onclick = () => drawThumb(Boolean(vid.videoWidth));
@@ -1048,13 +1050,13 @@ function frame() {
     applyFilter(cx, w, h);
     drawTransition(cx,w,h);
     $('time-pill').textContent = fmt(cur) + ' / ' + fmt(vid.duration);
-    if (!vid.paused) {
+    if (!vid.paused && !transitioning) {
       markers.forEach(m => { if (!fired.has(m.id) && cur >= m.time && cur < m.time + .4) { fired.add(m.id); playSfx(m.sfx); } });
       if (segments.length) {
         const curS = segments[activeSeg];
         if (!curS || !curS.keep) { const n = nextKept(activeSeg + 1); if (n !== -1) { activeSeg = n; vid.currentTime = segments[n].start; renderSegs(); } else advance(); }
-        else if (cur >= curS.end - .05) { if(!startTransition(curS.end)) advance(); }
-      } else if (cur >= vid.duration - .05) { if(!startTransition(vid.duration)) advance(); }
+        else if (cur >= curS.end - (Number($('transition-duration').value)||.5)) { if(!startTransition(curS.end) && cur >= curS.end - .05) advance(); }
+      } else if (cur >= vid.duration - (Number($('transition-duration').value)||.5)) { if(!startTransition(vid.duration) && cur >= vid.duration - .05) advance(); }
     }
   }
   syncOverlayPlayback(cur);
