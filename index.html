@@ -80,6 +80,7 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
 .ai-result{white-space:pre-wrap;background:#faf9ff;border:1px solid #e9e4ff;border-radius:14px;padding:13px;font-size:13px;line-height:1.75;margin-top:10px}
 @media(min-width:700px){main{padding:22px 20px}.hero-v2{padding:22px}.step-pill{font-size:12px}}
 
+.pip-hidden{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}.plus-note{font-size:11px;color:#77718e;line-height:1.5;margin-top:6px}.plus-preview{white-space:pre-wrap;background:#f5f2ff;padding:10px;border-radius:12px;margin-top:8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -134,6 +135,11 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
         <button class="chip" type="button" data-sub="sub-fx">สี &amp; เสียงเพลง</button>
       </div>
 
+<div class="card" id="studio-plus-v3"><div class="tool-head">ภาพซ้อนภาพ (PiP)</div><label class="file-btn warn-btn" for="pip-file">+ เลือกคลิปภาพซ้อน</label><input id="pip-file" type="file" accept="video/*"><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาด<select id="pip-scale"><option value=".28">เล็ก</option><option value=".36" selected>กลาง</option><option value=".46">ใหญ่</option></select></label></div><button id="pip-clear" class="del sm">นำภาพซ้อนออก</button><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
+<div class="card"><div class="tool-head">ซับไตเติลแบบหลายบรรทัด</div><label class="lbl">หนึ่งบรรทัดต่อหนึ่งช่วงเวลา<textarea id="sub-batch" rows="4" placeholder="วันนี้พามาทำอาหารกันค่ะ&#10;เริ่มจากเตรียมวัตถุดิบ&#10;พร้อมเสิร์ฟแล้ว"></textarea></label><div class="grid-2"><label class="lbl">เวลาเริ่ม<input id="sub-start" type="number" value="0" min="0" step=".1"></label><label class="lbl">วินาทีต่อบรรทัด<input id="sub-dur" type="number" value="3" min=".5" step=".5"></label></div><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="sub-pos"><option value="bottom">ล่าง</option><option value="center">กลาง</option><option value="top">บน</option></select></label><label class="lbl">สไตล์<select id="sub-style"><option value="box">กล่อง</option><option value="outline">ขอบตัวอักษร</option><option value="highlight">ไฮไลต์</option></select></label></div><button id="sub-add" class="primary">สร้างซับตามเวลา</button><button id="sub-dictate">🎙️ พิมพ์ด้วยเสียง</button><div class="plus-note">การพิมพ์ด้วยเสียงใช้ไมโครโฟน ไม่ใช่การถอดเสียงจากไฟล์วิดีโออัตโนมัติ</div><div id="sub-status" class="plus-preview">พร้อมสร้างซับ</div></div>
+<div class="card"><div class="tool-head">AI Content Creator · ไอเดียและสคริปต์</div><label class="lbl">หัวข้อ<input id="cc-topic" type="text" placeholder="เรื่องที่อยากเล่า"></label><label class="lbl">แนวคอนเทนต์<select id="cc-type"><option value="viral">ไอเดียชวนหยุดดู</option><option value="story">Storytelling</option><option value="experiment">ทดลองสิ่งใหม่</option><option value="reaction">Reaction</option><option value="review">รีวิวและเล่าประสบการณ์</option></select></label><button id="cc-generate" class="primary">สร้างไอเดียและบท</button><div id="cc-result" class="plus-preview" hidden></div><button id="cc-copy" disabled>คัดลอก</button><button id="cc-captions" disabled>เพิ่มข้อความเป็นซับ</button><div class="plus-note">ใช้แม่แบบในเว็บ ยังไม่ได้เชื่อมต่อโมเดล AI และไม่รับประกันยอดวิว</div></div>
+<div class="card"><div class="tool-head">เสียงพากย์</div><label class="lbl">ข้อความทดลองเสียงอ่าน<textarea id="tts-text" rows="3"></textarea></label><button id="tts-speak" class="primary">ฟังเสียงอ่าน</button><button id="tts-stop">หยุด</button><div class="plus-note">ใช้เสียงอ่านที่มีในอุปกรณ์ เสียงอ่านนี้เป็นตัวอย่างฟัง ไม่ได้ฝังลงไฟล์ Export</div></div>
+<div class="card"><div class="tool-head">ชุดแต่งคลิปสำเร็จรูป</div><div class="row"><button data-vpreset="clean">Clean</button><button data-vpreset="soft">Soft</button><button data-vpreset="film">Film</button><button data-vpreset="bold">Bold</button></div><div class="grid-2"><label class="lbl">ทรานซิชัน<select id="v-transition"><option value="none">ไม่มี</option><option value="fade">Fade</option><option value="flash">Flash</option></select></label><label class="lbl">ความยาว (วิ)<input id="v-transition-duration" type="number" value=".35" min=".1" max="1.5" step=".1"></label></div><div class="plus-note">ชุดสำเร็จรูปปรับสีและรูปแบบซับไตเติล</div></div>
       <!-- SUB 1: ONE-TAP EMOJI & SFX -->
       <div id="sub-emo" class="sub-panel active">
         <div class="lbl" style="margin-top:4px">แตะอีโมจิเพื่อแปะลงจอทันที (ค้าง 3 วิ · ลากย้ายได้เลย)</div>
@@ -275,7 +281,7 @@ input[type=text],input[type=number],input[type=color],select{border-color:#e1dfe
   <button class="nav-btn" type="button" data-tab="tab-thumb">ภาพปก</button>
 </nav>
 
-<video id="src-video" playsinline preload="auto"></video>
+<video id="src-video" playsinline preload="auto"></video><video id="pip-video" class="pip-hidden" playsinline muted loop></video>
 <audio id="src-bgm" loop></audio>
 
 <script>
@@ -695,10 +701,27 @@ function frame() {
   }
   drawEmojis(cx, cur);
   drawCaps(cx, w, h, cur);
+  paintPlusSubs(cx,w,h,cur);
+  paintPip(cx,w,h);
   requestAnimationFrame(frame);
 }
 drawThumb(false);
 frame();
+
+const pipV=$("pip-video");let pipOn=false,pipObject="",ccDraft="";
+$("pip-file").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(pipObject)URL.revokeObjectURL(pipObject);pipObject=URL.createObjectURL(f);pipV.src=pipObject;pipOn=true;pipV.play().catch(()=>{});say("เพิ่มคลิปภาพซ้อนแล้ว");};
+$("pip-clear").onclick=()=>{pipOn=false;pipV.pause();pipV.removeAttribute("src");if(pipObject)URL.revokeObjectURL(pipObject);pipObject="";say("นำภาพซ้อนออกแล้ว");};
+function paintPip(ctx,w,h){if(!pipOn||!pipV.videoWidth)return;const sc=Number($("pip-scale").value)||.36,pw=w*sc,ph=pw*pipV.videoHeight/pipV.videoWidth,pad=12,pos=$("pip-pos").value,x=pos.endsWith("r")?w-pw-pad:pad,y=pos.startsWith("t")?pad:h-ph-pad;ctx.save();ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=12;ctx.fillStyle="#fff";ctx.fillRect(x-3,y-3,pw+6,ph+6);ctx.drawImage(pipV,x,y,pw,ph);ctx.restore();}
+function paintPlusSubs(ctx,w,h,t){captions.filter(c=>c.plusStyle&&t>=c.start&&t<=c.end).forEach(c=>{ctx.save();ctx.font="800 "+c.size+"px "+fontFamily;ctx.textAlign="center";ctx.textBaseline="middle";const y=c.pos==="top"?55:c.pos==="center"?h/2:h-65,tw=Math.min(w-30,ctx.measureText(c.text).width+24);if(c.plusStyle==="box"){ctx.fillStyle="rgba(30,25,55,.82)";ctx.fillRect((w-tw)/2,y-c.size*.7,tw,c.size*1.4);ctx.fillStyle="#fff";}else if(c.plusStyle==="highlight"){ctx.fillStyle="#ded7ff";ctx.fillRect((w-tw)/2,y-c.size*.7,tw,c.size*1.4);ctx.fillStyle="#30265f";}else{ctx.lineWidth=5;ctx.strokeStyle="#111";ctx.strokeText(c.text,w/2,y,w-30);ctx.fillStyle="#fff";}ctx.fillText(c.text,w/2,y,w-30);ctx.restore();});}
+$("sub-add").onclick=()=>{const ls=$("sub-batch").value.split("\n").map(x=>x.trim()).filter(Boolean);if(!ls.length)return say("ใส่ข้อความซับก่อน");const st=Number($("sub-start").value)||0,d=Math.max(.5,Number($("sub-dur").value)||3),pos=$("sub-pos").value,sty=$("sub-style").value;ls.forEach((x,i)=>captions.push({id:++capId,text:x,start:st+i*d,end:st+(i+1)*d,size:26,color:"#fff",pos:pos,plusStyle:sty}));renderCaptions();$("sub-status").textContent="เพิ่มซับ "+ls.length+" ช่วงแล้ว";say("สร้างซับตามเวลาแล้ว");};
+let subRec=null;$("sub-dictate").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("sub-status").textContent="เบราว์เซอร์ไม่รองรับการพิมพ์ด้วยเสียง";return;}if(subRec){subRec.stop();subRec=null;return;}subRec=new SR();subRec.lang="th-TH";subRec.continuous=true;subRec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){const st=vid.currentTime||0;captions.push({id:++capId,text:e.results[i][0].transcript,start:st,end:st+3,size:26,color:"#fff",pos:"bottom",plusStyle:$("sub-style").value});renderCaptions();$("sub-status").textContent="เพิ่มข้อความจากไมโครโฟนแล้ว";}}};subRec.onend=()=>subRec=null;subRec.start();};
+const ccTemplates={viral:["มีเรื่องนี้ที่หลายคนอาจยังไม่เคยลอง…",["เปิดด้วยภาพชวนสงสัย","บอกว่าทำไมเรื่องนี้น่าสนใจ","แสดงขั้นตอนหรือหลักฐานจริง","สรุปสิ่งที่คนดูนำไปลองได้"]],story:["ตอนแรกฉันไม่คิดว่าจะเป็นแบบนี้…",["เล่าจุดเริ่มต้น","เล่าปัญหาหรือความท้าทาย","เปิดเผยจุดเปลี่ยน","สรุปสิ่งที่ได้เรียนรู้"]],experiment:["วันนี้ขอลองทำสิ่งนี้เป็นครั้งแรก!",["ตั้งโจทย์และความคาดหวัง","เตรียมสิ่งที่ต้องใช้","ทดลองจริง","สรุปผลตามที่เกิดขึ้นจริง"]],reaction:["มาดูสิ่งนี้ไปพร้อมกัน แล้วคุยกัน!",["ให้บริบทของสิ่งที่ดู","เลือกช่วงสำคัญที่มีสิทธิ์ใช้","บอกความเห็นพร้อมเหตุผล","ชวนแลกเปลี่ยนมุมมอง"]],review:["ก่อนตัดสินใจ อยากให้ดูประสบการณ์นี้ก่อน",["บอกว่าสิ่งที่ทดลองคืออะไร","เล่าความคาดหวังก่อนใช้","แสดงข้อดีและข้อจำกัดจริง","สรุปว่าเหมาะกับใคร"]]};
+$("cc-generate").onclick=()=>{const topic=$("cc-topic").value.trim()||"ประสบการณ์ใหม่",t=ccTemplates[$("cc-type").value];ccDraft="หัวข้อ: "+topic+"\nฮุก: "+t[0]+"\n\n"+t[1].map((x,i)=>(i+1)+". "+x+" — เชื่อมโยงกับ "+topic).join("\n")+"\n\nปิดคลิป: คุณเคยเจอเรื่องแบบนี้ไหม เล่าให้ฟังหน่อยค่ะ\n\nโปรดใช้ข้อมูลและประสบการณ์จริง ไม่สร้างผลลัพธ์ที่ไม่ได้เกิดขึ้น";$("cc-result").textContent=ccDraft;$("cc-result").hidden=false;$("cc-copy").disabled=false;$("cc-captions").disabled=false;};
+$("cc-copy").onclick=async()=>{try{await navigator.clipboard.writeText(ccDraft);say("คัดลอกแล้ว");}catch(e){say("เลือกข้อความแล้วคัดลอกได้เลย");}};
+$("cc-captions").onclick=()=>{const ls=ccDraft.split("\n").filter(x=>x.trim()).slice(1,6),st=vid.currentTime||0;ls.forEach((x,i)=>captions.push({id:++capId,text:x,start:st+i*3,end:st+(i+1)*3,size:23,color:"#fff",pos:"bottom",plusStyle:"box"}));renderCaptions();say("เพิ่มบทเป็นซับแล้ว");};
+$("tts-speak").onclick=()=>{if(!window.speechSynthesis)return say("อุปกรณ์ไม่รองรับเสียงอ่าน");const u=new SpeechSynthesisUtterance($("tts-text").value);u.lang="th-TH";speechSynthesis.cancel();speechSynthesis.speak(u);};$("tts-stop").onclick=()=>speechSynthesis.cancel();
+const vp={clean:["none",'system-ui,"Noto Sans Thai",sans-serif',"box"],soft:["pastel",'system-ui,"Noto Sans Thai",sans-serif',"highlight"],film:["vintage","Georgia,serif","outline"],bold:["sunny","Arial,sans-serif","box"]};document.querySelectorAll("[data-vpreset]").forEach(b=>b.onclick=()=>{const p=vp[b.dataset.vpreset];filter=p[0];fontFamily=p[1];$("sub-style").value=p[2];document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x.dataset.filter===filter));say("ใช้ชุดแต่ง "+b.textContent+" แล้ว");});
+
 
 let storyDraftV2 = "";
 $("save-project-v2").onclick = () => {
