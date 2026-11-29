@@ -205,6 +205,12 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
 <div class="help-note">ร่างไอเดีย ฮุก และบทพูดสำหรับคลิป</div>
 </div>
 <div class="card workspace-panel" data-panel="effects" id="studio-plus-v3"><div class="tool-head">ภาพซ้อนภาพ (PiP)</div><label class="file-btn warn-btn" for="pip-file">+ เลือกคลิปภาพซ้อน</label><input id="pip-file" type="file" accept="video/*"><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาด<select id="pip-scale"><option value=".28">เล็ก</option><option value=".36" selected>กลาง</option><option value=".46">ใหญ่</option></select></label></div><button id="pip-clear" class="del sm">นำภาพซ้อนออก</button><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
+<div class="card workspace-panel" data-panel="effects"><div class="tool-head">🎨 ฟิลเตอร์หลัก</div>
+<div class="row" id="filter-btns" style="margin-top:6px">
+<button type="button" data-filter="none" class="chip active sm">Original</button><button type="button" data-filter="sunny" class="chip sm">Sunny</button><button type="button" data-filter="pastel" class="chip sm">Pastel</button><button type="button" data-filter="vintage" class="chip sm">Film</button>
+</div>
+<label class="lbl">ความเข้มฟิลเตอร์: <span id="fi-val">85%</span><input type="range" id="fi-range" min="0" max="100" value="85"></label>
+</div>
 <div class="card workspace-panel" data-panel="effects"><div class="tool-head">🎨 ฟิลเตอร์แยกช็อต</div>
 <div class="help-note" id="shot-filter-label">เลือกช็อตบนไทม์ไลน์ก่อน แล้วตั้งค่าสีเฉพาะช็อตนั้น</div>
 <label class="lbl">ฟิลเตอร์<select id="shot-filter"><option value="none">Original</option><option value="sunny">Sunny</option><option value="pastel">Pastel</option><option value="vintage">Film</option></select></label>
