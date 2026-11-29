@@ -65,11 +65,71 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
 .bottom-nav{position:fixed;inset:auto 0 0 0;background:#fffffff5;backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(3,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
 .nav-btn{background:transparent;border:0;border-radius:0;color:var(--mu);padding:14px 6px;font-size:12px;font-weight:700}
 .nav-btn.active{color:var(--ac-dark);background:#ffeaf1}
+
+/* Studio redesign v2 — original interface inspired by modern creator workflows */
+:root{--bg:#10121a;--card:#191d29;--c2:#23293a;--tx:#f3f5fb;--mu:#a5aec2;--ac:#8b7cff;--ac-dark:#a99eff;--ok:#31c48d;--bd:#30384b;color-scheme:dark}
+body{background:radial-gradient(ellipse at 15% -10%,#28234b 0,transparent 36%),var(--bg);color:var(--tx);padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{background:#121521ed;border-bottom:1px solid #30384b;padding:14px clamp(14px,3vw,32px)}
+h1{color:#f7f7ff;font-size:18px;letter-spacing:.2px}
+main{max-width:1440px;padding:clamp(12px,2vw,28px);margin:auto}
+.card{background:linear-gradient(160deg,#1c2130,#171b26);border:1px solid #30384b;border-radius:18px;padding:clamp(12px,1.5vw,20px);box-shadow:0 12px 36px #0003}
+.preview-wrap{border:1px solid #3c4560;background:#080a10;box-shadow:0 16px 42px #0005}
+button,.file-btn{background:#262d40;color:#eef1fb;border-color:#3b4560;border-radius:11px;transition:background .16s,border-color .16s,transform .16s}
+button:hover,.file-btn:hover{background:#333c55;border-color:#7770d8}
+.primary{background:linear-gradient(135deg,#9a8dff,#7565ed);border-color:#8d80ff;color:#fff;box-shadow:0 5px 16px #7565ed40}
+.ok-btn{background:#123e35;border-color:#247d67;color:#8df0cb}
+.warn-btn{background:#302a4b;border-color:#554b86;color:#d4ceff}
+.del{background:#472631;border-color:#8b4057;color:#ffc1d0}
+.chip.active,.nav-btn.active{background:#39335e;border-color:#7568d8;color:#fff}
+input[type=text],input[type=number],input[type=color],select,textarea{background:#111622;color:#f4f5fb;border-color:#39445b}
+.box-item,.hook-box{background:#171c29;border-color:#343e54}
+.status{background:#151b29;color:#c3cce0;border-color:#48536b}
+.pill{background:#292647;border-color:#51498a;color:#d5ceff}
+.bottom-nav{background:#111521f5;border-top-color:#30384b}
+.nav-btn{color:#9ca8bf}
+.nav-btn.active{color:#dcd7ff}
+.lbl{color:#aeb9cf}
+.sub{color:#9aa6bd}
+.dl{background:linear-gradient(135deg,#8b7cff,#6556dc)}
+#segments-list{margin-top:12px}
+#queue-list{margin-top:8px}
+#seek-range{width:100%;accent-color:#9a8dff;margin:10px 0 0}
+.studio-brand{display:flex;align-items:center;gap:10px}
+.studio-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#9a8dff,#5c50c9);font-weight:900;color:white;box-shadow:0 5px 18px #7666e955}
+.studio-subtitle{font-size:11px;color:#99a5bd;margin-top:2px}
+.editor-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.editor-toolbar .row{margin:0}
+.section-kicker{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#9a8dff;font-weight:800;margin-bottom:8px}
+#tab-main>.card:first-child{position:relative}
+@media(min-width:900px){
+ body{padding-bottom:24px}
+ .bottom-nav{position:sticky;top:65px;bottom:auto;display:flex;justify-content:center;border:1px solid #30384b;border-radius:14px;max-width:1440px;margin:12px auto 0;width:calc(100% - 56px);overflow:hidden}
+ .nav-btn{flex:1;max-width:220px;padding:12px}
+ #tab-main{display:none;grid-template-columns:minmax(340px,1.05fr) minmax(320px,.95fr);align-items:start;gap:16px}
+ #tab-main.active{display:grid}
+ #tab-main>.card:first-child{grid-column:1;grid-row:1 / span 2}
+ #tab-main>.card:nth-child(2){grid-column:2;grid-row:1 / span 2}
+ #tab-hook.active,#tab-thumb.active{display:block;max-width:920px;margin:auto}
+ .preview-wrap.r-9-16{height:min(68vh,680px)}
+}
+@media(max-width:899px){
+ header{position:sticky}
+ #tab-main.active{display:block}
+ .bottom-nav{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:420px){
+ main{padding:10px}
+ .card{padding:11px;border-radius:15px}
+ .row{gap:6px}
+ button,.file-btn{padding:10px 9px;font-size:12px}
+ .r-9-16{height:min(48vh,360px)}
+}
+
 </style>
 </head>
 <body>
 <header>
-  <h1>Vlog Studio Easy</h1>
+  <div class="studio-brand"><div class="studio-mark">V</div><div><h1>Vlog Studio</h1><div class="studio-subtitle">CREATE · EDIT · SHARE</div></div></div>
   <span class="pill" id="time-pill">00:00.0 / 00:00.0</span>
 </header>
 
@@ -77,6 +137,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
   <!-- MAIN TAB 1: CUT & DECORATE -->
   <section id="tab-main" class="panel active">
     <div class="card">
+      <div class="section-kicker">Preview Studio</div>
       <div class="preview-wrap r-9-16" id="preview-wrap">
         <canvas id="video-canvas" width="360" height="640"></canvas>
       </div>
@@ -88,21 +149,24 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
         <button id="ratio-btn" class="sm" type="button">9:16</button>
       </div>
 
-      <div class="row">
+      <input id="seek-range" type="range" min="0" max="100" step="0.1" value="0" aria-label="เลื่อนตำแหน่งวิดีโอ">
+      <div class="editor-toolbar"><span class="section-kicker">Edit controls</span><div class="row">
         <button id="split-btn" class="warn-btn" type="button">หั่นท่อนตรงนี้</button>
         <button id="reset-seg-btn" class="sm" type="button">คืนท่อนเต็ม</button>
         <button id="export-btn" class="ok-btn" type="button">Export วิดีโอ</button>
         <button id="stop-export-btn" class="del sm" type="button" style="display:none">หยุด</button>
-      </div>
+      </div></div>
 
-      <div id="segments-list"></div>
+      <div class="section-kicker" style="margin-top:16px">Timeline &amp; clips</div><div id="segments-list"></div>
       <div id="queue-list"></div>
+      <div class="row" style="margin-top:12px"><button id="save-project-btn" class="sm" type="button">บันทึกโปรเจกต์ JSON</button><label class="file-btn sm" for="load-project-input">เปิดโปรเจกต์</label><input type="file" id="load-project-input" accept=".json,application/json"></div>
       <div id="status-text" class="status">พร้อมใช้งาน · เชื่อม AI Gateway อัตโนมัติ</div>
       <div id="export-result"></div>
     </div>
 
     <!-- Collapsible Sub-sections -->
     <div class="card">
+      <div class="section-kicker">Creative tools</div>
       <div class="sub-tabs" id="sub-tabs">
         <button class="chip active" type="button" data-sub="sub-emo">อีโมจิ &amp; เอฟเฟกต์</button>
         <button class="chip" type="button" data-sub="sub-cap">ฟอนต์ &amp; แคปชั่น</button>
@@ -197,6 +261,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
   <!-- MAIN TAB 2: HOOK & AI -->
   <section id="tab-hook" class="panel">
     <div class="card">
+      <div class="section-kicker">AI Copilot</div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <span class="lbl">AI Gateway ผู้ช่วยตัดต่อ</span>
         <button id="check-ai-btn" class="sm warn-btn" type="button">เช็กสถานะ AI</button>
@@ -229,6 +294,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
   <!-- MAIN TAB 3: THUMBNAIL -->
   <section id="tab-thumb" class="panel">
     <div class="card">
+      <div class="section-kicker">Cover Designer</div>
       <div class="row" style="margin-top:0">
         <button id="grab-thumb-btn" class="warn-btn" type="button">ดึงภาพจากเฟรมปัจจุบัน</button>
         <button id="mini-thumb-btn" class="sm" type="button">ย่อดูฟีดมือถือ</button>
