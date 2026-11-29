@@ -216,6 +216,20 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
 #youtube-open-original{display:inline-block;margin-top:8px;font-size:12px;color:#5865c7}
 @media(max-width:480px){#youtube-reference .row{flex-direction:column;align-items:stretch}#youtube-load-btn{width:100%}}
 
+
+/* Visible editor navigation and actual tool panels */
+.workspace-tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:20;padding:8px 0;background:#171920}
+.workspace-tab{display:flex!important;align-items:center;justify-content:center;color:#c9cddd;border:1px solid #363a49;min-height:58px}
+.workspace-tab.active{background:#51418c!important;border-color:#a18af5!important;color:#fff!important}
+.sub-panel.workspace-active{display:block!important}
+.sub-panel{display:none!important}
+.workspace-panel.workspace-active:not(.sub-panel){display:block!important}
+#tab-main .simple-tools .workspace-tabs{display:grid!important}
+#tab-main .simple-tools .workspace-panel{display:none!important}
+#tab-main .simple-tools .workspace-panel.workspace-active{display:block!important}
+#sub-cap{padding:12px;background:#20232d;border:1px solid #383d4c;border-radius:14px}
+#sub-cap .lbl{color:#e8eaf2}
+#sub-cap .help-note{color:#b9c0d0}
 </style>
 </head>
 <body>
@@ -318,24 +332,6 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
 <button class="workspace-tab" data-workspace="audio"><span class="ico">♫</span>เสียง</button>
 <button class="workspace-tab" data-workspace="creator"><span class="ico">✧</span>ครีเอเตอร์</button>
 </div>
-<div class="card workspace-panel workspace-active" data-panel="edit">
-<div class="tool-head">🎞️ ไทม์ไลน์และคลิป</div>
-<div class="help-note">เลือกคลิปแล้วหั่นท่อน จัดลำดับ และแตะท่อนที่ต้องการแก้ไข</div>
-</div>
-<div class="card workspace-panel" data-panel="text">
-<div class="tool-head">Ｔ ข้อความและซับไตเติล</div>
-<div class="help-note">เครื่องมือข้อความอยู่ในหน้านี้ทั้งหมด แตะค้างแล้วลากองค์ประกอบที่รองรับบนหน้าพรีวิวเพื่อจัดตำแหน่ง</div>
-</div>
-<div class="card workspace-panel" data-panel="effects">
-<div class="tool-head">✦ เอฟเฟกต์และฟิลเตอร์</div>
-<div class="help-note">เอฟเฟกต์ทำงานบนพรีวิวและวิดีโอ ไม่ต้องส่งภาพไปแก้ในแอปอื่น</div>
-</div>
-<div class="card workspace-panel" data-panel="audio">
-<div class="tool-head">♫ เสียงและเพลง</div>
-<div class="help-note">จัดการเสียงคลิป เพลงประกอบ และเสียงเอฟเฟกต์</div>
-</div>
-<div class="card workspace-panel" data-panel="creator">
-<div class="tool-head">✧ ผู้ช่วยคอนเทนต์</div>
 <div class="help-note">ร่างไอเดีย ฮุก และบทพูดสำหรับคลิป</div>
 </div>
 <div class="card workspace-panel" data-panel="effects" id="studio-plus-v3"><div class="tool-head">🎞️ ภาพซ้อนหลายชั้น</div><div class="help-note">เพิ่มวิดีโอซ้อนหลายไฟล์ แล้วใช้นิ้วแตะค้างลากบนหน้าพรีวิวเพื่อวางตรงไหนก็ได้</div><label class="file-btn warn-btn" for="pip-file">＋ เพิ่มวิดีโอซ้อน</label><input id="pip-file" type="file" accept="video/*" multiple><div class="grid-2"><label class="lbl">ตำแหน่งเริ่มต้น<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาดเริ่มต้น<select id="pip-scale"><option value=".22">เล็ก</option><option value=".32" selected>กลาง</option><option value=".45">ใหญ่</option></select></label></div><div id="pip-list"></div><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
