@@ -13,7 +13,7 @@ function extractOpenAIText(data) {
 }
 async function openAI(env, prompt, images=[]) {
   if (!env.OPENAI_API_KEY) throw new Error("ยังไม่ได้ตั้งค่า OPENAI_API_KEY ใน Worker Secrets");
-  const content=[{type:"input_text",text:prompt}, ...images.map(x=>({type:"input_image",image_url:x.dataUrl,detail:"high"}))];
+  const content=[{type:"input_text",text:prompt}, ...images.map(x=>({type:"input_image",image_url:"data:"+x.mimeType+";base64,"+x.base64,detail:"high"}))];
   const res=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({model:env.OPENAI_MODEL||"gpt-5.5",input:[{role:"user",content}],max_output_tokens:1800})});
   const data=await res.json();
   if(!res.ok) throw new Error(data.error?.message || "OpenAI API error "+res.status);
