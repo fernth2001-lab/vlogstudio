@@ -863,6 +863,29 @@ function stopExport() {
   exporting = false; autoPlayOnLoad = false; $('stop-export-btn').style.display = 'none';
   vid.pause(); bgm.pause(); tts.pause(); overlayTracks.forEach(t=>t.el.pause()); if (rec && rec.state === 'recording') rec.stop();
 }
+function prepareNextTransition(){
+  transitionVid.pause();transitionVid.removeAttribute('src');
+  const next=clipQueue[activeIdx+1];
+  if(next&&$('transition-select').value!=='cut'){transitionVid.src=next.url;transitionVid.load();}
+}
+function startTransition(endTime){
+  const type=$('transition-select').value,duration=Math.min(Number($('transition-duration').value)||.5,1.2);
+  if(type==='cut'||transitioning||activeIdx+1>=clipQueue.length||!transitionVid.videoWidth||transitionVid.readyState<2||endTime<=duration)return false;
+  if(vid.currentTime<endTime-duration)return false;
+  transitioning=true;transitionStart=performance.now();transitionTarget=activeIdx+1;transitionVid.currentTime=0;transitionVid.play().catch(()=>{transitioning=false;});
+  return true;
+}
+function drawTransition(ctx2d,w,h){
+  if(!transitioning)return;
+  const duration=Math.min(Number($('transition-duration').value)||.5,1.2),p=Math.min(1,(performance.now()-transitionStart)/(duration*1000)),type=$('transition-select').value;
+  ctx2d.save();
+  if(type==='wipe'){ctx2d.beginPath();ctx2d.rect(0,0,w*p,h);ctx2d.clip();ctx2d.drawImage(transitionVid,0,0,w,h);}
+  else if(type==='slide-left'||type==='slide-right'){const dir=type==='slide-left'?1:-1;ctx2d.drawImage(transitionVid,dir*w*(1-p),0,w,h);}
+  else if(type==='zoom'){const scale=1.25-.25*p;ctx2d.globalAlpha=p;ctx2d.drawImage(transitionVid,(w-w*scale)/2,(h-h*scale)/2,w*scale,h*scale);}
+  else{ctx2d.globalAlpha=p;ctx2d.drawImage(transitionVid,0,0,w,h);}
+  ctx2d.restore();
+  if(p>=1){const target=transitionTarget;transitioning=false;transitionVid.pause();transitionStartAt=duration;loadClip(target,true,duration);}
+}
 function advance() {
   if (segments.length) {
     const n = nextKept(activeSeg + 1);
@@ -881,6 +904,8 @@ vid.onloadedmetadata = () => {
   const k = nextKept(0);
   if (k !== -1) { activeSeg = k; vid.currentTime = segments[k].start; }
   connectAudio();
+  if(transitionStartAt>0){vid.currentTime=Math.min(transitionStartAt,Math.max(0,vid.duration-.05));transitionStartAt=0;}
+  prepareNextTransition();
   if (autoPlayOnLoad) { fired.clear(); vid.play().catch(()=>{}); }
   else say(`พร้อมตัดต่อ (${activeIdx+1}/${clipQueue.length}) · ยาว ${fmt(vid.duration)}`);
 };
@@ -1021,14 +1046,15 @@ function frame() {
     const s = Math.max(w/vid.videoWidth, h/vid.videoHeight);
     cx.drawImage(vid, (w - vid.videoWidth*s)/2, (h - vid.videoHeight*s)/2, vid.videoWidth*s, vid.videoHeight*s);
     applyFilter(cx, w, h);
+    drawTransition(cx,w,h);
     $('time-pill').textContent = fmt(cur) + ' / ' + fmt(vid.duration);
     if (!vid.paused) {
       markers.forEach(m => { if (!fired.has(m.id) && cur >= m.time && cur < m.time + .4) { fired.add(m.id); playSfx(m.sfx); } });
       if (segments.length) {
         const curS = segments[activeSeg];
         if (!curS || !curS.keep) { const n = nextKept(activeSeg + 1); if (n !== -1) { activeSeg = n; vid.currentTime = segments[n].start; renderSegs(); } else advance(); }
-        else if (cur >= curS.end - .05) advance();
-      } else if (cur >= vid.duration - .05) advance();
+        else if (cur >= curS.end - .05) { if(!startTransition(curS.end)) advance(); }
+      } else if (cur >= vid.duration - .05) { if(!startTransition(vid.duration)) advance(); }
     }
   }
   syncOverlayPlayback(cur);
