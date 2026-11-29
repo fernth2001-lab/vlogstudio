@@ -506,6 +506,7 @@ $('bv-range').oninput = e => { bgmVol = e.target.value / 100; $('bv-val').textCo
 /* Captions */
 $('cap-x').oninput=()=> $('cap-x-val').textContent=$('cap-x').value+'%';
 $('cap-y').oninput=()=> $('cap-y-val').textContent=$('cap-y').value+'%';
+$('cap-pos').onchange=()=>{$('cap-y').value=$('cap-pos').value==='top'?15:$('cap-pos').value==='center'?50:85;$('cap-y').dispatchEvent(new Event('input'));};
 $('add-cap-btn').onclick = () => {
   const text = ($('cap-text').value || '').trim(); if (!text) return say('พิมพ์แคปชั่นก่อนครับ');
   const start = Math.max(0, +$('cap-start').value || 0);
@@ -677,10 +678,11 @@ $('gen-hook-btn').onclick = () => {
     `<div class="hook-box"><div>${txt}</div><div class="row"><button class="sm primary" type="button" data-huse="${i}">ใส่เป็นแคปชั่น 0–3.5s</button></div></div>`).join('');
   $('hook-x').oninput=()=> $('hook-x-val').textContent=$('hook-x').value+'%';
   $('hook-y').oninput=()=> $('hook-y-val').textContent=$('hook-y').value+'%';
+  $('hook-pos').onchange=()=>{$('hook-y').value=$('hook-pos').value==='top'?18:$('hook-pos').value==='center'?50:82;$('hook-y').dispatchEvent(new Event('input'));};
   $('hook-list').onclick = e => {
     const b=e.target.closest('[data-huse]');if(!b)return;
     const pos=$('hook-pos').value,defaultY=pos==='top'?18:pos==='center'?50:82;
-    captions.push({id:++capId,text:items[+b.dataset.huse].split('"')[1]||items[+b.dataset.huse],start:0,end:3.5,size:Math.max(14,Math.min(100,+$('hook-size').value||34)),color:'#ffffff',pos,x:+$('hook-x').value/100,y:defaultY/100});
+    captions.push({id:++capId,text:items[+b.dataset.huse].split('"')[1]||items[+b.dataset.huse],start:0,end:3.5,size:Math.max(14,Math.min(100,+$('hook-size').value||34)),color:'#ffffff',pos,x:+$('hook-x').value/100,y:+$('hook-y').value/100});
     renderCaptions();$('sub-tabs').querySelector('[data-sub="sub-cap"]').click();switchMainTab('tab-main');say('ส่งฮุกไปเป็นแคปชั่นแล้ว ปรับตำแหน่งและขนาดได้');
   };
 };
