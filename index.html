@@ -196,6 +196,16 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
 .home-primary:focus-visible,button:focus-visible,.file-btn:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
 
 
+/* Preview transport, footage selection and free caption controls */
+.preview-transport{margin:10px 0 14px;padding:12px;border:1px solid #e8eaf2;border-radius:15px;background:#f8f9fd;color:#263044}
+.transport-meta{display:flex;gap:5px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}.transport-meta span{color:#7b8498}
+#preview-seek{display:block;width:100%;margin:7px 0;accent-color:#6558d3}.transport-actions{display:flex;gap:7px}.transport-actions button{flex:1}
+#queue-list .queue-card{display:flex;gap:10px;align-items:center;padding:9px;background:#f8f9fd;border:1px solid #e4e7f0;border-radius:13px;margin-top:8px;color:#263044}
+.queue-card.active{border:2px solid #7565df;background:#f1efff}.queue-thumb{width:76px;height:58px;flex:0 0 76px;object-fit:cover;border-radius:8px;background:#161923}.queue-info{min-width:0;flex:1}.queue-info b{display:block;overflow-wrap:anywhere;font-size:12px}.queue-info small{display:block;color:#758096;font-size:10px;margin-top:2px}.queue-actions{display:flex;gap:4px;flex-wrap:wrap}.queue-actions button{min-width:36px;flex:0 0 auto;padding:6px;font-size:11px}
+#captions-list .caption-editor{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:11px;margin-top:9px;border:1px solid #e4e7f0;border-radius:13px;background:#f8f9fd;color:#263044}
+.caption-editor .wide{grid-column:1/-1}.caption-editor label{font-size:10px;font-weight:700;color:#647087}.caption-editor input,.caption-editor select{margin-top:3px;min-height:36px;padding:7px;font-size:12px}.caption-editor .caption-title{display:flex;justify-content:space-between;align-items:center;grid-column:1/-1;font-size:12px;font-weight:800}
+#status-text{overflow-wrap:anywhere}
+@media(max-width:420px){.queue-thumb{width:62px;flex-basis:62px;height:52px}.queue-actions{max-width:88px}.queue-actions button{min-width:34px;padding:5px}}
 /* YouTube reference player and editor foundation */
 #youtube-reference{margin:0 0 16px;padding:14px;border:1px solid #e7eaf2;border-radius:18px;background:#fff}
 #youtube-reference .row{display:flex;gap:8px;align-items:center}
@@ -266,6 +276,11 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
  </section>
  <section class="card" id="ai-director"><div class="tool-head">🧠 AI Director · วิเคราะห์คลิปก่อนตัดต่อ</div><div class="help-note">วิเคราะห์วิดีโอจริงเพื่อหาช่วงเปลี่ยนภาพและคุณสมบัติภาพเบื้องต้น แล้วสร้างแผนเฉพาะคลิปที่อัปโหลด</div><div class="grid-2" style="margin-top:10px"><label class="lbl">โหมดการทำงาน<select id="ai-mode"><option value="auto" selected>อัตโนมัติ · ให้ AI ช่วยจัดให้</option><option value="review">ตรวจแผนก่อน · อนุมัติก่อนใช้</option></select></label><label class="lbl">จังหวะการตัด<select id="ai-pace"><option value="calm">ช้า · เล่าเรื่อง</option><option value="balanced" selected>สมดุล · Vlog</option><option value="fast">เร็ว · กระชับ</option></select></label></div><div class="row"><button id="ai-analyze" class="primary" type="button">วิเคราะห์วิดีโอและสร้างแผน</button><button id="ai-apply" type="button" disabled>นำแผนไปใช้</button></div><div id="ai-progress" class="status" role="status">รอวิดีโอสำหรับวิเคราะห์</div><div id="ai-plan" class="ai-result" hidden></div><div class="help-note">รุ่นนี้ตรวจจับความต่างของเฟรมและความสว่างได้ แต่ยังไม่รู้จำวัตถุ/เหตุการณ์หรือถอดเสียงเพื่อสร้างแคปชั่นเชิงความหมาย การเข้าใจบริบทจริงต้องเชื่อมต่อโมเดล AI ภายนอกผ่าน Backend ที่ปลอดภัย</div></section>\n<div class="preview-wrap r-9-16" id="preview-wrap">
         <canvas id="video-canvas" width="360" height="640"></canvas>
+      </div>
+      <div class="preview-transport">
+        <div class="transport-meta"><b id="preview-current">00:00.0</b><span id="preview-duration">/ 00:00.0</span></div>
+        <input id="preview-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="เลื่อนเวลา Preview">
+        <div class="transport-actions"><button id="preview-back" type="button" class="sm">−5 วิ</button><button id="preview-play" type="button" class="primary">▶ Preview</button><button id="preview-forward" type="button" class="sm">+5 วิ</button></div>
       </div>
 
       <div class="row">
@@ -657,10 +672,11 @@ function pt(ev) {
   const r = cv.getBoundingClientRect();
   return {x: ((ev.clientX - r.left)/r.width)*cv.width, y: ((ev.clientY - r.top)/r.height)*cv.height};
 }
-let dragOverlay=null;
+let dragOverlay=null,dragCaption=null;
 cv.addEventListener('pointerdown', ev => {
   const {x, y} = pt(ev), cur = vid.currentTime || 0;
   for(let i=overlayVideos.length-1;i>=0;i--){const o=overlayVideos[i],v=o.video;if(cur<o.start||cur>o.end||!v.videoWidth)continue;const pw=cv.width*o.scale,ph=pw*v.videoHeight/v.videoWidth,ox=o.x==null?(o.pos.endsWith("r")?cv.width-pw-12:12):o.x-pw/2,oy=o.y==null?(o.pos.startsWith("t")?12:cv.height-ph-12):o.y-ph/2;if(x>=ox&&x<=ox+pw&&y>=oy&&y<=oy+ph){dragOverlay=o;cv.setPointerCapture(ev.pointerId);ev.preventDefault();return;}}
+  for(let i=captions.length-1;i>=0;i--){const c=captions[i];if(cur<c.start||cur>c.end)continue;const cxp=(c.x??.5)*cv.width,cyp=(c.y??(c.pos==='top'?.15:c.pos==='center'?.5:.85))*cv.height;if(Math.abs(x-cxp)<cv.width*.44&&Math.abs(y-cyp)<Math.max(34,(c.size||28)*1.8)){dragCaption=c;cv.setPointerCapture(ev.pointerId);ev.preventDefault();return;}}
   for (let i = placed.length - 1; i >= 0; i--) {
     const p = placed[i];
     if (cur >= p.start && cur <= p.end && Math.abs(x - p.x) <= p.size*.7 && Math.abs(y - p.y) <= p.size*.7) {
@@ -670,13 +686,14 @@ cv.addEventListener('pointerdown', ev => {
 });
 cv.addEventListener('pointermove', ev => {
   if(dragOverlay){const p=pt(ev),v=dragOverlay.video,pw=cv.width*dragOverlay.scale,ph=pw*v.videoHeight/v.videoWidth;dragOverlay.x=Math.max(pw/2,Math.min(cv.width-pw/2,p.x));dragOverlay.y=Math.max(ph/2,Math.min(cv.height-ph/2,p.y));return;}
+  if(dragCaption){const p=pt(ev);dragCaption.x=Math.max(.05,Math.min(.95,p.x/cv.width));dragCaption.y=Math.max(.05,Math.min(.95,p.y/cv.height));return;}
   if (!dragEmo) return;
   const {x, y} = pt(ev);
   dragEmo.x = Math.max(dragEmo.size/2, Math.min(cv.width - dragEmo.size/2, x));
   dragEmo.y = Math.max(dragEmo.size/2, Math.min(cv.height - dragEmo.size/2, y));
 });
-cv.addEventListener('pointerup', () => {dragEmo=null;dragOverlay=null;});
-cv.addEventListener('pointercancel',()=>{dragEmo=null;dragOverlay=null;});
+cv.addEventListener('pointerup', () => {dragEmo=null;dragOverlay=null;dragCaption=null;});
+cv.addEventListener('pointercancel',()=>{dragEmo=null;dragOverlay=null;dragCaption=null;});
 
 /* Filter & Music */
 function applyFilter(ctx2d, w, h) {
@@ -724,13 +741,25 @@ $('add-cap-btn').onclick = () => {
   $('cap-text').value = ''; renderCaptions();
 };
 function renderCaptions() {
-  $('captions-list').innerHTML = captions.map(c =>
-    `<div class="box-item"><div><b>${c.text.replace(/</g,'&lt;')}</b><div class="sub">${c.start.toFixed(1)}s–${c.end.toFixed(1)}s · ${c.pos}</div></div><div style="display:flex;gap:5px"><button class="sm" type="button" data-cedit="${c.id}">แก้</button><button class="del sm" type="button" data-cdel="${c.id}">ลบ</button></div></div>`).join('');
+ $('captions-list').innerHTML = captions.map((c,i) => `
+  <div class="caption-editor" data-caption-id="${c.id}">
+   <div class="caption-title"><span>Caption ${i+1} · ${c.start.toFixed(1)}–${c.end.toFixed(1)}s</span><button class="del sm" type="button" data-cdel="${c.id}">ลบ</button></div>
+   <label class="wide">ข้อความ<input type="text" data-capfield="text" value="${String(c.text).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" /></label>
+   <label>เริ่ม (วินาที)<input type="number" min="0" step=".1" data-capfield="start" value="${c.start}"></label>
+   <label>จบ (วินาที)<input type="number" min="0.1" step=".1" data-capfield="end" value="${c.end}"></label>
+   <label>ขนาด<input type="number" min="14" max="100" step="1" data-capfield="size" value="${c.size||28}"></label>
+   <label>สีตัวอักษร<input type="color" data-capfield="color" value="${c.color||'#ffffff'}"></label>
+   <label>ตำแหน่งแนวตั้ง<select data-capfield="pos"><option value="top" ${c.pos==='top'?'selected':''}>บน</option><option value="center" ${c.pos==='center'?'selected':''}>กลาง</option><option value="bottom" ${c.pos==='bottom'?'selected':''}>ล่าง</option></select></label>
+   <label>รูปแบบ<select data-capfield="plusStyle"><option value="box" ${c.plusStyle==='box'?'selected':''}>กล่องพื้นหลัง</option><option value="outline" ${c.plusStyle==='outline'?'selected':''}>ขอบตัวอักษร</option><option value="highlight" ${c.plusStyle==='highlight'?'selected':''}>ไฮไลต์</option><option value="none" ${!c.plusStyle?'selected':''}>ข้อความโปร่งใส</option></select></label>
+   <label>แนวนอน <span data-xval>${Math.round((c.x??.5)*100)}%</span><input type="range" min="5" max="95" value="${Math.round((c.x??.5)*100)}" data-capfield="x"></label>
+   <label>แนวตั้ง <span data-yval>${Math.round((c.y??(c.pos==='top'?.15:c.pos==='center'?.5:.85))*100)}%</span><input type="range" min="5" max="95" value="${Math.round((c.y??(c.pos==='top'?.15:c.pos==='center'?.5:.85))*100)}" data-capfield="y"></label>
+  </div>
+ `).join('');
 }
-$('captions-list').onclick = e => {
- if(e.target.dataset.cdel){captions=captions.filter(c=>c.id!=e.target.dataset.cdel);renderCaptions();}
- if(e.target.dataset.cedit){const c=captions.find(x=>x.id==e.target.dataset.cedit);if(!c)return;const v=prompt('แก้ไขข้อความแคปชั่น',c.text);if(v!==null){c.text=v.trim();renderCaptions();}}
-};
+$('captions-list').addEventListener('input',e=>{const field=e.target.dataset.capfield;if(!field)return;const root=e.target.closest('[data-caption-id]'),c=root&&captions.find(x=>x.id==root.dataset.captionId);if(!c)return;let v=e.target.value;if(['start','end','size'].includes(field))v=Number(v);if(field==='x'||field==='y')v=Number(v)/100;c[field]=v;if(field==='x'||field==='y'){const out=root.querySelector(field==='x'?'[data-xval]':'[data-yval]');if(out)out.textContent=e.target.value+'%';}if(field==='start'||field==='end'){if(c.end<=c.start)c.end=c.start+.1;}if(field==='pos'){const y=c.pos==='top'?.15:c.pos==='center'?.5:.85;c.y=y;} });
+$('captions-list').addEventListener('change',e=>{if(e.target.dataset.capfield){renderCaptions();}});
+$('captions-list').addEventListener('click',e=>{const id=e.target.dataset.cdel;if(id){captions=captions.filter(c=>c.id!=id);renderCaptions();}});
+
 function wrapCanvasText(ctx2d,text,maxWidth){
   const words=String(text).split(/\s+/),lines=[];let line='';
   words.forEach(word=>{const test=line?line+' '+word:word;if(line&&ctx2d.measureText(test).width>maxWidth){lines.push(line);line=word;}else line=test;});
@@ -790,17 +819,13 @@ $('video-input').onchange = e => {
   if (activeIdx === -1) loadClip(0, false); else renderQueue();
 };
 function renderQueue() {
-  $('queue-list').innerHTML = clipQueue.map((c, i) =>
-    `<div class="box-item ${i === activeIdx ? 'active' : ''}">
-      <div><b>${i+1}. ${c.name.replace(/</g,'&lt;')}</b></div>
-      <div style="display:flex;gap:4px">
-        <button class="sm" type="button" data-up="${i}" ${i===0?'disabled':''}>↑</button>
-        <button class="sm" type="button" data-dn="${i}" ${i===clipQueue.length-1?'disabled':''}>↓</button>
-        <button class="sm" type="button" data-pick="${i}">เลือก</button>
-        <button class="del sm" type="button" data-qdel="${i}">ลบ</button>
-      </div>
-    </div>`).join('');
+ $('queue-list').innerHTML = clipQueue.map((c,i)=>`<div class="queue-card ${i===activeIdx?'active':''}">
+  <video class="queue-thumb" src="${c.url}" muted playsinline preload="metadata"></video>
+  <div class="queue-info"><b>${String(c.name).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}</b><small>${i===activeIdx?'กำลังเลือกใช้งาน':'แตะเลือกคลิปนี้เพื่อ Preview'}</small></div>
+  <div class="queue-actions"><button class="sm" type="button" data-up="${i}" ${i===0?'disabled':''}>↑</button><button class="sm" type="button" data-dn="${i}" ${i===clipQueue.length-1?'disabled':''}>↓</button><button class="sm" type="button" data-pick="${i}">เลือก</button><button class="del sm" type="button" data-qdel="${i}">ลบ</button></div>
+ </div>`).join('');
 }
+
 function loadClip(i, playAfter) {
   if (i < 0 || i >= clipQueue.length) return;
   activeIdx = i; autoPlayOnLoad = playAfter; vid.pause(); vid.src = clipQueue[i].url; renderQueue();
@@ -827,6 +852,7 @@ function advance() {
 }
 
 vid.onloadedmetadata = () => {
+  $('preview-seek').value='0';$('preview-current').textContent='00:00.0';$('preview-duration').textContent='/ '+fmt(vid.duration||0);
   resetSegs();
   const k = nextKept(0);
   if (k !== -1) { activeSeg = k; vid.currentTime = segments[k].start; }
@@ -836,6 +862,10 @@ vid.onloadedmetadata = () => {
 };
 vid.onended = advance;
 
+$('preview-seek').addEventListener('input',e=>{if(Number.isFinite(vid.duration)&&vid.duration>0)vid.currentTime=(Number(e.target.value)/1000)*vid.duration;});
+$('preview-play').onclick=()=>$('play-btn').click();
+$('preview-back').onclick=()=>{if(vid.duration)vid.currentTime=Math.max(0,vid.currentTime-5);};
+$('preview-forward').onclick=()=>{if(vid.duration)vid.currentTime=Math.min(vid.duration,vid.currentTime+5);};
 $('play-btn').onclick = async () => {
   if (!clipQueue.length) return say('เลือกคลิปก่อนครับ');
   initAudio();
@@ -925,6 +955,9 @@ function frame() {
   const [w, h] = SIZES[ratio];
   cx.fillStyle = '#1f1218'; cx.fillRect(0, 0, w, h);
   const cur = vid.currentTime || 0;
+  if($('preview-current'))$('preview-current').textContent=fmt(cur);
+  if($('preview-duration'))$('preview-duration').textContent='/ '+fmt(vid.duration||0);
+  if($('preview-seek')&&Number.isFinite(vid.duration)&&vid.duration>0&&document.activeElement!==$('preview-seek'))$('preview-seek').value=String(Math.round(cur/vid.duration*1000));
   if (vid.videoWidth) {
     const s = Math.max(w/vid.videoWidth, h/vid.videoHeight);
     cx.drawImage(vid, (w - vid.videoWidth*s)/2, (h - vid.videoHeight*s)/2, vid.videoWidth*s, vid.videoHeight*s);
