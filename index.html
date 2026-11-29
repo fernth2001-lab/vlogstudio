@@ -445,12 +445,13 @@ button,.file-btn{min-height:34px;padding:7px 9px;font-size:11px;flex:0 0 auto}
 <script>
 const AI_BASE = "https://vlogstudio-ai.fern-th2001.workers.dev";
 const $ = id => document.getElementById(id);
-const SIZES = {'9:16':[360,640],'16:9':[640,360]};
-const vid = $('src-video'), bgm = $('src-bgm'), tts = $('tts-player'), cv = $('video-canvas');
+const SIZES = {'9:16':[720,1280],'16:9':[1280,720],'1:1':[1080,1080],'4:5':[1080,1350]};
+const vid = $('src-video'), transitionVid = $('transition-video'), bgm = $('src-bgm'), tts = $('tts-player'), cv = $('video-canvas');
 const cx = cv.getContext('2d', {willReadFrequently:true});
 
 let ratio = '9:16', filter = 'none', filterK = .85, voiceVol = 1, bgmVol = .4;
 let clipQueue = [], activeIdx = -1, autoPlayOnLoad = false, overlayTracks = [], overlayId = 0;
+let transitioning=false,transitionStart=0,transitionTarget=-1,transitionStartAt=0;
 let segments = [], segId = 0, activeSeg = 0, pendingProjectSegments = null;
 let captions = [], capId = 0;
 let emojis = [], placed = [], emoId = 0, dragEmo = null;
@@ -891,11 +892,8 @@ $('play-btn').onclick = async () => {
   overlayTracks.forEach(t=>{if(t.enabled&&vid.currentTime>=t.start&&vid.currentTime<=t.end)t.el.play().catch(()=>{});});
   await vid.play();
 };
-$('ratio-btn').onclick = () => {
-  ratio = ratio === '9:16' ? '16:9' : '9:16';
-  [cv.width, cv.height] = SIZES[ratio]; $('ratio-btn').textContent = ratio;
-  $('preview-wrap').className = 'preview-wrap r-' + ratio.replace(':','-');
-};
+$('ratio-select').onchange=()=>{ratio=$('ratio-select').value;[cv.width,cv.height]=SIZES[ratio];$('preview-wrap').className='preview-wrap r-'+ratio.replace(':','-');};
+$('preview-fullscreen-btn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('preview-wrap').requestFullscreen();}catch(e){say('อุปกรณ์นี้ไม่รองรับโหมดเต็มจอ');}};
 $('stop-export-btn').onclick = stopExport;
 $('export-btn').onclick = () => {
   if (!clipQueue.length) return say('เลือกคลิปก่อน Export ครับ');
@@ -997,6 +995,7 @@ function drawThumb(fromVid) {
     thCx.fillStyle = '#ffffff'; thCx.fillText(l2, w/2, h-42, w-60);
   }
 }
+$('thumb-ratio').onchange=()=>{const r=$('thumb-ratio').value,dims={'9:16':[720,1280],'16:9':[1280,720],'1:1':[1080,1080],'4:5':[1080,1350]};[thCv.width,thCv.height]=dims[r];$('thumb-wrap').className='preview-wrap r-'+r.replace(':','-');drawThumb(Boolean(vid.videoWidth));};
 $('grab-thumb-btn').onclick = () => drawThumb(true);
 $('draw-thumb-btn').onclick = () => drawThumb(Boolean(vid.videoWidth));
 $('mini-thumb-btn').onclick = () => $('thumb-wrap').classList.toggle('feed-mini');
@@ -1056,7 +1055,7 @@ $('load-project-input').onchange = async e => {
   try {
     const p = JSON.parse(await file.text());
     if (p.app !== 'Vlog Studio Easy' || ![1,2].includes(p.version)) throw new Error('ไฟล์นี้ไม่ใช่โปรเจกต์ Vlog Studio ที่รองรับ');
-    ratio = p.ratio === '16:9' ? '16:9' : '9:16';
+    ratio = ['9:16','16:9','1:1','4:5'].includes(p.ratio) ? p.ratio : '9:16';
     filter = ['none','sunny','pastel','vintage'].includes(p.filter) ? p.filter : 'none';
     filterK = Math.max(0,Math.min(1,Number(p.filterK ?? .85)));
     voiceVol = Math.max(0,Math.min(1.5,Number(p.voiceVol ?? 1)));
@@ -1066,7 +1065,7 @@ $('load-project-input').onchange = async e => {
     pendingProjectSegments = segments.length ? segments : null;
     placed = Array.isArray(p.placed) ? p.placed : [];
     markers = Array.isArray(p.markers) ? p.markers : [];
-    [cv.width,cv.height] = SIZES[ratio]; $('ratio-btn').textContent = ratio;
+    [cv.width,cv.height] = SIZES[ratio]; $('ratio-select').value=ratio;
     $('preview-wrap').className = 'preview-wrap r-' + ratio.replace(':','-');
     $('fi-range').value = String(Math.round(filterK*100)); $('fi-val').textContent = Math.round(filterK*100)+'%';
     $('vv-range').value = String(Math.round(voiceVol*100)); $('vv-val').textContent = Math.round(voiceVol*100)+'%';
