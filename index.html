@@ -235,6 +235,10 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
 .ai-studio{border:1px solid #d9d4f5;background:linear-gradient(155deg,#fff,#f7f5ff)}
 .ai-studio .tool-head{font-size:17px;font-weight:850;margin-bottom:5px}
 .ai-studio .ai-tool-block{border-top:1px solid #e8e5f3;padding-top:13px;margin-top:13px;display:grid;gap:8px}
+.ai-studio{color:#20243a}
+.ai-studio input,.ai-studio textarea,.ai-studio select{background:#fff!important;color:#20243a!important;border-color:#d6d9e5!important}
+.ai-studio button,.ai-studio .file-btn{background:#f1efff;color:#34265f;border-color:#d8d0f4}
+.ai-studio button.primary{background:#5a4bb7;color:#fff;border-color:#5a4bb7}
 .ai-studio .ai-tool-block>b{font-size:14px}
 .ai-studio .help-note{font-size:11px;color:#65708a}
 .ai-studio textarea,.ai-studio input,.ai-studio select{width:100%;min-width:0}
@@ -347,7 +351,7 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
    <button id="ai-tts" type="button">สร้างและเล่นเสียง</button>
   </div>
   <div id="ai-tts-status" class="help-note">ใช้บริการเสียง OpenAI ผ่าน Gateway</div>
-  <audio id="ai-tts-player" controls style="width:100%;margin-top:8px" hidden></audio>
+  <audio id="ai-tts-player" controls style="width:100%;margin-top:8px" hidden></audio><a id="ai-tts-download" download="vlogstudio-voice.mp3" hidden>ดาวน์โหลดเสียง MP3</a>
  </div>
 </section>\n<div class="preview-wrap r-9-16" id="preview-wrap">
         <canvas id="video-canvas" width="360" height="640"></canvas>
@@ -1316,7 +1320,7 @@ $("ai-apply").addEventListener("click",()=>{if(!aiEditPlan)return;if(aiEditPlan.
  async function makeTTS(){
   const text=$id("ai-script-result").value.trim()||$id("ai-transcript").value.trim();if(!text){setStatus("ai-tts-status","กรุณาสร้างหรือใส่บทก่อน");return;}
   const b=$id("ai-tts");b.disabled=true;setStatus("ai-tts-status","กำลังสร้างเสียงบรรยาย…");
-  try{const res=await post("/api/tts",{text,voice:$id("ai-voice").value});const blob=await res.blob(),audio=$id("ai-tts-player");if(audio.dataset.objectUrl)URL.revokeObjectURL(audio.dataset.objectUrl);const u=URL.createObjectURL(blob);audio.dataset.objectUrl=u;audio.src=u;audio.hidden=false;await audio.play().catch(()=>{});setStatus("ai-tts-status","สร้างเสียงสำเร็จ · กด Play เพื่อฟังหรือบันทึกเสียงจากเครื่องเล่น");}catch(e){setStatus("ai-tts-status","สร้างเสียงไม่สำเร็จ: "+e.message);}finally{b.disabled=false;}
+  try{const res=await post("/api/tts",{text,voice:$id("ai-voice").value});const blob=await res.blob(),audio=$id("ai-tts-player");if(audio.dataset.objectUrl)URL.revokeObjectURL(audio.dataset.objectUrl);const u=URL.createObjectURL(blob);audio.dataset.objectUrl=u;audio.src=u;audio.hidden=false;const dl=$id("ai-tts-download");dl.href=u;dl.hidden=false;await audio.play().catch(()=>{});setStatus("ai-tts-status","สร้างเสียงสำเร็จ · ฟังตัวอย่างหรือดาวน์โหลด MP3 เพื่อนำเข้าโปรเจกต์");}catch(e){setStatus("ai-tts-status","สร้างเสียงไม่สำเร็จ: "+e.message);}finally{b.disabled=false;}
  }
  $id("ai-tts").addEventListener("click",makeTTS);$id("ai-script-to-voice").addEventListener("click",makeTTS);
 })();
