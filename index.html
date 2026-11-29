@@ -496,7 +496,7 @@ function renderCaptions() {
 }
 $('captions-list').onclick = e => { if (e.target.dataset.cdel) { captions = captions.filter(c => c.id != e.target.dataset.cdel); renderCaptions(); } };
 function drawCaps(ctx2d, w, h, cur) {
-  captions.filter(c => cur >= c.start && cur <= c.end).forEach(c => {
+  captions.filter(c => !c.plusStyle && cur >= c.start && cur <= c.end).forEach(c => {
     ctx2d.save(); ctx2d.font = `800 ${c.size}px ${fontFamily}`;
     ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
     const y = c.pos === 'top' ? Math.max(44, c.size + 20) : c.pos === 'center' ? h * .5 : h - Math.max(60, c.size + 38);
@@ -697,6 +697,16 @@ function frame() {
         if (!curS || !curS.keep) { const n = nextKept(activeSeg + 1); if (n !== -1) { activeSeg = n; vid.currentTime = segments[n].start; renderSegs(); } else advance(); }
         else if (cur >= curS.end - .05) advance();
       } else if (cur >= vid.duration - .05) advance();
+    }
+  }
+  const trans = $("v-transition") ? $("v-transition").value : "none";
+  const transDur = Math.max(.1, Math.min(1.5, Number($("v-transition-duration") && $("v-transition-duration").value) || .35));
+  if (trans !== "none" && segments.length) {
+    const seg = segments[activeSeg];
+    if (seg && seg.keep && seg.end - cur < transDur && seg.end - cur >= 0) {
+      const alpha = Math.max(0, Math.min(1, 1 - (seg.end - cur) / transDur));
+      cx.save(); cx.globalAlpha = alpha * (trans === "flash" ? .85 : .9);
+      cx.fillStyle = trans === "flash" ? "#fff" : "#000"; cx.fillRect(0,0,w,h); cx.restore();
     }
   }
   drawEmojis(cx, cur);
