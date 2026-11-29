@@ -312,7 +312,7 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
  <div class="tool-head">✨ AI Studio · Multi-model</div>
  <p class="help-note">เชื่อม AI ผ่าน Gateway ส่วนตัว เลือก OpenAI, Gemini หรือ Auto fallback ได้ · ไม่ต้องใส่ API Key ในหน้าเว็บ</p>
  <label class="lbl">Gateway URL
-  <input id="ai-gateway-url" type="url" inputmode="url" placeholder="https://your-worker.workers.dev" autocomplete="url">
+  <input id="ai-gateway-url" type="url" inputmode="url" value="https://vlogstudio-ai.fern-th2001.workers.dev" placeholder="https://your-worker.workers.dev" autocomplete="url">
  </label>
  <div class="grid-2">
   <label class="lbl">โมเดลผู้ให้บริการ
@@ -1296,7 +1296,7 @@ $("ai-apply").addEventListener("click",()=>{if(!aiEditPlan)return;if(aiEditPlan.
  }
  $id("ai-visual-analyze").addEventListener("click",async()=>{
   const b=$id("ai-visual-analyze"),out=$id("ai-visual-result");b.disabled=true;out.hidden=false;out.textContent="กำลังเลือกภาพตัวอย่างจากคลิป…";
-  try{const sample=await sampleFrames();out.textContent="กำลังส่งภาพให้โมเดล AI…";const prompt="คุณเป็นผู้กำกับวิดีโอและผู้ช่วยตัดต่อมืออาชีพ วิเคราะห์ภาพตัวอย่าง 4 เฟรมจากคลิปชื่อ "+sample.name+" ความยาว "+sample.duration.toFixed(1)+" วินาที ระบุสิ่งที่เห็นจริงเท่านั้น ห้ามเดาเหตุการณ์ที่มองไม่เห็น จากนั้นเสนอ hook, ลำดับการเล่าเรื่อง, จังหวะตัด, คำบรรยายที่เหมาะสม และข้อควรระวังในการตัดต่อ ตอบเป็นภาษาไทยแบบนำไปใช้ได้จริง";const d=await aiText(prompt,sample.frames.map(dataUrl=>({dataUrl})));out.textContent="ผู้ให้บริการ: "+d.provider+"\n\n"+d.text;}catch(e){out.textContent="ทำรายการไม่สำเร็จ: "+e.message;}finally{b.disabled=false;}
+  try{const sample=await sampleFrames();out.textContent="กำลังส่งภาพให้โมเดล AI…";const prompt="คุณเป็นผู้กำกับวิดีโอและผู้ช่วยตัดต่อมืออาชีพ วิเคราะห์ภาพตัวอย่าง 4 เฟรมจากคลิปชื่อ "+sample.name+" ความยาว "+sample.duration.toFixed(1)+" วินาที ระบุสิ่งที่เห็นจริงเท่านั้น ห้ามเดาเหตุการณ์ที่มองไม่เห็น จากนั้นเสนอ hook, ลำดับการเล่าเรื่อง, จังหวะตัด, คำบรรยายที่เหมาะสม และข้อควรระวังในการตัดต่อ ตอบเป็นภาษาไทยแบบนำไปใช้ได้จริง";const d=await aiText(prompt,sample.frames);out.textContent="ผู้ให้บริการ: "+d.provider+"\n\n"+d.text;}catch(e){out.textContent="ทำรายการไม่สำเร็จ: "+e.message;}finally{b.disabled=false;}
  });
  $id("ai-script-generate").addEventListener("click",async()=>{
   const b=$id("ai-script-generate"),out=$id("ai-script-result"),prompt=$id("ai-script-prompt").value.trim();if(!prompt){out.value="กรุณาบอกหัวข้อหรือแนววิดีโอก่อน";return;}b.disabled=true;
