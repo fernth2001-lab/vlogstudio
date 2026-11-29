@@ -205,6 +205,13 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
 <div class="help-note">ร่างไอเดีย ฮุก และบทพูดสำหรับคลิป</div>
 </div>
 <div class="card workspace-panel" data-panel="effects" id="studio-plus-v3"><div class="tool-head">ภาพซ้อนภาพ (PiP)</div><label class="file-btn warn-btn" for="pip-file">+ เลือกคลิปภาพซ้อน</label><input id="pip-file" type="file" accept="video/*"><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาด<select id="pip-scale"><option value=".28">เล็ก</option><option value=".36" selected>กลาง</option><option value=".46">ใหญ่</option></select></label></div><button id="pip-clear" class="del sm">นำภาพซ้อนออก</button><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
+<div class="card workspace-panel" data-panel="effects"><div class="tool-head">🎨 ฟิลเตอร์แยกช็อต</div>
+<div class="help-note" id="shot-filter-label">เลือกช็อตบนไทม์ไลน์ก่อน แล้วตั้งค่าสีเฉพาะช็อตนั้น</div>
+<label class="lbl">ฟิลเตอร์<select id="shot-filter"><option value="none">Original</option><option value="sunny">Sunny</option><option value="pastel">Pastel</option><option value="vintage">Film</option></select></label>
+<label class="lbl">ความเข้ม <span id="shot-filter-value">85%</span><input type="range" id="shot-filter-strength" min="0" max="100" value="85"></label>
+<button id="shot-filter-apply" class="primary" type="button">ใช้กับช็อตที่เลือก</button>
+<button id="shot-filter-clear" class="sm" type="button">ล้างฟิลเตอร์ช็อตนี้</button>
+</div>
 <div class="card workspace-panel" data-panel="text"><div class="tool-head">ซับไตเติลแบบหลายบรรทัด</div><label class="lbl">หนึ่งบรรทัดต่อหนึ่งช่วงเวลา<textarea id="sub-batch" rows="4" placeholder="วันนี้พามาทำอาหารกันค่ะ&#10;เริ่มจากเตรียมวัตถุดิบ&#10;พร้อมเสิร์ฟแล้ว"></textarea></label><div class="grid-2"><label class="lbl">เวลาเริ่ม<input id="sub-start" type="number" value="0" min="0" step=".1"></label><label class="lbl">วินาทีต่อบรรทัด<input id="sub-dur" type="number" value="3" min=".5" step=".5"></label></div><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="sub-pos"><option value="bottom">ล่าง</option><option value="center">กลาง</option><option value="top">บน</option></select></label><label class="lbl">สไตล์<select id="sub-style"><option value="box">กล่อง</option><option value="outline">ขอบตัวอักษร</option><option value="highlight">ไฮไลต์</option></select></label></div><button id="sub-add" class="primary">สร้างซับตามเวลา</button><button id="sub-dictate">🎙️ พิมพ์ด้วยเสียง</button><div class="plus-note">การพิมพ์ด้วยเสียงใช้ไมโครโฟน ไม่ใช่การถอดเสียงจากไฟล์วิดีโออัตโนมัติ</div><div id="sub-status" class="plus-preview">พร้อมสร้างซับ</div></div>
 <div class="card workspace-panel" data-panel="creator"><div class="tool-head">AI Content Creator · ไอเดียและสคริปต์</div><label class="lbl">หัวข้อ<input id="cc-topic" type="text" placeholder="เรื่องที่อยากเล่า"></label><label class="lbl">แนวคอนเทนต์<select id="cc-type"><option value="viral">ไอเดียชวนหยุดดู</option><option value="story">Storytelling</option><option value="experiment">ทดลองสิ่งใหม่</option><option value="reaction">Reaction</option><option value="review">รีวิวและเล่าประสบการณ์</option></select></label><button id="cc-generate" class="primary">สร้างไอเดียและบท</button><div id="cc-result" class="plus-preview" hidden></div><button id="cc-copy" disabled>คัดลอก</button><button id="cc-captions" disabled>เพิ่มข้อความเป็นซับ</button><div class="plus-note">ใช้แม่แบบในเว็บ ยังไม่ได้เชื่อมต่อโมเดล AI และไม่รับประกันยอดวิว</div></div>
 <div class="card workspace-panel" data-panel="audio"><div class="tool-head">เสียงพากย์</div><label class="lbl">ข้อความทดลองเสียงอ่าน<textarea id="tts-text" rows="3"></textarea></label><button id="tts-speak" class="primary">ฟังเสียงอ่าน</button><button id="tts-stop">หยุด</button><div class="plus-note">ใช้เสียงอ่านที่มีในอุปกรณ์ เสียงอ่านนี้เป็นตัวอย่างฟัง ไม่ได้ฝังลงไฟล์ Export</div></div>
@@ -380,6 +387,7 @@ const cx = cv.getContext('2d', {willReadFrequently:true});
 let ratio = '9:16', filter = 'none', filterK = .85, voiceVol = 1, bgmVol = .4;
 let clipQueue = [], activeIdx = -1, autoPlayOnLoad = false;
 let segments = [], segId = 0, activeSeg = 0;
+let segmentFilters = {};
 let captions = [], capId = 0;
 let emojis = [], placed = [], emoId = 0, dragEmo = null;
 let markers = [], mid = 0, fired = new Set(), customSfx = [];
@@ -548,15 +556,17 @@ cv.addEventListener('pointerup', () => dragEmo = null);
 
 /* Filter & Music */
 function applyFilter(ctx2d, w, h) {
-  if (filter === 'none' || filterK <= 0) return;
+  const shot=segments[activeSeg],settings=shot&&segmentFilters[shot.id]?segmentFilters[shot.id]:{filter,amount:filterK};
+  const activeFilter=settings.filter,amount=Math.max(0,Math.min(1,Number(settings.amount)||0));
+  if (activeFilter === 'none' || amount <= 0) return;
   const img = ctx2d.getImageData(0, 0, w, h), d = img.data;
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i+1], b = d[i+2];
     let nr = r, ng = g, nb = b;
-    if (filter === 'sunny') { nr = Math.min(255, r*1.12+8); ng = Math.min(255, g*1.06+4); nb = Math.max(0, b*.88-4); }
-    else if (filter === 'pastel') { const a = (r+g+b)/3; nr = Math.min(255, a+(r-a)*.72+16); ng = Math.min(255, a+(g-a)*.75+14); nb = Math.min(255, a+(b-a)*.8+18); }
-    else if (filter === 'vintage') { nr = Math.min(255, r*.393+g*.769+b*.189); ng = Math.min(255, r*.349+g*.686+b*.168); nb = Math.min(255, r*.272+g*.534+b*.131); }
-    d[i] = r + (nr - r) * filterK; d[i+1] = g + (ng - g) * filterK; d[i+2] = b + (nb - b) * filterK;
+    if (activeFilter === 'sunny') { nr = Math.min(255, r*1.12+8); ng = Math.min(255, g*1.06+4); nb = Math.max(0, b*.88-4); }
+    else if (activeFilter === 'pastel') { const a = (r+g+b)/3; nr = Math.min(255, a+(r-a)*.72+16); ng = Math.min(255, a+(g-a)*.75+14); nb = Math.min(255, a+(b-a)*.8+18); }
+    else if (activeFilter === 'vintage') { nr = Math.min(255, r*.393+g*.769+b*.189); ng = Math.min(255, r*.349+g*.686+b*.168); nb = Math.min(255, r*.272+g*.534+b*.131); }
+    d[i] = r + (nr - r) * amount; d[i+1] = g + (ng - g) * amount; d[i+2] = b + (nb - b) * amount;
   }
   ctx2d.putImageData(img, 0, 0);
 }
@@ -565,6 +575,13 @@ document.querySelectorAll('#filter-btns button').forEach(b => b.onclick = () => 
   b.classList.add('active'); filter = b.dataset.filter;
 });
 $('fi-range').oninput = e => { filterK = e.target.value / 100; $('fi-val').textContent = e.target.value + '%'; };
+$('shot-filter-strength').oninput=e=>$('shot-filter-value').textContent=e.target.value+'%';
+$('shot-filter-apply').onclick=()=>{
+ const shot=segments[activeSeg];if(!shot)return say('เลือกช็อตบนไทม์ไลน์ก่อน');
+ segmentFilters[shot.id]={filter:$('shot-filter').value,amount:+$('shot-filter-strength').value/100};
+ $('shot-filter-label').textContent='ตั้งค่าฟิลเตอร์ให้ช็อตที่ '+(activeSeg+1)+' แล้ว';say('ใช้ฟิลเตอร์เฉพาะช็อตที่เลือกแล้ว');
+};
+$('shot-filter-clear').onclick=()=>{const shot=segments[activeSeg];if(!shot)return say('เลือกช็อตก่อน');delete segmentFilters[shot.id];$('shot-filter-label').textContent='ล้างฟิลเตอร์ของช็อตที่ '+(activeSeg+1)+' แล้ว';say('ล้างฟิลเตอร์ช็อตนี้แล้ว');};
 $('bgm-input').onchange = e => { const f = e.target.files?.[0]; if (f) { bgm.src = URL.createObjectURL(f); connectAudio(); say('เลือกเพลง: ' + f.name); } };
 $('vv-range').oninput = e => { voiceVol = e.target.value / 100; $('vv-val').textContent = e.target.value + '%'; if (gV) gV.gain.value = voiceVol; };
 $('bv-range').oninput = e => { bgmVol = e.target.value / 100; $('bv-val').textContent = e.target.value + '%'; if (gB) gB.gain.value = bgmVol; };
@@ -606,8 +623,8 @@ function drawCaps(ctx2d,w,h,cur){
 
 /* Split & Cut Segments */
 function resetSegs() {
-  if (!vid.duration) { segments = []; renderSegs(); return; }
-  segments = [{id: ++segId, start: 0, end: vid.duration, keep: true}];
+  if (!vid.duration) { segments = []; segmentFilters={}; renderSegs(); return; }
+  segments = [{id: ++segId, start: 0, end: vid.duration, keep: true}];segmentFilters={};
   activeSeg = 0; renderSegs();
 }
 function nextKept(from) {
@@ -832,7 +849,7 @@ const vp={clean:["none",'system-ui,"Noto Sans Thai",sans-serif',"box"],soft:["pa
 
 let storyDraftV2 = "";
 $("save-project-v2").onclick = () => {
- const p={app:"Vlog Studio Easy",version:2,createdAt:new Date().toISOString(),ratio,filter,filterK,voiceVol,bgmVol,captions,placed:placed.filter(x=>x.type==="char"),markers,thumbnail:{line1:$("th-l1").value,line2:$("th-l2").value},hook:{topic:$("hook-topic").value,highlight:$("hook-hi").value}};
+ const p={app:"Vlog Studio Easy",version:2,createdAt:new Date().toISOString(),ratio,filter,filterK,voiceVol,bgmVol,captions,segmentFilters,placed:placed.filter(x=>x.type==="char"),markers,thumbnail:{line1:$("th-l1").value,line2:$("th-l2").value},hook:{topic:$("hook-topic").value,highlight:$("hook-hi").value}};
  const blob=new Blob([JSON.stringify(p,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="vlog-studio-project-"+Date.now()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
  $("project-status-v2").textContent="บันทึกไฟล์โปรเจกต์แล้ว · "+new Date().toLocaleString("th-TH");
@@ -847,7 +864,7 @@ $("load-project-v2").onchange=async e=>{
   $("fi-range").value=Math.round(filterK*100);$("fi-val").textContent=$("fi-range").value+"%";
   $("vv-range").value=Math.round(voiceVol*100);$("vv-val").textContent=$("vv-range").value+"%";$("bv-range").value=Math.round(bgmVol*100);$("bv-val").textContent=$("bv-range").value+"%";
   document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter));
-  captions=Array.isArray(p.captions)?p.captions:[];capId=Math.max(0,...captions.map(x=>Number(x.id)||0));renderCaptions();
+  captions=Array.isArray(p.captions)?p.captions:[];segmentFilters=p.segmentFilters&&typeof p.segmentFilters==="object"?p.segmentFilters:{};capId=Math.max(0,...captions.map(x=>Number(x.id)||0));renderCaptions();
   placed=Array.isArray(p.placed)?p.placed.filter(x=>x.type==="char"):[];emoId=Math.max(0,...placed.map(x=>Number(x.id)||0));renderPlaced();
   markers=Array.isArray(p.markers)?p.markers:[];mid=Math.max(0,...markers.map(x=>Number(x.id)||0));renderMarkers();
   if(p.thumbnail){$("th-l1").value=p.thumbnail.line1||"";$("th-l2").value=p.thumbnail.line2||"";}
