@@ -2,17 +2,20 @@
 
 This repository is a static GitHub Pages app. The AI gateway must run separately (Cloudflare Worker) so provider API keys never appear in browser code.
 
-## Deploy
+## Deploy (recommended: connect GitHub, no code copy/paste)
 
-1. Create a Cloudflare Worker named `vlogstudio-ai`.
-2. Upload `worker.js` as the Worker entry point (or deploy this folder with Wrangler).
-3. Add Worker Secrets in the Cloudflare dashboard:
-   - `OPENAI_API_KEY` (optional but recommended; enables Responses, transcription and TTS)
+1. In Cloudflare, open Workers & Pages and select the existing Worker named `vlogstudio-ai`.
+2. Open **Settings > Builds > Connect** and connect the GitHub repository `fernth2001-lab/vlogstudio`.
+3. Select branch `main`. Keep the root directory as `/`; leave Build command empty; use Deploy command `npx wrangler deploy`.
+4. Save and deploy. Cloudflare reads `wrangler.toml` from the repository root. The Worker name in Cloudflare must match `name = "vlogstudio-ai"` in that file.
+5. In the Worker, open **Settings > Variables and Secrets** and add secrets:
+   - `OPENAI_API_KEY` (optional; enables OpenAI Responses, transcription and TTS)
    - `GEMINI_API_KEY` (optional; enables Gemini vision/text and audio transcription)
-4. Set `CORS_ORIGIN` to `https://fernth2001-lab.github.io`.
-5. Enable the `AI_RATE_LIMITER` binding from `wrangler.toml` (20 requests/minute per source IP; approximate limit). If configuring in the Cloudflare dashboard, add a Rate Limiting binding with that name.
-6. Deploy and copy the Worker URL, e.g. `https://vlogstudio-ai.<account>.workers.dev`.
-7. Open Vlog Studio > AI Studio and paste the Worker URL into Gateway URL, then press Connect.
+   Add the value as type **Secret**, never as a plain-text variable. Deploy after adding them.
+6. `CORS_ORIGIN` is already declared in `wrangler.toml` as `https://fernth2001-lab.github.io`. The optional `AI_RATE_LIMITER` binding is configured in `wrangler.toml`; it is not required for the first connection test.
+7. Open Vlog Studio > AI Studio. The Gateway URL field is prefilled with the existing Worker URL; press **Connect**.
+
+If GitHub connection is not available, a parent/guardian or authorized adult can deploy `worker.js` through the Cloudflare editor. Do not put API keys in GitHub, `index.html`, or localStorage.
 
 ## Routes
 
