@@ -204,7 +204,7 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
 <div class="tool-head">✧ ผู้ช่วยคอนเทนต์</div>
 <div class="help-note">ร่างไอเดีย ฮุก และบทพูดสำหรับคลิป</div>
 </div>
-<div class="card workspace-panel" data-panel="effects" id="studio-plus-v3"><div class="tool-head">ภาพซ้อนภาพ (PiP)</div><label class="file-btn warn-btn" for="pip-file">+ เลือกคลิปภาพซ้อน</label><input id="pip-file" type="file" accept="video/*"><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาด<select id="pip-scale"><option value=".28">เล็ก</option><option value=".36" selected>กลาง</option><option value=".46">ใหญ่</option></select></label></div><button id="pip-clear" class="del sm">นำภาพซ้อนออก</button><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
+<div class="card workspace-panel" data-panel="effects" id="studio-plus-v3"><div class="tool-head">🎞️ ภาพซ้อนหลายชั้น</div><div class="help-note">เพิ่มวิดีโอซ้อนหลายไฟล์ กำหนดเวลาเริ่มและจบได้แยกชิ้น</div><label class="file-btn warn-btn" for="pip-file">＋ เพิ่มวิดีโอซ้อน</label><input id="pip-file" type="file" accept="video/*" multiple><div class="grid-2"><label class="lbl">ตำแหน่งเริ่มต้น<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาดเริ่มต้น<select id="pip-scale"><option value=".22">เล็ก</option><option value=".32" selected>กลาง</option><option value=".45">ใหญ่</option></select></label></div><div id="pip-list"></div><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
 <div class="card workspace-panel" data-panel="effects"><div class="tool-head">🎨 ฟิลเตอร์หลัก</div>
 <div class="row" id="filter-btns" style="margin-top:6px">
 <button type="button" data-filter="none" class="chip active sm">Original</button><button type="button" data-filter="sunny" class="chip sm">Sunny</button><button type="button" data-filter="pastel" class="chip sm">Pastel</button><button type="button" data-filter="vintage" class="chip sm">Film</button>
@@ -692,7 +692,7 @@ $('queue-list').onclick = e => {
 
 function stopExport() {
   exporting = false; autoPlayOnLoad = false; $('stop-export-btn').style.display = 'none';
-  vid.pause(); bgm.pause(); if (rec && rec.state === 'recording') rec.stop();
+  vid.pause(); bgm.pause(); overlayVideos.forEach(o=>o.video.pause()); if (rec && rec.state === 'recording') rec.stop();
 }
 function advance() {
   if (segments.length) {
@@ -716,7 +716,7 @@ vid.onended = advance;
 $('play-btn').onclick = async () => {
   if (!clipQueue.length) return say('เลือกคลิปก่อนครับ');
   initAudio();
-  if (!vid.paused) { vid.pause(); bgm.pause(); return; }
+  if (!vid.paused) { overlayVideos.forEach(o=>{if(cur>=o.start&&cur<=o.end){if(o.video.paused)o.video.play().catch(()=>{});}else o.video.pause();}); vid.pause(); bgm.pause(); overlayVideos.forEach(o=>o.video.pause()); return; }
   if (segments.length) {
     const curS = segments[activeSeg];
     if (!curS || !curS.keep || vid.currentTime < curS.start || vid.currentTime >= curS.end - .05) {
@@ -726,7 +726,7 @@ $('play-btn').onclick = async () => {
     }
   }
   fired.clear(); if (bgm.src) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
-  await vid.play();
+  overlayVideos.forEach(o=>{if(vid.currentTime>=o.start&&vid.currentTime<=o.end)o.video.play().catch(()=>{});}); await vid.play();
 };
 $('ratio-btn').onclick = () => {
   ratio = ratio === '9:16' ? '16:9' : '9:16';
@@ -749,7 +749,7 @@ $('export-btn').onclick = () => {
   };
   exporting = true; $('stop-export-btn').style.display = 'inline-flex'; $('export-result').innerHTML = '';
   fired.clear(); if (bgm.src) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
-  rec.start(); say('กำลังตัดต่อและบันทึกวิดีโอ...'); loadClip(0, true);
+  overlayVideos.forEach(o=>{o.video.currentTime=0;o.video.play().catch(()=>{});}); rec.start(); say('กำลังตัดต่อและบันทึกวิดีโอ...'); loadClip(0, true);
 };
 
 /* Hook 3s */
@@ -829,17 +829,18 @@ function frame() {
   drawEmojis(cx, cur);
   drawCaps(cx, w, h, cur);
   paintPlusSubs(cx,w,h,cur);
-  paintPip(cx,w,h);
+  paintPip(cx,w,h,cur);
   requestAnimationFrame(frame);
 }
 const pipV=$("pip-video");
-let pipOn=false,pipObject="",ccDraft="";
+let pipOn=false,pipObject="",ccDraft="",overlayVideos=[],overlayId=0;
 drawThumb(false);
 frame();
-
-$("pip-file").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(pipObject)URL.revokeObjectURL(pipObject);pipObject=URL.createObjectURL(f);pipV.src=pipObject;pipOn=true;pipV.play().catch(()=>{});say("เพิ่มคลิปภาพซ้อนแล้ว");};
-$("pip-clear").onclick=()=>{pipOn=false;pipV.pause();pipV.removeAttribute("src");if(pipObject)URL.revokeObjectURL(pipObject);pipObject="";say("นำภาพซ้อนออกแล้ว");};
-function paintPip(ctx,w,h){if(!pipOn||!pipV.videoWidth)return;const sc=Number($("pip-scale").value)||.36,pw=w*sc,ph=pw*pipV.videoHeight/pipV.videoWidth,pad=12,pos=$("pip-pos").value,x=pos.endsWith("r")?w-pw-pad:pad,y=pos.startsWith("t")?pad:h-ph-pad;ctx.save();ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=12;ctx.fillStyle="#fff";ctx.fillRect(x-3,y-3,pw+6,ph+6);ctx.drawImage(pipV,x,y,pw,ph);ctx.restore();}
+function renderOverlayVideos(){ $("pip-list").innerHTML=overlayVideos.map(o=>`<div class="box-item"><div><b>${o.name.replace(/</g,"&lt;")}</b><div class="sub">เริ่ม ${o.start.toFixed(1)}s · จบ ${o.end.toFixed(1)}s</div><div class="row"><label class="lbl">เริ่ม<input type="number" min="0" step=".1" value="${o.start}" data-ovstart="${o.id}"></label><label class="lbl">จบ<input type="number" min=".1" step=".1" value="${o.end}" data-ovend="${o.id}"></label><label class="lbl">ตำแหน่ง<select data-ovpos="${o.id}"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label></div></div><button class="del sm" type="button" data-ovdel="${o.id}">ลบ</button></div>`).join(""); }
+$("pip-file").onchange=e=>{[...(e.target.files||[])].forEach(f=>{const v=document.createElement("video"),url=URL.createObjectURL(f);v.src=url;v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";const o={id:++overlayId,name:f.name,url,video:v,start:0,end:9999,pos:$("pip-pos").value,scale:Number($("pip-scale").value)||.32};overlayVideos.push(o);v.onloadedmetadata=()=>{o.end=Number.isFinite(v.duration)?v.duration:9999;renderOverlayVideos();};});renderOverlayVideos();say("เพิ่มวิดีโอซ้อนแล้ว");e.target.value="";};
+$("pip-list").addEventListener("change",e=>{const d=e.target.dataset,id=Number(d.ovstart||d.ovend||d.ovpos),o=overlayVideos.find(x=>x.id===id);if(!o)return;if(d.ovstart)o.start=Math.max(0,Number(e.target.value)||0);if(d.ovend)o.end=Math.max(o.start+.1,Number(e.target.value)||o.start+.1);if(d.ovpos)o.pos=e.target.value;renderOverlayVideos();});
+$("pip-list").addEventListener("click",e=>{const id=Number(e.target.dataset.ovdel);if(!id)return;const i=overlayVideos.findIndex(o=>o.id===id);if(i>=0){const o=overlayVideos.splice(i,1)[0];o.video.pause();URL.revokeObjectURL(o.url);renderOverlayVideos();}});
+function paintPip(ctx,w,h,t=0){overlayVideos.forEach(o=>{const v=o.video;if(t<o.start||t>o.end||!v.videoWidth)return;const pw=w*o.scale,ph=pw*v.videoHeight/v.videoWidth,pad=12,x=o.pos.endsWith("r")?w-pw-pad:pad,y=o.pos.startsWith("t")?pad:h-ph-pad;ctx.save();ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=12;ctx.fillStyle="#fff";ctx.fillRect(x-3,y-3,pw+6,ph+6);ctx.drawImage(v,x,y,pw,ph);ctx.restore();});}
 function paintPlusSubs(ctx,w,h,t){captions.filter(c=>c.plusStyle&&t>=c.start&&t<=c.end).forEach(c=>{ctx.save();ctx.font="800 "+c.size+"px "+fontFamily;ctx.textAlign="center";ctx.textBaseline="middle";const y=c.pos==="top"?55:c.pos==="center"?h/2:h-65,tw=Math.min(w-30,ctx.measureText(c.text).width+24);if(c.plusStyle==="box"){ctx.fillStyle="rgba(30,25,55,.82)";ctx.fillRect((w-tw)/2,y-c.size*.7,tw,c.size*1.4);ctx.fillStyle="#fff";}else if(c.plusStyle==="highlight"){ctx.fillStyle="#ded7ff";ctx.fillRect((w-tw)/2,y-c.size*.7,tw,c.size*1.4);ctx.fillStyle="#30265f";}else{ctx.lineWidth=5;ctx.strokeStyle="#111";ctx.strokeText(c.text,w/2,y,w-30);ctx.fillStyle="#fff";}ctx.fillText(c.text,w/2,y,w-30);ctx.restore();});}
 function parseSubtitleTime(t){const p=t.trim().replace(',','.').split(':').map(Number);if(p.some(Number.isNaN))return NaN;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:NaN;}
 $("subtitle-file").onchange=async e=>{
