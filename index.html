@@ -6,249 +6,65 @@
 <title>Vlog Studio Easy</title>
 <style>
 :root{
-  --bg:#f5f7fb;--card:#ffffff;--c2:#eef2ff;--tx:#172033;--mu:#64748b;
-  --ac:#4f6bed;--ac-dark:#354fc4;--ok:#15803d;--warn:#b45309;--bd:#e2e8f0;
+  --bg:#fff5f8;
+  --card:#ffffff;
+  --c2:#ffeaf1;
+  --tx:#3b1d2a;
+  --mu:#8a5a6e;
+  --ac:#ec4899;
+  --ac-dark:#db2777;
+  --ok:#16a34a;
+  --bd:#f9c5d8;
   color-scheme:light;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,"Noto Sans Thai",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(82px + env(safe-area-inset-bottom));line-height:1.5}
-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.3px;color:#1e293b}
-.pill{font-size:12px;background:#f1f5f9;border:1px solid var(--bd);padding:5px 10px;border-radius:99px;color:#334155;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-main{padding:16px 14px;max-width:760px;margin:auto}
+body{margin:0;font-family:"CustomCaptionFont",system-ui,"Noto Sans Thai",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:#ffffffeb;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:17px;color:var(--ac-dark)}
+.pill{font-size:12px;background:var(--c2);border:1px solid var(--bd);padding:4px 10px;border-radius:99px;color:var(--ac-dark);font-weight:600}
+main{padding:14px;max-width:640px;margin:auto}
 .panel{display:none}.panel.active{display:block}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 5px 18px rgba(15,23,42,.045)}
-.preview-wrap{position:relative;background:#0f172a;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;margin:0 auto;touch-action:none}
-.r-9-16{height:min(54vh,430px);aspect-ratio:9/16}.r-16-9{width:100%;aspect-ratio:16/9}.feed-mini{width:240px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(236,72,153,.07)}
+.preview-wrap{position:relative;background:#1f1218;border-radius:14px;overflow:hidden;border:2px solid var(--bd);margin:0 auto;touch-action:none}
+.r-9-16{height:min(54vh,390px);aspect-ratio:9/16}
+.r-16-9{width:100%;aspect-ratio:16/9}
+.feed-mini{width:240px}
 canvas{width:100%;height:100%;display:block}
 #src-video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-button,.file-btn{border:1px solid #dbe2ee;background:#f8fafc;color:#263449;padding:11px 13px;border-radius:11px;font:600 13px system-ui,"Noto Sans Thai",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;flex:1;transition:background .16s,border-color .16s,transform .16s}
-button:active,.file-btn:active{transform:scale(.98)}button:hover,.file-btn:hover{background:#eef2f7;border-color:#cbd5e1}
-.primary{background:#4f6bed;border-color:#4f6bed;color:#fff;box-shadow:0 3px 8px rgba(79,107,237,.18)}.primary:hover{background:#405bd8;border-color:#405bd8}
-.ok-btn{background:#eaf7ef;border-color:#bbebcb;color:#166534}.warn-btn{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button,.file-btn{border:1px solid var(--bd);background:var(--c2);color:var(--tx);padding:11px 12px;border-radius:12px;font:600 13px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;flex:1}
+button:active,.file-btn:active{transform:scale(.98)}
+.primary{background:linear-gradient(135deg,#f472b6,#ec4899);border-color:#ec4899;color:#fff;box-shadow:0 3px 10px rgba(236,72,153,.25)}
+.ok-btn{background:#dcfce7;border-color:#86efac;color:#15803d}
+.warn-btn{background:#fff0f6;border-color:#f472b6;color:#be185d}
 .chip.active{background:var(--ac);border-color:var(--ac);color:#fff}
-.sm{min-height:36px;padding:6px 10px;font-size:12px;flex:0 0 auto}.emo-tap{min-height:44px;padding:6px 10px;font-size:22px;flex:0 0 auto;background:#fff}
-.del{background:#fff1f2;border-color:#fecdd3;color:#be123c}button:disabled{opacity:.45}
+.sm{min-height:36px;padding:6px 10px;font-size:12px;flex:0 0 auto}
+.emo-tap{min-height:44px;padding:6px 10px;font-size:22px;flex:0 0 auto;background:#fff}
+.del{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+button:disabled{opacity:.45}
 input[type=file]{display:none}
-input[type=text],input[type=number],input[type=color],select{width:100%;background:#fff;color:var(--tx);border:1px solid #cbd5e1;border-radius:10px;padding:11px 12px;font-size:14px;margin-top:6px;font-family:inherit;min-height:42px}
-input:focus,select:focus{outline:3px solid rgba(79,107,237,.14);border-color:var(--ac)}
-input[type=color]{padding:4px 8px;height:42px}.lbl{font-size:12px;color:#475569;font-weight:700;display:block}
+input[type=text],input[type=number],input[type=color],select,textarea{width:100%;background:#fff8fb;color:var(--tx);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;font-size:14px;margin-top:6px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+input[type=color]{padding:4px 8px;height:42px}
+.lbl{font-size:12px;color:var(--mu);font-weight:600}
 input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
-.box-item{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid var(--bd);border-radius:11px;padding:10px 12px;margin-top:8px;gap:8px}
-.box-item.active{border-color:var(--ac);background:#eff4ff}.box-item.cut{opacity:.48}
+.box-item{display:flex;justify-content:space-between;align-items:center;background:#fff8fb;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;gap:8px}
+.box-item.active{border-color:var(--ac);background:var(--c2)}
+.box-item.cut{opacity:.45}
 .box-item.cut b,.box-item.cut .sub{text-decoration:line-through}
-.sub{font-size:12px;color:var(--mu);margin-top:2px;word-break:break-word}
-.status{font-size:12px;color:#475569;margin-top:12px;line-height:1.6;background:#f8fafc;padding:10px 12px;border-radius:10px;border:1px solid var(--bd)}
-.dl{display:block;margin-top:10px;padding:13px;text-align:center;background:#15803d;color:#fff;border-radius:11px;font-weight:800;text-decoration:none;font-size:14px;box-shadow:0 3px 10px rgba(21,128,61,.16)}
-.sub-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}.sub-tabs button{flex:1 0 auto;min-height:40px;padding:8px 10px;font-size:12px}
-.sub-panel{display:none;margin-top:12px}.sub-panel.active{display:block}
+.sub{font-size:12px;color:var(--mu);margin-top:2px;word-break:break-all}
+.status{font-size:12px;color:var(--mu);margin-top:10px;line-height:1.5;background:#fff8fb;padding:8px 10px;border-radius:10px;border:1px dashed var(--bd)}
+.dl{display:block;margin-top:10px;padding:13px;text-align:center;background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;border-radius:12px;font-weight:800;text-decoration:none;font-size:14px;box-shadow:0 4px 14px rgba(219,39,119,.28)}
+.sub-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.sub-tabs button{flex:1 0 auto;min-height:40px;padding:8px 10px;font-size:12px}
+.sub-panel{display:none;margin-top:10px}.sub-panel.active{display:block}
 .emo-img{width:32px;height:32px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--bd)}
-.hook-box{background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6}
-.bottom-nav{position:fixed;inset:auto 0 0 0;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(3,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
-.nav-btn{background:transparent;border:0;border-radius:0;color:#64748b;padding:13px 6px;font-size:12px;font-weight:750}.nav-btn.active{color:var(--ac-dark);background:#eef2ff}
-@media(min-width:600px){main{padding:22px 18px}.card{padding:20px}.r-9-16{height:min(62vh,520px)}}
-@media(max-width:380px){main{padding:10px}.card{padding:12px}.grid-3{gap:5px}.grid-3 input{padding:9px 7px}.row{gap:6px}button,.file-btn{padding:10px 9px;font-size:12px}}
-.thumb-portrait{width:min(100%,360px);height:auto;aspect-ratio:9/16}
-.thumb-landscape{width:100%;height:auto;aspect-ratio:16/9}
-#thumb-canvas{width:100%;height:100%;object-fit:contain}
-
-
-
-:root{--bg:#f7f8fc;--card:#fff;--c2:#f1efff;--tx:#20243a;--mu:#747b91;--ac:#7565df;--ac-dark:#5948c6;--bd:#e7e8f1}
-body{background:linear-gradient(180deg,#fafaff 0%,#f6f7fb 42%,#f7f8fc 100%);padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-header{padding:14px 16px;box-shadow:0 4px 20px rgba(49,42,99,.045)}
-h1{font-size:18px;color:#292448}main{max-width:900px;padding:16px 13px}
-.card{border-color:#e9e7f4;border-radius:20px;box-shadow:0 8px 28px rgba(55,47,112,.055)}
-button,.file-btn{border-color:#e3e1f0;background:#fafaff;color:#35314d;border-radius:13px;font-weight:650}
-button:hover,.file-btn:hover{background:#f1efff;border-color:#cfc8fa}
-.primary{background:#7565df;border-color:#7565df;color:#fff;box-shadow:0 4px 12px rgba(117,101,223,.2)}
-.primary:hover{background:#6252cc;border-color:#6252cc}.ok-btn{background:#eaf8f0;border-color:#c8ead5;color:#187044}
-.warn-btn{background:#fff8ed;border-color:#f7dfb9;color:#8a5a18}
-input[type=text],input[type=number],input[type=color],select{border-color:#e1dfed;border-radius:12px}
-.status{background:#f5f3ff;border-color:#e5e0ff;color:#51477f}
-.bottom-nav{box-shadow:0 -6px 24px rgba(42,37,88,.06)}
-.nav-btn.active{background:#f0edff;color:#5e4dca}
-.hero-v2{background:linear-gradient(135deg,#f1efff,#fff 70%);border:1px solid #e6e1ff;border-radius:20px;padding:17px;margin-bottom:14px}
-.hero-v2 h2{font-size:19px;margin:0 0 5px;color:#30295d}.hero-v2 p{font-size:13px;color:#696783;margin:0}
-.step-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.step-pill{background:#fff;border:1px solid #e8e4fb;border-radius:13px;padding:9px 7px;text-align:center;font-size:11px;font-weight:750;color:#5c5590}
-.step-pill span{display:block;font-size:18px;margin-bottom:3px}
-.tool-head{font-size:15px;font-weight:800;color:#30295d;margin-bottom:5px}
-.help-note{font-size:12px;color:#74718d;line-height:1.6;margin-top:5px}
-.project-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.project-actions button{width:100%}
-.ai-result{white-space:pre-wrap;background:#faf9ff;border:1px solid #e9e4ff;border-radius:14px;padding:13px;font-size:13px;line-height:1.75;margin-top:10px}
-@media(min-width:700px){main{padding:22px 20px}.hero-v2{padding:22px}.step-pill{font-size:12px}}
-
-.pip-hidden{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}.plus-note{font-size:11px;color:#77718e;line-height:1.5;margin-top:6px}.plus-preview{white-space:pre-wrap;background:#f5f2ff;padding:10px;border-radius:12px;margin-top:8px;font-size:13px}
-/* Mobile-first editing workspace refresh */
-:root{--bg:#101116;--card:#1b1d25;--tx:#f4f5f8;--mu:#a7adbb;--bd:#303441;--ac:#a78bfa;--ac-dark:#c4b5fd}
-body{background:#101116;color:#f4f5f8;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-header{background:rgba(20,21,27,.96);border-color:#303441;box-shadow:0 5px 20px #0005}
-h1{color:#fff;font-size:16px;letter-spacing:.1px}
-main{max-width:720px;padding:12px 10px}
-.hero-v2{padding:12px 14px;background:#1b1d25;border-color:#303441;margin-bottom:10px}
-.hero-v2 h2{font-size:15px;color:#fff}.hero-v2 p{font-size:11px;color:#a7adbb}
-.step-row{display:none}
-.card{background:#1b1d25;border-color:#303441;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 8px 24px #0002}
-.tool-head{color:#f4f5f8;font-size:13px}
-.help-note,.sub,.lbl{color:#a7adbb}
-button,.file-btn{background:#252833;color:#e9eaf0;border-color:#3a3e4c;border-radius:11px;min-height:42px;font-size:12px;padding:9px 11px}
-button:hover,.file-btn:hover{background:#303443;border-color:#575d70}
-.primary{background:#8b72e8;border-color:#8b72e8;color:#fff}.primary:hover{background:#765bd5}
-.ok-btn{background:#183d30;border-color:#27664d;color:#9ce4bd}
-.warn-btn{background:#42321e;border-color:#73552a;color:#f4d39b}
-.del{background:#42232c;border-color:#733644;color:#ffb7c5}
-.chip.active,.nav-btn.active{background:#8b72e8;color:#fff;border-color:#8b72e8}
-input[type=text],input[type=number],input[type=color],select,textarea{background:#14161d;color:#f4f5f8;border-color:#3a3e4c;border-radius:10px}
-.status{background:#222530;border-color:#3a3e4c;color:#d1d5e0}
-.hook-box,.ai-result{background:#222530;border-color:#3a3e4c;color:#f4f5f8}
-.sub-tabs{display:none}
-.sub-panel{display:none!important}
-.workspace-tabs{display:none!important}.workspace-panel,.workspace-panel.workspace-active{display:block!important}.workspace-panel{margin-top:10px}.workspace-panel .tool-head{position:sticky;top:58px;z-index:5;background:#1b1d25;padding:8px 0;border-bottom:1px solid #303441}
-.workspace-tab{flex-direction:column;gap:3px;min-height:56px;padding:6px 2px;font-size:10px;border-radius:10px;background:#1b1d25}
-.workspace-tab .ico{font-size:18px;line-height:1.1}
-.workspace-panel{display:none!important}
-.workspace-panel.workspace-active{display:block!important}
-
-#preview-wrap{border:1px solid #3a3e4c;background:#08090c}
-.preview-wrap.r-9-16{height:min(48vh,390px);aspect-ratio:9/16}
-#segments-list .box-item{background:#222530;border-color:#3a3e4c}
-#queue-list .box-item{background:#222530;border-color:#3a3e4c}
-.bottom-nav{background:#171920;border-color:#303441}
-.nav-btn{color:#a7adbb}
-@media(max-width:380px){main{padding:8px}.card{padding:10px}.workspace-tab{font-size:9px}.workspace-tab .ico{font-size:16px}}
-
-
-/* Template Studio */
-.template-studio{border:1px solid #55468a;background:linear-gradient(145deg,#211d32,#191b24)}
-.template-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.template-tag{font-size:10px;letter-spacing:1px;padding:4px 8px;border-radius:20px;background:#45356e;color:#e9ddff;font-weight:800}
-.template-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
-.template-upload{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px;border:1px dashed #a78bfa;border-radius:12px;color:#e9ddff;font-weight:700;cursor:pointer}
-.template-upload input,.file-btn input{display:none}
-.template-ref-preview{display:flex;gap:10px;align-items:center;color:var(--mu);font-size:12px}
-.template-ref-preview video{width:76px;height:76px;object-fit:cover;border-radius:9px;background:#08090c}
-.template-actions{align-items:center}
-.template-library-head{font-weight:800;margin-top:16px;margin-bottom:8px}
-.template-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.template-item{padding:10px;border:1px solid #454052;border-radius:12px;background:#252332;min-width:0}
-.template-item b{display:block;overflow-wrap:anywhere;font-size:13px}
-.template-item small{display:block;color:#b9b3c9;margin:4px 0 8px}
-.template-item .row{margin-top:4px}
-.template-item button{font-size:11px;padding:7px}
-.template-empty{grid-column:1/-1;color:var(--mu);font-size:12px;padding:12px;border:1px dashed #555;border-radius:10px;text-align:center}
-@media(min-width:600px){.template-grid{grid-template-columns:1fr 1fr}.template-library{grid-template-columns:repeat(3,minmax(0,1fr))}}
-
-
-/* Friendly mobile-app redesign */
-body{background:#f6f7fb;color:#172033;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-header{padding:12px 18px;background:rgba(255,255,255,.96);border-bottom:1px solid #edf0f5}header h1{font-size:18px;letter-spacing:-.5px}header .pill{font-size:11px}
-main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
-.home-welcome{padding:26px 22px 22px;border-radius:27px;background:linear-gradient(145deg,#252c57,#4d5ed1);color:#fff;box-shadow:0 16px 34px rgba(53,69,155,.18)}
-.home-kicker{font-size:10px;font-weight:800;letter-spacing:2px;opacity:.72}.home-welcome h2{font-size:29px;line-height:1.27;margin:14px 0 9px;letter-spacing:-.8px}.home-welcome p{font-size:14px;line-height:1.65;color:#e0e5ff;margin:0 0 21px}
-.home-primary{width:100%;border:0;border-radius:16px;background:#fff;color:#3548b5;font-size:16px;font-weight:800;padding:15px 18px;box-shadow:0 5px 15px #1d286455}.home-primary span{font-size:20px;vertical-align:-1px}.home-support{font-size:11px;color:#e2e6ff;text-align:center;margin-top:11px}
-.home-section-title{font-weight:800;font-size:16px;margin:24px 2px 12px}.home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.home-shortcuts button{border:1px solid #edf0f5;background:#fff;border-radius:18px;padding:14px 9px;text-align:left;min-width:0;display:flex;flex-direction:column;gap:6px;box-shadow:0 5px 16px #17203308;color:#172033}
-.home-shortcuts button span{font-size:22px}.home-shortcuts button b{font-size:12px}.home-shortcuts button small{font-size:10px;line-height:1.4;color:#718096}
-.home-tip{display:flex;gap:12px;padding:15px;margin-top:15px;border-radius:18px;background:#fff;border:1px solid #edf0f5}.home-tip>span{font-size:22px}.home-tip b{font-size:13px}.home-tip p{font-size:12px;color:#718096;margin:3px 0 0;line-height:1.5}
-.bottom-nav{height:calc(66px + env(safe-area-inset-bottom));padding:7px 12px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(255,255,255,.97);border-top:1px solid #edf0f5;box-shadow:0 -6px 22px #1720330a}
-.nav-btn{border:0;background:transparent;border-radius:14px;color:#8791a5;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.nav-btn span{font-size:20px;line-height:1.1}.nav-btn.active{color:#4f5fd0;background:#f0f2ff}
-.hero-v2{display:none!important}#tab-main>.card:first-of-type{display:none}#template-studio{display:none}#tab-main .simple-tools #template-studio{display:block}
-#ai-director{border:0;box-shadow:none;padding:0;margin:0 0 14px;background:transparent}#ai-director>.tool-head{font-size:17px;font-weight:800;margin-bottom:4px}#ai-director>.help-note:last-child{font-size:10px;color:#8a93a5;margin-top:10px}
-#ai-director .grid-2{display:none}#ai-analyze{min-height:48px;border-radius:15px;font-size:14px;font-weight:800;flex:1}#ai-apply{min-height:44px;border-radius:14px}
-#ai-progress{font-size:12px;background:#f4f6ff;border:1px solid #e7eaff;border-radius:12px;padding:10px}#ai-plan{white-space:pre-wrap;font-size:12px;line-height:1.6;background:#f8f9fc;border-radius:12px;padding:12px;max-height:300px;overflow:auto}
-#preview-wrap{border-radius:22px;max-height:55vh;border:0;box-shadow:0 10px 26px #1118271c}#tab-main .card:has(#preview-wrap){padding:13px;border-radius:22px}
-#tab-main .card:has(#preview-wrap)>.row:first-of-type{justify-content:center}#tab-main .card:has(#preview-wrap)>.row:first-of-type .file-btn{flex:1;justify-content:center;min-height:46px;border-radius:14px}#tab-main .card:has(#preview-wrap)>.row:first-of-type button{min-height:44px;border-radius:14px}
-#tab-main .card:has(#preview-wrap)>.row:nth-of-type(2) button{min-height:42px;border-radius:13px}#segments-list:empty,#queue-list:empty{display:none}#status-text{font-size:11px}
-#tab-main .simple-tools{margin-top:12px;border:1px solid #edf0f5;border-radius:17px;background:#fff;overflow:hidden}#tab-main .simple-tools summary{padding:15px;font-weight:800;font-size:13px;cursor:pointer;list-style:none}#tab-main .simple-tools summary:after{content:"＋";float:right;color:#6573d5;font-size:18px}#tab-main .simple-tools[open] summary:after{content:"−"}
-#tab-main .simple-tools .advanced-content{padding:0 10px 12px}#tab-main .simple-tools .workspace-tabs{display:none!important}#tab-main .simple-tools .workspace-panel{display:block!important}#tab-main .simple-tools .workspace-panel .tool-head{font-size:14px}#tab-main .simple-tools .workspace-panel{border-radius:14px;box-shadow:none}
-#tab-hook .card,#tab-thumb .card{border-radius:20px}button,.file-btn{touch-action:manipulation}
-@media(max-width:380px){.home-welcome h2{font-size:25px}.home-shortcuts{gap:6px}.home-shortcuts button{padding:11px 7px}.home-shortcuts button b{font-size:11px}}
-
-
-/* Production workspace: responsive desktop + touch-first controls */
-@media(min-width:900px){
-  main{max-width:1180px;padding:26px 24px 40px}
-  #tab-main.active{display:block}
-  #tab-main>.card:has(#preview-wrap){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);column-gap:22px;align-items:start;padding:22px}
-  #tab-main>.card:has(#preview-wrap) #preview-wrap{grid-column:1;grid-row:1 / span 3;width:min(100%,620px);max-height:76vh;margin:0 auto}
-  #tab-main>.card:has(#preview-wrap) #ai-director{grid-column:2;grid-row:1}
-  #tab-main>.card:has(#preview-wrap)>.row{grid-column:2;margin-top:8px}
-  #tab-main>.card:has(#preview-wrap) #segments-list,#tab-main>.card:has(#preview-wrap) #queue-list,#tab-main>.card:has(#preview-wrap) #status-text,#tab-main>.card:has(#preview-wrap) #export-result{grid-column:2}
-  #tab-main>.card:has(#preview-wrap) #ai-plan{max-height:240px}
-  #tab-main .simple-tools{margin-top:18px}
-  .home-welcome{padding:34px 38px}.home-welcome h2{font-size:36px}
-  .home-shortcuts{gap:14px}.home-shortcuts button{padding:20px}
-  .bottom-nav{max-width:520px;left:50%;right:auto;transform:translateX(-50%);bottom:12px;border:1px solid #edf0f5;border-radius:20px;padding:7px;box-shadow:0 10px 35px #17203320}
-  body{padding-bottom:110px}
-}
-@media(max-width:899px){#tab-main>.card:has(#preview-wrap){display:block}}
-#ai-director .tool-head{font-size:18px}
-#ai-director .help-note{line-height:1.65}
-#ai-progress{min-height:42px}
-#segments-list .box-item,#queue-list .box-item{gap:10px;flex-wrap:wrap}
-#segments-list button,#queue-list button{min-width:42px}
-.home-primary:focus-visible,button:focus-visible,.file-btn:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
-
-
-/* Preview transport, footage selection and free caption controls */
-.preview-transport{margin:10px 0 14px;padding:12px;border:1px solid #e8eaf2;border-radius:15px;background:#f8f9fd;color:#263044}
-.transport-meta{display:flex;gap:5px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}.transport-meta span{color:#7b8498}
-#preview-seek{display:block;width:100%;margin:7px 0;accent-color:#6558d3}.transport-actions{display:flex;gap:7px}.transport-actions button{flex:1}
-#queue-list .queue-card{display:flex;gap:10px;align-items:center;padding:9px;background:#f8f9fd;border:1px solid #e4e7f0;border-radius:13px;margin-top:8px;color:#263044}
-.queue-card.active{border:2px solid #7565df;background:#f1efff}.queue-thumb{width:76px;height:58px;flex:0 0 76px;object-fit:cover;border-radius:8px;background:#161923}.queue-info{min-width:0;flex:1}.queue-info b{display:block;overflow-wrap:anywhere;font-size:12px}.queue-info small{display:block;color:#758096;font-size:10px;margin-top:2px}.queue-actions{display:flex;gap:4px;flex-wrap:wrap}.queue-actions button{min-width:36px;flex:0 0 auto;padding:6px;font-size:11px}
-#captions-list .caption-editor{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:11px;margin-top:9px;border:1px solid #e4e7f0;border-radius:13px;background:#f8f9fd;color:#263044}
-.caption-editor .wide{grid-column:1/-1}.caption-editor label{font-size:10px;font-weight:700;color:#647087}.caption-editor input,.caption-editor select{margin-top:3px;min-height:36px;padding:7px;font-size:12px}.caption-editor .caption-title{display:flex;justify-content:space-between;align-items:center;grid-column:1/-1;font-size:12px;font-weight:800}
-#status-text{overflow-wrap:anywhere}
-@media(max-width:420px){.queue-thumb{width:62px;flex-basis:62px;height:52px}.queue-actions{max-width:88px}.queue-actions button{min-width:34px;padding:5px}}
-/* YouTube reference player and editor foundation */
-#youtube-reference{margin:0 0 16px;padding:14px;border:1px solid #e7eaf2;border-radius:18px;background:#fff}
-#youtube-reference .row{display:flex;gap:8px;align-items:center}
-#youtube-url-input{min-height:44px;padding:10px 12px;border:1px solid #dfe3ec;border-radius:12px;font:inherit;font-size:14px}
-#youtube-load-btn{min-height:44px;border-radius:12px;white-space:nowrap}
-.youtube-reference-frame{position:relative;width:100%;aspect-ratio:16/9;margin-top:12px;overflow:hidden;border-radius:14px;background:#101522}
-.youtube-reference-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#youtube-open-original{display:inline-block;margin-top:8px;font-size:12px;color:#5865c7}
-@media(max-width:480px){#youtube-reference .row{flex-direction:column;align-items:stretch}#youtube-load-btn{width:100%}}
-
-
-/* Visible editor navigation and actual tool panels */
-.workspace-tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:20;padding:8px 0;background:#171920}
-.workspace-tab{display:flex!important;align-items:center;justify-content:center;color:#c9cddd;border:1px solid #363a49;min-height:58px}
-.workspace-tab.active{background:#51418c!important;border-color:#a18af5!important;color:#fff!important}
-.sub-panel.workspace-active{display:block!important}
-.sub-panel{display:none!important}
-.workspace-panel.workspace-active:not(.sub-panel){display:block!important}
-#tab-main .simple-tools .workspace-tabs{display:grid!important}
-#tab-main .simple-tools .workspace-panel{display:none!important}
-#tab-main .simple-tools .workspace-panel.workspace-active{display:block!important}
-#sub-cap{padding:12px;background:#20232d;border:1px solid #383d4c;border-radius:14px}
-#sub-cap .lbl{color:#e8eaf2}
-#sub-cap .help-note{color:#b9c0d0}
-
-/* Multi-provider AI Studio */
-.ai-studio{border:1px solid #d9d4f5;background:linear-gradient(155deg,#fff,#f7f5ff)}
-.ai-studio .tool-head{font-size:17px;font-weight:850;margin-bottom:5px}
-.ai-studio .ai-tool-block{border-top:1px solid #e8e5f3;padding-top:13px;margin-top:13px;display:grid;gap:8px}
-.ai-studio{color:#20243a}
-.ai-studio input,.ai-studio textarea,.ai-studio select{background:#fff!important;color:#20243a!important;border-color:#d6d9e5!important}
-.ai-studio button,.ai-studio .file-btn{background:#f1efff;color:#34265f;border-color:#d8d0f4}
-.ai-studio button.primary{background:#5a4bb7;color:#fff;border-color:#5a4bb7}
-.ai-studio .ai-tool-block>b{font-size:14px}
-.ai-studio .help-note{font-size:11px;color:#65708a}
-.ai-studio textarea,.ai-studio input,.ai-studio select{width:100%;min-width:0}
-.ai-studio textarea{padding:11px;resize:vertical}
-.ai-connect-wrap{display:flex;flex-direction:column;gap:5px}
-.ai-connect-wrap button{min-height:42px}
-.ai-studio .ai-result{white-space:pre-wrap;max-height:360px;overflow:auto;line-height:1.65;padding:12px;border-radius:12px;background:#f4f2ff;color:#28213d}
-.ai-studio .status{font-size:12px;padding:9px;border-radius:10px}
-.ai-studio .file-btn{width:100%;text-align:center}
-@media(max-width:380px){.ai-studio .grid-2{grid-template-columns:1fr}}
+.hook-box{background:#fff8fb;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.55;white-space:pre-line}
+.bottom-nav{position:fixed;inset:auto 0 0 0;background:#fffffff5;backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(3,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{background:transparent;border:0;border-radius:0;color:var(--mu);padding:14px 6px;font-size:12px;font-weight:700}
+.nav-btn.active{color:var(--ac-dark);background:#ffeaf1}
 </style>
 </head>
 <body>
@@ -258,102 +74,11 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
 </header>
 
 <main>
-
-<section class="hero-v2" aria-label="เริ่มต้นใช้งาน">
-<h2>สร้าง Vlog ให้น่าดู เริ่มได้ใน 3 ขั้นตอน</h2><p>นำคลิปเข้ามา ตัดต่อและแต่งเรื่องราว แล้วบันทึกวิดีโอของคุณ</p>
-<div class="step-row"><div class="step-pill"><span>🎬</span>1. เลือกคลิป</div><div class="step-pill"><span>✂️</span>2. ตัดต่อ</div><div class="step-pill"><span>⬇️</span>3. ส่งออก</div></div></section>
   <!-- MAIN TAB 1: CUT & DECORATE -->
-  <section id="tab-home" class="panel active home-screen"><div class="home-welcome"><div class="home-kicker">VIDEO MADE SIMPLE</div><h2>ไอเดียของคุณ<br>กลายเป็นวิดีโอได้ง่าย ๆ</h2><p>เลือกรูปหรือคลิป แล้วให้ Vlog Studio ช่วยจัดการส่วนที่เหลือ</p><button id="home-create" class="home-primary" type="button"><span>＋</span> สร้างวิดีโอใหม่</button><div class="home-support">เริ่มได้เลย ไม่ต้องมีประสบการณ์ตัดต่อ</div></div><div class="home-section-title">ทำอะไรได้บ้าง</div><div class="home-shortcuts"><button type="button" data-home-action="tab-main"><span>✂️</span><b>ตัดต่อวิดีโอ</b><small>จัดคลิป ใส่ข้อความ และเพลง</small></button><button type="button" data-home-action="tab-hook"><span>💡</span><b>หาไอเดียคลิป</b><small>ช่วยคิดหัวข้อและฮุกเปิดคลิป</small></button><button type="button" data-home-action="tab-thumb"><span>🖼️</span><b>ทำภาพปก</b><small>สร้างภาพหน้าปกวิดีโอ</small></button></div><div class="home-tip"><span>✨</span><div><b>เริ่มต้นง่าย ๆ</b><p>กด “สร้างวิดีโอใหม่” เลือกคลิป แล้วเลือกให้ AI ช่วยตัดต่อหรือปรับเองก็ได้</p></div></div></section>
-<section id="tab-main" class="panel">
-
-<div class="card"><div class="tool-head">โปรเจกต์ของฉัน</div>
-<div class="help-note">บันทึกค่าการตัดต่อและข้อความเป็นไฟล์โปรเจกต์ เพื่อนำกลับมาแก้ไขต่อได้ (ไฟล์วิดีโอต้นฉบับต้องเลือกใหม่เมื่อเปิดโปรเจกต์)</div>
-<div class="project-actions"><button id="save-project-v2" class="primary" type="button">บันทึกโปรเจกต์</button>
-<label class="file-btn" for="load-project-v2" style="cursor:pointer">เปิดโปรเจกต์</label><input type="file" id="load-project-v2" accept=".json,application/json"></div>
-<div id="project-status-v2" class="help-note" role="status">ยังไม่มีไฟล์โปรเจกต์ที่บันทึกในครั้งนี้</div></div>
-
-    <section class="card template-studio" id="template-studio">
-      <div class="template-top"><div><div class="tool-head">✨ AI Template Studio</div><div class="help-note">เลือกวิดีโอต้นแบบ หรือสร้างสไตล์ของตัวเอง แล้วบันทึกไว้ใช้ซ้ำ</div></div><span class="template-tag">BETA</span></div>
-      <div class="template-grid">
-        <label class="template-upload">🎬 อัปโหลดวิดีโอต้นแบบ MP4<input id="template-reference-file" type="file" accept="video/mp4,video/*"></label>
-        <div class="template-ref-preview"><video id="template-reference-preview" controls playsinline></video><div id="template-reference-info">ยังไม่ได้เลือกวิดีโอต้นแบบ</div></div>
-      </div>
-      <div class="grid-2">
-        <label class="lbl">ชื่อเทมเพลต<input id="template-name" type="text" maxlength="48" placeholder="เช่น Travel cinematic"></label>
-        <label class="lbl">อัตราส่วน<select id="template-ratio"><option value="9:16">TikTok / Reels 9:16</option><option value="16:9">YouTube 16:9</option></select></label>
-        <label class="lbl">ฟิลเตอร์<select id="template-filter"><option value="none">Original</option><option value="sunny">Sunny</option><option value="pastel">Pastel</option><option value="vintage">Vintage</option></select></label>
-        <label class="lbl">ความเข้มฟิลเตอร์ <span id="template-strength-value">85%</span><input id="template-strength" type="range" min="0" max="100" value="85"></label>
-        <label class="lbl">ความยาวเป้าหมาย (วินาที)<input id="template-duration" type="number" min="3" max="180" step="1" value="30"></label>
-        <label class="lbl">จำนวนช็อตโดยประมาณ<select id="template-shots"><option value="6">6 ช็อต · ช้า</option><option value="10" selected>10 ช็อต · ปานกลาง</option><option value="15">15 ช็อต · เร็ว</option><option value="20">20 ช็อต · กระชับ</option></select></label>
-      </div>
-      <div class="row template-actions">
-        <button id="template-apply" class="primary" type="button">ใช้รูปแบบนี้กับโปรเจกต์</button>
-        <button id="template-save" type="button">บันทึกเทมเพลตของฉัน</button>
-        <button id="template-export" type="button">ส่งออก Template</button>
-        <label class="file-btn" for="template-import-file">นำเข้า Template<input id="template-import-file" type="file" accept=".json,application/json"></label>
-      </div>
-      <div class="help-note" id="template-status">หมายเหตุ: ตอนนี้ระบบนำค่ารูปแบบไปใช้กับโปรเจกต์และจัดเก็บเทมเพลตได้ ส่วนการวิเคราะห์ MP4 เพื่อเลียนแบบการตัดต่ออัตโนมัติเต็มรูปแบบจะเป็นขั้นตอนพัฒนาถัดไป</div>
-      <div class="template-library-head">คลัง Template ของฉัน</div><div id="template-library" class="template-library"></div>
-    </section>
+  <section id="tab-main" class="panel active">
     <div class="card">
-      <section class="card" id="youtube-reference" aria-label="YouTube reference">
-  <div class="tool-head">YouTube Reference</div>
-  <div class="help-note">วางลิงก์เพื่อเปิดดูวิดีโออ้างอิงในโปรเจกต์ได้ โดยระบบจะไม่ดาวน์โหลดหรือดึงไฟล์วิดีโอจาก YouTube มาแก้ไข</div>
-  <div class="row" style="margin-top:10px">
-    <input id="youtube-url-input" type="url" inputmode="url" placeholder="วาง YouTube URL ที่นี่" aria-label="YouTube URL" style="flex:1;min-width:0">
-    <button id="youtube-load-btn" class="primary" type="button">Open Reference</button>
-  </div>
-  <div id="youtube-reference-status" class="help-note" role="status">Reference only · ใช้ดูแนวทางภาพ จังหวะ และสไตล์</div>
-  <div id="youtube-reference-frame" class="youtube-reference-frame" hidden></div>
-  <a id="youtube-open-original" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube</a>
- </section>
- <section class="card" id="ai-director"><div class="tool-head">🧠 AI Director · วิเคราะห์คลิปก่อนตัดต่อ</div><div class="help-note">วิเคราะห์วิดีโอจริงเพื่อหาช่วงเปลี่ยนภาพและคุณสมบัติภาพเบื้องต้น แล้วสร้างแผนเฉพาะคลิปที่อัปโหลด</div><div class="grid-2" style="margin-top:10px"><label class="lbl">โหมดการทำงาน<select id="ai-mode"><option value="auto" selected>อัตโนมัติ · ให้ AI ช่วยจัดให้</option><option value="review">ตรวจแผนก่อน · อนุมัติก่อนใช้</option></select></label><label class="lbl">จังหวะการตัด<select id="ai-pace"><option value="calm">ช้า · เล่าเรื่อง</option><option value="balanced" selected>สมดุล · Vlog</option><option value="fast">เร็ว · กระชับ</option></select></label></div><div class="row"><button id="ai-analyze" class="primary" type="button">วิเคราะห์วิดีโอและสร้างแผน</button><button id="ai-apply" type="button" disabled>นำแผนไปใช้</button></div><div id="ai-progress" class="status" role="status">รอวิดีโอสำหรับวิเคราะห์</div><div id="ai-plan" class="ai-result" hidden></div><div class="help-note">รุ่นนี้ตรวจจับความต่างของเฟรมและความสว่างได้ แต่ยังไม่รู้จำวัตถุ/เหตุการณ์หรือถอดเสียงเพื่อสร้างแคปชั่นเชิงความหมาย การเข้าใจบริบทจริงต้องเชื่อมต่อโมเดล AI ภายนอกผ่าน Backend ที่ปลอดภัย</div></section>
-<section class="card ai-studio" id="ai-studio">
- <div class="tool-head">✨ AI Studio · Auto AI</div>
- <p class="help-note">ระบบเลือกผู้ให้บริการให้อัตโนมัติ และสลับไปใช้ผู้ให้บริการสำรองเมื่อจำเป็น · ไม่ต้องกรอก API Key ในเว็บ</p>
- <input id="ai-gateway-url" type="url" value="https://vlogstudio-ai.fern-th2001.workers.dev" hidden>
- <select id="ai-provider" hidden><option value="auto" selected>Auto</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select>
- <div class="ai-connect-wrap"><button id="ai-connect" class="primary" type="button">เชื่อมต่อ AI อัตโนมัติ</button></div>
- <div id="ai-connection-status" class="status" role="status">กำลังตรวจสอบการเชื่อมต่อ…</div>
- <div class="ai-tool-block">
-  <b>🎬 วิเคราะห์ภาพจากคลิป</b>
-  <p class="help-note">ส่งภาพตัวอย่างจากคลิปที่เลือกให้ AI เข้าใจเนื้อหาและแนะนำแนวตัดต่อ</p>
-  <button id="ai-visual-analyze" class="primary" type="button">วิเคราะห์คลิปด้วย AI</button>
-  <div id="ai-visual-result" class="ai-result" hidden></div>
- </div>
- <div class="ai-tool-block">
-  <b>✍️ เขียนบท / คำบรรยาย</b>
-  <textarea id="ai-script-prompt" rows="3" placeholder="เช่น เขียนสคริปต์ Vlog ทำอาหาร 45 วินาที เปิดคลิปให้น่าสนใจ"></textarea>
-  <button id="ai-script-generate" class="primary" type="button">สร้างบทด้วย AI</button>
-  <textarea id="ai-script-result" rows="6" placeholder="บทที่ AI สร้างจะแสดงตรงนี้"></textarea>
-  <button id="ai-script-to-voice" type="button">ใช้บทนี้สร้างเสียงบรรยาย</button>
- </div>
- <div class="ai-tool-block">
-  <b>🗣️ ถอดเสียงและสร้างซับ</b>
-  <label class="file-btn" for="ai-audio-file">เลือกไฟล์เสียง (MP3 / WAV / M4A)</label>
-  <input id="ai-audio-file" type="file" accept="audio/*" hidden>
-  <div id="ai-transcribe-status" class="help-note">รองรับไฟล์เสียงไม่เกินประมาณ 18 MB ต่อครั้ง</div>
-  <button id="ai-transcribe" type="button">ถอดเสียงด้วย AI</button>
-  <textarea id="ai-transcript" rows="5" placeholder="ข้อความถอดเสียงจะแสดงตรงนี้"></textarea>
-  <button id="ai-transcript-captions" type="button">แบ่งข้อความเป็นซับในโปรเจกต์</button>
-  <p class="help-note">การแบ่งเวลาเป็นค่าประมาณจากความยาวคลิป ควรตรวจและปรับเวลาในหน้า ข้อความ ก่อน Export</p>
- </div>
- <div class="ai-tool-block">
-  <b>🔊 สร้างเสียงบรรยาย</b>
-  <div class="grid-2">
-   <label class="lbl">เสียง<select id="ai-voice"><option value="alloy">Alloy</option><option value="nova">Nova</option><option value="shimmer">Shimmer</option><option value="echo">Echo</option></select></label>
-   <button id="ai-tts" type="button">สร้างและเล่นเสียง</button>
-  </div>
-  <div id="ai-tts-status" class="help-note">ใช้บริการเสียง OpenAI ผ่าน Gateway</div>
-  <audio id="ai-tts-player" controls style="width:100%;margin-top:8px" hidden></audio><a id="ai-tts-download" download="vlogstudio-voice.mp3" hidden>ดาวน์โหลดเสียง MP3</a>
- </div>
-</section>\n<div class="preview-wrap r-9-16" id="preview-wrap">
+      <div class="preview-wrap r-9-16" id="preview-wrap">
         <canvas id="video-canvas" width="360" height="640"></canvas>
-      </div>
-      <div class="preview-transport">
-        <div class="transport-meta"><b id="preview-current">00:00.0</b><span id="preview-duration">/ 00:00.0</span></div>
-        <input id="preview-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="เลื่อนเวลา Preview">
-        <div class="transport-actions"><button id="preview-back" type="button" class="sm">−5 วิ</button><button id="preview-play" type="button" class="primary">▶ Preview</button><button id="preview-forward" type="button" class="sm">+5 วิ</button></div>
       </div>
 
       <div class="row">
@@ -372,7 +97,7 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
 
       <div id="segments-list"></div>
       <div id="queue-list"></div>
-      <div id="status-text" class="status">1. เลือกคลิป → 2. กด "หั่นท่อนตรงนี้" แล้วเลือก "ตัดทิ้ง" → 3. กด "Export วิดีโอ"</div>
+      <div id="status-text" class="status">พร้อมใช้งาน · เชื่อม AI Gateway อัตโนมัติ</div>
       <div id="export-result"></div>
     </div>
 
@@ -384,38 +109,8 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
         <button class="chip" type="button" data-sub="sub-fx">สี &amp; เสียงเพลง</button>
       </div>
 
-<div class="workspace-tabs" role="tablist" aria-label="เครื่องมือตัดต่อ">
-<button class="workspace-tab active" data-workspace="edit"><span class="ico">✂️</span>ตัดต่อ</button>
-<button class="workspace-tab" data-workspace="text"><span class="ico">Ｔ</span>ข้อความ</button>
-<button class="workspace-tab" data-workspace="effects"><span class="ico">✦</span>เอฟเฟกต์</button>
-<button class="workspace-tab" data-workspace="audio"><span class="ico">♫</span>เสียง</button>
-<button class="workspace-tab" data-workspace="creator"><span class="ico">✧</span>ครีเอเตอร์</button>
-</div>
-<div class="help-note">ร่างไอเดีย ฮุก และบทพูดสำหรับคลิป</div>
-</div>
-<div class="card workspace-panel" data-panel="effects" id="studio-plus-v3"><div class="tool-head">🎞️ ภาพซ้อนหลายชั้น</div><div class="help-note">เพิ่มวิดีโอซ้อนหลายไฟล์ แล้วใช้นิ้วแตะค้างลากบนหน้าพรีวิวเพื่อวางตรงไหนก็ได้</div><label class="file-btn warn-btn" for="pip-file">＋ เพิ่มวิดีโอซ้อน</label><input id="pip-file" type="file" accept="video/*" multiple><div class="grid-2"><label class="lbl">ตำแหน่งเริ่มต้น<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาดเริ่มต้น<select id="pip-scale"><option value=".22">เล็ก</option><option value=".32" selected>กลาง</option><option value=".45">ใหญ่</option></select></label></div><div id="pip-list"></div><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
-<div class="card workspace-panel" data-panel="effects"><div class="tool-head">🎨 ฟิลเตอร์หลัก</div>
-<div class="row" id="filter-btns" style="margin-top:6px">
-<button type="button" data-filter="none" class="chip active sm">Original</button><button type="button" data-filter="sunny" class="chip sm">Sunny</button><button type="button" data-filter="pastel" class="chip sm">Pastel</button><button type="button" data-filter="vintage" class="chip sm">Film</button>
-</div>
-<label class="lbl">ความเข้มฟิลเตอร์: <span id="fi-val">85%</span><input type="range" id="fi-range" min="0" max="100" value="85"></label>
-</div>
-<div class="card workspace-panel" data-panel="effects"><div class="tool-head">🎨 ฟิลเตอร์แยกช็อต</div>
-<div class="help-note" id="shot-filter-label">เลือกช็อตบนไทม์ไลน์ก่อน แล้วตั้งค่าสีเฉพาะช็อตนั้น</div>
-<label class="lbl">ฟิลเตอร์<select id="shot-filter"><option value="none">Original</option><option value="sunny">Sunny</option><option value="pastel">Pastel</option><option value="vintage">Film</option></select></label>
-<label class="lbl">ความเข้ม <span id="shot-filter-value">85%</span><input type="range" id="shot-filter-strength" min="0" max="100" value="85"></label>
-<button id="shot-filter-apply" class="primary" type="button">ใช้กับช็อตที่เลือก</button>
-<button id="shot-filter-clear" class="sm" type="button">ล้างฟิลเตอร์ช็อตนี้</button>
-</div>
-<div class="card workspace-panel" data-panel="text"><div class="tool-head">ซับไตเติลแบบหลายบรรทัด</div>
-<div class="row"><label class="file-btn warn-btn" for="subtitle-file">นำเข้าไฟล์ซับ .SRT / .VTT</label><input id="subtitle-file" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip"></div>
-<div class="help-note">นำเข้าซับพร้อมเวลาเริ่ม–จบ แล้วแก้ข้อความต่อในแอปได้</div>
-<label class="lbl">หนึ่งบรรทัดต่อหนึ่งช่วงเวลา<textarea id="sub-batch" rows="4" placeholder="วันนี้พามาทำอาหารกันค่ะ&#10;เริ่มจากเตรียมวัตถุดิบ&#10;พร้อมเสิร์ฟแล้ว"></textarea></label><div class="grid-2"><label class="lbl">เวลาเริ่ม<input id="sub-start" type="number" value="0" min="0" step=".1"></label><label class="lbl">วินาทีต่อบรรทัด<input id="sub-dur" type="number" value="3" min=".5" step=".5"></label></div><div class="grid-2"><label class="lbl">ตำแหน่ง<select id="sub-pos"><option value="bottom">ล่าง</option><option value="center">กลาง</option><option value="top">บน</option></select></label><label class="lbl">สไตล์<select id="sub-style"><option value="box">กล่อง</option><option value="outline">ขอบตัวอักษร</option><option value="highlight">ไฮไลต์</option></select></label></div><button id="sub-add" class="primary">สร้างซับตามเวลา</button><button id="sub-dictate">🎙️ พิมพ์ด้วยเสียง</button><div class="plus-note">การพิมพ์ด้วยเสียงใช้ไมโครโฟน ไม่ใช่การถอดเสียงจากไฟล์วิดีโออัตโนมัติ</div><div id="sub-status" class="plus-preview">พร้อมสร้างซับ</div></div>
-<div class="card workspace-panel" data-panel="creator"><div class="tool-head">AI Content Creator · ไอเดียและสคริปต์</div><label class="lbl">หัวข้อ<input id="cc-topic" type="text" placeholder="เรื่องที่อยากเล่า"></label><label class="lbl">แนวคอนเทนต์<select id="cc-type"><option value="viral">ไอเดียชวนหยุดดู</option><option value="story">Storytelling</option><option value="experiment">ทดลองสิ่งใหม่</option><option value="reaction">Reaction</option><option value="review">รีวิวและเล่าประสบการณ์</option></select></label><button id="cc-generate" class="primary">สร้างไอเดียและบท</button><div id="cc-result" class="plus-preview" hidden></div><button id="cc-copy" disabled>คัดลอก</button><button id="cc-captions" disabled>เพิ่มข้อความเป็นซับ</button><div class="plus-note">ใช้แม่แบบในเว็บ ยังไม่ได้เชื่อมต่อโมเดล AI และไม่รับประกันยอดวิว</div></div>
-<div class="card workspace-panel" data-panel="audio"><div class="tool-head">เสียงพากย์</div><label class="lbl">ข้อความทดลองเสียงอ่าน<textarea id="tts-text" rows="3"></textarea></label><button id="tts-speak" class="primary">ฟังเสียงอ่าน</button><button id="tts-stop">หยุด</button><div class="plus-note">ใช้เสียงอ่านที่มีในอุปกรณ์ เสียงอ่านนี้เป็นตัวอย่างฟัง ไม่ได้ฝังลงไฟล์ Export</div></div>
-<div class="card workspace-panel" data-panel="effects"><div class="tool-head">ชุดแต่งคลิปสำเร็จรูป</div><div class="row"><button data-vpreset="clean">Clean</button><button data-vpreset="soft">Soft</button><button data-vpreset="film">Film</button><button data-vpreset="bold">Bold</button></div><div class="grid-2"><label class="lbl">ทรานซิชัน<select id="v-transition"><option value="none">ไม่มี</option><option value="fade">Fade</option><option value="flash">Flash</option></select></label><label class="lbl">ความยาว (วิ)<input id="v-transition-duration" type="number" value=".35" min=".1" max="1.5" step=".1"></label></div><div class="plus-note">ชุดสำเร็จรูปปรับสีและรูปแบบซับไตเติล</div></div>
       <!-- SUB 1: ONE-TAP EMOJI & SFX -->
-      <div id="sub-emo" class="sub-panel active workspace-panel" data-panel="effects">
+      <div id="sub-emo" class="sub-panel active">
         <div class="lbl" style="margin-top:4px">แตะอีโมจิเพื่อแปะลงจอทันที (ค้าง 3 วิ · ลากย้ายได้เลย)</div>
         <div class="row" id="quick-emojis" style="margin-top:6px">
           <button class="emo-tap" type="button" data-qemo="🌸">🌸</button>
@@ -424,13 +119,13 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
           <button class="emo-tap" type="button" data-qemo="😂">😂</button>
           <button class="emo-tap" type="button" data-qemo="🔥">🔥</button>
           <button class="emo-tap" type="button" data-qemo="🎀">🎀</button>
-          <label class="file-btn warn-btn sm" for="emoji-input">＋ เพิ่มรูป / สติกเกอร์</label>
+          <label class="file-btn warn-btn sm" for="emoji-input">+ รูปอีโมจิ</label>
           <input type="file" id="emoji-input" accept="image/*" multiple>
         </div>
         <div id="emoji-lib"></div>
         <div id="placed-emojis"></div>
 
-        <div class="lbl" style="display:block;margin-top:14px">เอฟเฟกต์เสียง · แตะเพื่อวางบนไทม์ไลน์</div>
+        <div class="lbl" style="display:block;margin-top:14px">กดเสียงเอฟเฟกต์ (SFX) เพื่อฟังและปักหมุดจุดนี้ทันที</div>
         <div class="row" style="margin-top:6px">
           <button class="primary" type="button" data-sfx="pop">🔊 Pop</button>
           <button class="primary" type="button" data-sfx="whoosh">🔊 Whoosh</button>
@@ -443,7 +138,7 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
       </div>
 
       <!-- SUB 2: FONT & CAPTION -->
-      <div id="sub-cap" class="sub-panel workspace-panel" data-panel="text">
+      <div id="sub-cap" class="sub-panel">
         <div class="row" style="margin-top:6px">
           <label class="file-btn warn-btn" for="font-input">+ โหลดฟอนต์ (.ttf/.otf/.woff2)</label>
           <input type="file" id="font-input" accept=".ttf,.otf,.woff,.woff2,font/*">
@@ -465,14 +160,9 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
           </label>
         </div>
         <div class="grid-2">
-          <label class="lbl">ขนาด (px)<input type="number" id="cap-size" min="14" max="100" value="32"></label>
+          <label class="lbl">ขนาด (px)<input type="number" id="cap-size" min="16" max="80" value="28"></label>
           <label class="lbl">สีตัวอักษร<input type="color" id="cap-color" value="#ffffff"></label>
         </div>
-        <div class="grid-2">
-          <label class="lbl">ตำแหน่งแนวนอน <span id="cap-x-val">50%</span><input type="range" id="cap-x" min="5" max="95" value="50"></label>
-          <label class="lbl">ตำแหน่งแนวตั้ง <span id="cap-y-val">85%</span><input type="range" id="cap-y" min="5" max="95" value="85"></label>
-        </div>
-        <div class="help-note">ปรับตำแหน่งได้ละเอียด และระบบจะตัดข้อความเป็นหลายบรรทัดโดยไม่บีบตัวอักษร</div>
         <div class="row">
           <button id="add-cap-btn" class="primary" type="button">+ เพิ่มแคปชั่น</button>
         </div>
@@ -480,8 +170,16 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
       </div>
 
       <!-- SUB 3: COLOR & MUSIC -->
-      <div id="sub-fx" class="sub-panel workspace-panel" data-panel="audio">
-        <div class="help-note">ตั้งค่าฟิลเตอร์เฉพาะแต่ละช็อตได้จากเมนู ✦ เอฟเฟกต์</div>
+      <div id="sub-fx" class="sub-panel">
+        <div class="row" id="filter-btns" style="margin-top:6px">
+          <button type="button" data-filter="none" class="chip active sm">Original</button>
+          <button type="button" data-filter="sunny" class="chip sm">Sunny</button>
+          <button type="button" data-filter="pastel" class="chip sm">Pastel</button>
+          <button type="button" data-filter="vintage" class="chip sm">Film</button>
+        </div>
+        <label class="lbl" style="display:block;margin-top:10px">ความเข้มฟิลเตอร์: <span id="fi-val">85%</span>
+          <input type="range" id="fi-range" min="0" max="100" value="85">
+        </label>
         <div class="row">
           <label class="file-btn warn-btn" for="bgm-input">+ เลือกเพลง BGM</label>
           <input type="file" id="bgm-input" accept="audio/*">
@@ -496,36 +194,34 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
     </div>
   </section>
 
-  <!-- MAIN TAB 2: HOOK 3s -->
+  <!-- MAIN TAB 2: HOOK & AI -->
   <section id="tab-hook" class="panel">
-
-<div class="card"><div class="tool-head">ผู้ช่วยวางแผนคอนเทนต์</div>
-<div class="help-note">ช่วยร่างไอเดีย บทพูด และลำดับช็อตจากหัวข้อของคุณ โดยใช้ชุดแม่แบบในเว็บ (ยังไม่ใช่การเชื่อมต่อ AI API)</div>
-<label class="lbl">หัวข้อหรือเรื่องที่อยากเล่า<input type="text" id="story-topic-v2" placeholder="เช่น พาไปตลาดเช้า ทำอาหาร หรือรีวิวของใช้"></label>
-<label class="lbl" style="display:block;margin-top:9px">รูปแบบคลิป<select id="story-style-v2">
-<option value="vlog">Daily Vlog / ชีวิตประจำวัน</option><option value="story">Storytelling / เล่าเรื่อง</option>
-<option value="review">รีวิว / ทดลองใช้</option><option value="food">ทำอาหาร / Food Vlog</option><option value="howto">How-to / สอนทำ</option></select></label>
-<div class="row"><button id="story-generate-v2" class="primary" type="button">สร้างโครงเรื่องและบทพูด</button></div>
-<div id="story-result-v2" class="ai-result" hidden></div>
-<div class="row"><button id="story-copy-v2" class="sm" type="button" disabled>คัดลอกบท</button><button id="story-to-hook-v2" class="sm" type="button" disabled>ส่งหัวข้อไปสร้างฮุก</button></div></div>
     <div class="card">
-      <label class="lbl">หัวข้อคลิป
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="lbl">AI Gateway ผู้ช่วยตัดต่อ</span>
+        <button id="check-ai-btn" class="sm warn-btn" type="button">เช็กสถานะ AI</button>
+      </div>
+      <div class="sub" id="ai-status">ปลายทาง: https://vlogstudio-ai.fern-th2001.workers.dev</div>
+
+      <label class="lbl" style="display:block;margin-top:10px">หัวข้อคลิป / เรื่องที่เล่า
         <input type="text" id="hook-topic" placeholder="เช่น สูตรลับทำคอนเทนต์ให้คนหยุดดู">
       </label>
       <label class="lbl" style="display:block;margin-top:8px">จุดพีค 3 วินาทีแรก
         <input type="text" id="hook-hi" placeholder="เช่น เล่าเรื่องจริงกระชับ ไม่ยืดเยื้อ">
       </label>
-      <div class="grid-2">
-        <label class="lbl">ตำแหน่งฮุก<select id="hook-pos"><option value="top">ด้านบน</option><option value="center">ตรงกลาง</option><option value="bottom">ด้านล่าง</option></select></label>
-        <label class="lbl">ขนาดตัวอักษร<input id="hook-size" type="number" min="14" max="100" value="34"></label>
-      </div>
-      <div class="grid-2">
-        <label class="lbl">แนวนอน <span id="hook-x-val">50%</span><input id="hook-x" type="range" min="5" max="95" value="50"></label>
-        <label class="lbl">แนวตั้ง <span id="hook-y-val">18%</span><input id="hook-y" type="range" min="5" max="95" value="18"></label>
-      </div>
       <div class="row">
-        <button id="gen-hook-btn" class="primary" type="button">สร้างฮุก 3 วิ</button>
+        <button id="gen-hook-btn" class="primary" type="button">ให้ AI คิดฮุก 3 วิ</button>
+        <button id="gen-script-btn" class="warn-btn" type="button">ให้ AI เขียนสคริปต์</button>
       </div>
+
+      <label class="lbl" style="display:block;margin-top:12px">ข้อความสำหรับให้ AI แปลงเป็นเสียงบรรยาย (TTS)
+        <textarea id="tts-text" placeholder="พิมพ์หรือวางข้อความที่อยากให้ AI อ่านออกเสียง..."></textarea>
+      </label>
+      <div class="row">
+        <button id="gen-tts-btn" class="ok-btn" type="button">สร้างเสียงบรรยาย</button>
+      </div>
+      <audio id="tts-player" controls style="width:100%;margin-top:10px;display:none"></audio>
+
       <div id="hook-list"></div>
     </div>
   </section>
@@ -534,11 +230,6 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
   <section id="tab-thumb" class="panel">
     <div class="card">
       <div class="row" style="margin-top:0">
-        <button type="button" class="chip active" id="thumb-916">9:16 แนวตั้ง</button>
-        <button type="button" class="chip" id="thumb-169">16:9 แนวนอน</button>
-      </div>
-      <div class="help-note" id="thumb-ratio-note">ปกแนวตั้ง 9:16 · 1080 × 1920 px</div>
-      <div class="row">
         <button id="grab-thumb-btn" class="warn-btn" type="button">ดึงภาพจากเฟรมปัจจุบัน</button>
         <button id="mini-thumb-btn" class="sm" type="button">ย่อดูฟีดมือถือ</button>
       </div>
@@ -552,23 +243,24 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
         <button id="draw-thumb-btn" class="primary" type="button">อัปเดตปก</button>
         <button id="dl-thumb-btn" class="ok-btn" type="button">บันทึก PNG</button>
       </div>
-      <div class="preview-wrap thumb-portrait" id="thumb-wrap" style="margin-top:12px">
-        <canvas id="thumb-canvas" width="1080" height="1920"></canvas>
+      <div class="preview-wrap r-16-9" id="thumb-wrap" style="margin-top:12px">
+        <canvas id="thumb-canvas" width="960" height="540"></canvas>
       </div>
     </div>
   </section>
 </main>
 
 <nav class="bottom-nav" id="bottom-nav">
-  <button class="nav-btn active" type="button" data-tab="tab-home"><span>⌂</span>หน้าแรก</button>
-  <button class="nav-btn" type="button" data-tab="tab-main"><span>✂</span>สร้างวิดีโอ</button>
-  <button class="nav-btn" type="button" data-tab="tab-thumb"><span>▧</span>ภาพปก</button>
+  <button class="nav-btn active" type="button" data-tab="tab-main">ตัดต่อ</button>
+  <button class="nav-btn" type="button" data-tab="tab-hook">ฮุก &amp; AI</button>
+  <button class="nav-btn" type="button" data-tab="tab-thumb">ภาพปก</button>
 </nav>
 
-<video id="src-video" playsinline preload="auto"></video><video id="pip-video" class="pip-hidden" playsinline muted loop></video>
+<video id="src-video" playsinline preload="auto"></video>
 <audio id="src-bgm" loop></audio>
 
 <script>
+const AI_BASE = "https://vlogstudio-ai.fern-th2001.workers.dev";
 const $ = id => document.getElementById(id);
 const SIZES = {'9:16':[360,640],'16:9':[640,360]};
 const vid = $('src-video'), bgm = $('src-bgm'), cv = $('video-canvas');
@@ -577,7 +269,6 @@ const cx = cv.getContext('2d', {willReadFrequently:true});
 let ratio = '9:16', filter = 'none', filterK = .85, voiceVol = 1, bgmVol = .4;
 let clipQueue = [], activeIdx = -1, autoPlayOnLoad = false;
 let segments = [], segId = 0, activeSeg = 0;
-let segmentFilters = {};
 let captions = [], capId = 0;
 let emojis = [], placed = [], emoId = 0, dragEmo = null;
 let markers = [], mid = 0, fired = new Set(), customSfx = [];
@@ -585,9 +276,10 @@ let ac, gV, gB, dest, vSrc, bSrc, rec, chunks = [], exporting = false;
 let fontFamily = 'system-ui,"Noto Sans Thai",Roboto,sans-serif';
 
 const say = m => $('status-text').textContent = m;
+const setAiMsg = m => $('ai-status').textContent = m;
 const fmt = s => { s = Math.max(0, +s || 0); return String(Math.floor(s/60)).padStart(2,'0') + ':' + (s%60).toFixed(1).padStart(4,'0'); };
 
-/* Navigation (delegated so it always responds) */
+/* Navigation */
 function switchMainTab(tabId) {
   document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === tabId));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === tabId));
@@ -597,12 +289,119 @@ $('bottom-nav').addEventListener('click', e => {
   if (b && b.dataset.tab) switchMainTab(b.dataset.tab);
 });
 
-document.querySelectorAll('.workspace-tab').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.workspace;document.querySelectorAll('.workspace-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.workspace-panel').forEach(p=>p.classList.toggle('workspace-active',p.dataset.panel===key));}));
 document.querySelectorAll('#sub-tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#sub-tabs button').forEach(x => x.classList.remove('active'));
   document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
   b.classList.add('active'); $(b.dataset.sub).classList.add('active');
 });
+
+/* AI Gateway Integration */
+async function callAi(prompt, provider = 'auto') {
+  setAiMsg('กำลังส่งคำสั่งไปที่ AI Gateway...');
+  const res = await fetch(`${AI_BASE}/api/ai`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, provider })
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+  setAiMsg(`เชื่อมต่อสำเร็จ (${data.provider || provider}) · ${AI_BASE}`);
+  return data.text || '';
+}
+
+$('check-ai-btn').onclick = async () => {
+  setAiMsg('กำลังตรวจสอบ /api/health...');
+  try {
+    const res = await fetch(`${AI_BASE}/api/health`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    setAiMsg(`AI พร้อมใช้ · OpenAI: ${data.providers?.openai ? 'เปิด' : 'ไม่ได้ตั้ง'} | Gemini: ${data.providers?.gemini ? 'เปิด' : 'ไม่ได้ตั้ง'}`);
+  } catch (err) {
+    setAiMsg(`เชื่อมต่อ AI ไม่สำเร็จ: ${err.message}`);
+  }
+};
+
+function renderAiCards(items, addCaption = false) {
+  $('hook-list').innerHTML = items.map((txt, i) => `
+    <div class="hook-box">
+      <div>${txt.replace(/</g,'&lt;')}</div>
+      <div class="row">
+        ${addCaption ? `<button class="sm primary" type="button" data-huse="${i}">ใส่เป็นแคปชั่น 0–3.5s</button>` : ''}
+        <button class="sm warn-btn" type="button" data-httts="${i}">ส่งไปทำเสียง TTS</button>
+      </div>
+    </div>
+  `).join('');
+  $('hook-list').onclick = e => {
+    const capBtn = e.target.closest('[data-huse]');
+    if (capBtn) {
+      const raw = items[+capBtn.dataset.huse] || '';
+      const clean = raw.replace(/^[\d\.\-\*\s]+/, '').slice(0, 60);
+      captions.push({id: ++capId, text: clean, start: 0, end: 3.5, size: 28, color: '#ffffff', pos: 'top'});
+      renderCaptions();
+      $('sub-tabs').querySelector('[data-sub="sub-cap"]').click();
+      switchMainTab('tab-main');
+      say('ส่งฮุกไปเป็นแคปชั่นต้นคลิปแล้ว');
+      return;
+    }
+    const ttsBtn = e.target.closest('[data-httts]');
+    if (ttsBtn) {
+      $('tts-text').value = items[+ttsBtn.dataset.httts] || '';
+      say('คัดลอกข้อความไปที่ช่องเสียง TTS แล้ว');
+    }
+  };
+}
+
+$('gen-hook-btn').onclick = async () => {
+  const top = ($('hook-topic').value || '').trim() || 'ทำคอนเทนต์สั้น';
+  const hi = ($('hook-hi').value || '').trim() || 'จุดพีคต้นคลิป';
+  try {
+    const text = await callAi(`ช่วยคิดประโยคเปิดคลิป (ฮุก 3 วินาทีแรก) ภาษาไทยสั้น กระชับ น่าหยุดดู จำนวน 3 แบบ แยกบรรทัดชัดเจนสำหรับหัวข้อ "${top}" โดยเน้นจุดพีค "${hi}"`);
+    const lines = text.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+    renderAiCards(lines.length ? lines : [text], true);
+  } catch (err) {
+    setAiMsg(`สร้างฮุกไม่สำเร็จ: ${err.message}`);
+  }
+};
+
+$('gen-script-btn').onclick = async () => {
+  const top = ($('hook-topic').value || '').trim() || 'เล่าเรื่องสั้น';
+  const hi = ($('hook-hi').value || '').trim() || 'จุดน่าสนใจ';
+  try {
+    const text = await callAi(`เขียนสคริปต์คลิปสั้น 30-45 วินาที ภาษาไทย เป็นกันเอง เข้าใจง่าย หัวข้อ "${top}" จุดพีค "${hi}" แบ่งเป็น เปิดคลิป / เนื้อหาหลัก / ปิดท้ายชวนติดตาม`);
+    $('tts-text').value = text;
+    renderAiCards([text], false);
+  } catch (err) {
+    setAiMsg(`เขียนสคริปต์ไม่สำเร็จ: ${err.message}`);
+  }
+};
+
+$('gen-tts-btn').onclick = async () => {
+  const text = ($('tts-text').value || '').trim();
+  if (!text) return setAiMsg('กรุณาพิมพ์ข้อความสำหรับเสียงบรรยายก่อนครับ');
+  setAiMsg('กำลังสร้างเสียงบรรยายจาก AI...');
+  try {
+    const res = await fetch(`${AI_BASE}/api/tts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, voice: 'alloy' })
+    });
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.error || `HTTP ${res.status}`);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const player = $('tts-player');
+    player.src = url;
+    player.style.display = 'block';
+    player.play().catch(() => {});
+    bgm.src = url;
+    connectAudio();
+    setAiMsg('สร้างเสียงบรรยายเสร็จแล้ว และผูกเป็นเสียง BGM ในหน้าตัดต่อให้ด้วย');
+  } catch (err) {
+    setAiMsg(`สร้างเสียงไม่สำเร็จ: ${err.message}`);
+  }
+};
 
 /* Font upload */
 $('font-input').onchange = async e => {
@@ -727,11 +526,8 @@ function pt(ev) {
   const r = cv.getBoundingClientRect();
   return {x: ((ev.clientX - r.left)/r.width)*cv.width, y: ((ev.clientY - r.top)/r.height)*cv.height};
 }
-let dragOverlay=null,dragCaption=null;
 cv.addEventListener('pointerdown', ev => {
   const {x, y} = pt(ev), cur = vid.currentTime || 0;
-  for(let i=overlayVideos.length-1;i>=0;i--){const o=overlayVideos[i],v=o.video;if(cur<o.start||cur>o.end||!v.videoWidth)continue;const pw=cv.width*o.scale,ph=pw*v.videoHeight/v.videoWidth,ox=o.x==null?(o.pos.endsWith("r")?cv.width-pw-12:12):o.x-pw/2,oy=o.y==null?(o.pos.startsWith("t")?12:cv.height-ph-12):o.y-ph/2;if(x>=ox&&x<=ox+pw&&y>=oy&&y<=oy+ph){dragOverlay=o;cv.setPointerCapture(ev.pointerId);ev.preventDefault();return;}}
-  for(let i=captions.length-1;i>=0;i--){const c=captions[i];if(cur<c.start||cur>c.end)continue;const cxp=(c.x??.5)*cv.width,cyp=(c.y??(c.pos==='top'?.15:c.pos==='center'?.5:.85))*cv.height;if(Math.abs(x-cxp)<cv.width*.44&&Math.abs(y-cyp)<Math.max(34,(c.size||28)*1.8)){dragCaption=c;cv.setPointerCapture(ev.pointerId);ev.preventDefault();return;}}
   for (let i = placed.length - 1; i >= 0; i--) {
     const p = placed[i];
     if (cur >= p.start && cur <= p.end && Math.abs(x - p.x) <= p.size*.7 && Math.abs(y - p.y) <= p.size*.7) {
@@ -740,29 +536,24 @@ cv.addEventListener('pointerdown', ev => {
   }
 });
 cv.addEventListener('pointermove', ev => {
-  if(dragOverlay){const p=pt(ev),v=dragOverlay.video,pw=cv.width*dragOverlay.scale,ph=pw*v.videoHeight/v.videoWidth;dragOverlay.x=Math.max(pw/2,Math.min(cv.width-pw/2,p.x));dragOverlay.y=Math.max(ph/2,Math.min(cv.height-ph/2,p.y));return;}
-  if(dragCaption){const p=pt(ev);dragCaption.x=Math.max(.05,Math.min(.95,p.x/cv.width));dragCaption.y=Math.max(.05,Math.min(.95,p.y/cv.height));return;}
   if (!dragEmo) return;
   const {x, y} = pt(ev);
   dragEmo.x = Math.max(dragEmo.size/2, Math.min(cv.width - dragEmo.size/2, x));
   dragEmo.y = Math.max(dragEmo.size/2, Math.min(cv.height - dragEmo.size/2, y));
 });
-cv.addEventListener('pointerup', () => {dragEmo=null;dragOverlay=null;dragCaption=null;});
-cv.addEventListener('pointercancel',()=>{dragEmo=null;dragOverlay=null;dragCaption=null;});
+cv.addEventListener('pointerup', () => dragEmo = null);
 
 /* Filter & Music */
 function applyFilter(ctx2d, w, h) {
-  const shot=segments[activeSeg],settings=shot&&segmentFilters[shot.id]?segmentFilters[shot.id]:{filter,amount:filterK};
-  const activeFilter=settings.filter,amount=Math.max(0,Math.min(1,Number(settings.amount)||0));
-  if (activeFilter === 'none' || amount <= 0) return;
+  if (filter === 'none' || filterK <= 0) return;
   const img = ctx2d.getImageData(0, 0, w, h), d = img.data;
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i+1], b = d[i+2];
     let nr = r, ng = g, nb = b;
-    if (activeFilter === 'sunny') { nr = Math.min(255, r*1.12+8); ng = Math.min(255, g*1.06+4); nb = Math.max(0, b*.88-4); }
-    else if (activeFilter === 'pastel') { const a = (r+g+b)/3; nr = Math.min(255, a+(r-a)*.72+16); ng = Math.min(255, a+(g-a)*.75+14); nb = Math.min(255, a+(b-a)*.8+18); }
-    else if (activeFilter === 'vintage') { nr = Math.min(255, r*.393+g*.769+b*.189); ng = Math.min(255, r*.349+g*.686+b*.168); nb = Math.min(255, r*.272+g*.534+b*.131); }
-    d[i] = r + (nr - r) * amount; d[i+1] = g + (ng - g) * amount; d[i+2] = b + (nb - b) * amount;
+    if (filter === 'sunny') { nr = Math.min(255, r*1.12+8); ng = Math.min(255, g*1.06+4); nb = Math.max(0, b*.88-4); }
+    else if (filter === 'pastel') { const a = (r+g+b)/3; nr = Math.min(255, a+(r-a)*.72+16); ng = Math.min(255, a+(g-a)*.75+14); nb = Math.min(255, a+(b-a)*.8+18); }
+    else if (filter === 'vintage') { nr = Math.min(255, r*.393+g*.769+b*.189); ng = Math.min(255, r*.349+g*.686+b*.168); nb = Math.min(255, r*.272+g*.534+b*.131); }
+    d[i] = r + (nr - r) * filterK; d[i+1] = g + (ng - g) * filterK; d[i+2] = b + (nb - b) * filterK;
   }
   ctx2d.putImageData(img, 0, 0);
 }
@@ -771,71 +562,40 @@ document.querySelectorAll('#filter-btns button').forEach(b => b.onclick = () => 
   b.classList.add('active'); filter = b.dataset.filter;
 });
 $('fi-range').oninput = e => { filterK = e.target.value / 100; $('fi-val').textContent = e.target.value + '%'; };
-$('shot-filter-strength').oninput=e=>$('shot-filter-value').textContent=e.target.value+'%';
-$('shot-filter-apply').onclick=()=>{
- const shot=segments[activeSeg];if(!shot)return say('เลือกช็อตบนไทม์ไลน์ก่อน');
- segmentFilters[shot.id]={filter:$('shot-filter').value,amount:+$('shot-filter-strength').value/100};
- $('shot-filter-label').textContent='ตั้งค่าฟิลเตอร์ให้ช็อตที่ '+(activeSeg+1)+' แล้ว';say('ใช้ฟิลเตอร์เฉพาะช็อตที่เลือกแล้ว');
-};
-$('shot-filter-clear').onclick=()=>{const shot=segments[activeSeg];if(!shot)return say('เลือกช็อตก่อน');delete segmentFilters[shot.id];$('shot-filter-label').textContent='ล้างฟิลเตอร์ของช็อตที่ '+(activeSeg+1)+' แล้ว';say('ล้างฟิลเตอร์ช็อตนี้แล้ว');};
 $('bgm-input').onchange = e => { const f = e.target.files?.[0]; if (f) { bgm.src = URL.createObjectURL(f); connectAudio(); say('เลือกเพลง: ' + f.name); } };
 $('vv-range').oninput = e => { voiceVol = e.target.value / 100; $('vv-val').textContent = e.target.value + '%'; if (gV) gV.gain.value = voiceVol; };
 $('bv-range').oninput = e => { bgmVol = e.target.value / 100; $('bv-val').textContent = e.target.value + '%'; if (gB) gB.gain.value = bgmVol; };
 
 /* Captions */
-$('cap-x').oninput=()=> $('cap-x-val').textContent=$('cap-x').value+'%';
-$('cap-y').oninput=()=> $('cap-y-val').textContent=$('cap-y').value+'%';
-$('cap-pos').onchange=()=>{$('cap-y').value=$('cap-pos').value==='top'?15:$('cap-pos').value==='center'?50:85;$('cap-y').dispatchEvent(new Event('input'));};
 $('add-cap-btn').onclick = () => {
   const text = ($('cap-text').value || '').trim(); if (!text) return say('พิมพ์แคปชั่นก่อนครับ');
   const start = Math.max(0, +$('cap-start').value || 0);
   const end = Math.max(start + .3, +$('cap-end').value || (start + 3));
-  const size = Math.max(14, Math.min(100, +$('cap-size').value || 32));
-  const pos=$('cap-pos').value, defaultY=pos==='top'?15:pos==='center'?50:85;
-  captions.push({id: ++capId, text, start, end, size, color: $('cap-color').value, pos, x:+$('cap-x').value/100, y:(pos==='bottom'||pos==='top'||pos==='center')?defaultY/100:+$('cap-y').value/100});
+  const size = Math.max(16, Math.min(80, +$('cap-size').value || 28));
+  captions.push({id: ++capId, text, start, end, size, color: $('cap-color').value, pos: $('cap-pos').value});
   $('cap-text').value = ''; renderCaptions();
 };
 function renderCaptions() {
- $('captions-list').innerHTML = captions.map((c,i) => `
-  <div class="caption-editor" data-caption-id="${c.id}">
-   <div class="caption-title"><span>Caption ${i+1} · ${c.start.toFixed(1)}–${c.end.toFixed(1)}s</span><button class="del sm" type="button" data-cdel="${c.id}">ลบ</button></div>
-   <label class="wide">ข้อความ<input type="text" data-capfield="text" value="${String(c.text).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" /></label>
-   <label>เริ่ม (วินาที)<input type="number" min="0" step=".1" data-capfield="start" value="${c.start}"></label>
-   <label>จบ (วินาที)<input type="number" min="0.1" step=".1" data-capfield="end" value="${c.end}"></label>
-   <label>ขนาด<input type="number" min="14" max="100" step="1" data-capfield="size" value="${c.size||28}"></label>
-   <label>สีตัวอักษร<input type="color" data-capfield="color" value="${c.color||'#ffffff'}"></label>
-   <label>ตำแหน่งแนวตั้ง<select data-capfield="pos"><option value="top" ${c.pos==='top'?'selected':''}>บน</option><option value="center" ${c.pos==='center'?'selected':''}>กลาง</option><option value="bottom" ${c.pos==='bottom'?'selected':''}>ล่าง</option></select></label>
-   <label>รูปแบบ<select data-capfield="plusStyle"><option value="box" ${c.plusStyle==='box'?'selected':''}>กล่องพื้นหลัง</option><option value="outline" ${c.plusStyle==='outline'?'selected':''}>ขอบตัวอักษร</option><option value="highlight" ${c.plusStyle==='highlight'?'selected':''}>ไฮไลต์</option><option value="none" ${!c.plusStyle?'selected':''}>ข้อความโปร่งใส</option></select></label>
-   <label>แนวนอน <span data-xval>${Math.round((c.x??.5)*100)}%</span><input type="range" min="5" max="95" value="${Math.round((c.x??.5)*100)}" data-capfield="x"></label>
-   <label>แนวตั้ง <span data-yval>${Math.round((c.y??(c.pos==='top'?.15:c.pos==='center'?.5:.85))*100)}%</span><input type="range" min="5" max="95" value="${Math.round((c.y??(c.pos==='top'?.15:c.pos==='center'?.5:.85))*100)}" data-capfield="y"></label>
-  </div>
- `).join('');
+  $('captions-list').innerHTML = captions.map(c =>
+    `<div class="box-item"><div><b>${c.text.replace(/</g,'&lt;')}</b><div class="sub">${c.start.toFixed(1)}s–${c.end.toFixed(1)}s · ${c.pos}</div></div><button class="del sm" type="button" data-cdel="${c.id}">ลบ</button></div>`).join('');
 }
-$('captions-list').addEventListener('input',e=>{const field=e.target.dataset.capfield;if(!field)return;const root=e.target.closest('[data-caption-id]'),c=root&&captions.find(x=>x.id==root.dataset.captionId);if(!c)return;let v=e.target.value;if(['start','end','size'].includes(field))v=Number(v);if(field==='x'||field==='y')v=Number(v)/100;if(field==='plusStyle'&&v==='none')v='';c[field]=v;if(field==='x'||field==='y'){const out=root.querySelector(field==='x'?'[data-xval]':'[data-yval]');if(out)out.textContent=e.target.value+'%';}if(field==='start'||field==='end'){if(c.end<=c.start)c.end=c.start+.1;}if(field==='pos'){const y=c.pos==='top'?.15:c.pos==='center'?.5:.85;c.y=y;} });
-$('captions-list').addEventListener('change',e=>{if(e.target.dataset.capfield){renderCaptions();}});
-$('captions-list').addEventListener('click',e=>{const id=e.target.dataset.cdel;if(id){captions=captions.filter(c=>c.id!=id);renderCaptions();}});
-
-function wrapCanvasText(ctx2d,text,maxWidth){
-  const words=String(text).split(/\s+/),lines=[];let line='';
-  words.forEach(word=>{const test=line?line+' '+word:word;if(line&&ctx2d.measureText(test).width>maxWidth){lines.push(line);line=word;}else line=test;});
-  if(line)lines.push(line);return lines.length?lines:[''];
-}
-function drawCaps(ctx2d,w,h,cur){
- captions.filter(c=>!c.plusStyle&&cur>=c.start&&cur<=c.end).forEach(c=>{
-  ctx2d.save();const size=Math.max(14,Math.min(100,Number(c.size)||32));ctx2d.font=`800 ${size}px ${fontFamily}`;ctx2d.textAlign='center';ctx2d.textBaseline='middle';
-  const lines=wrapCanvasText(ctx2d,c.text,w*.84),lineH=size*1.22,totalH=lines.length*lineH;
-  const x=(Number.isFinite(c.x)?c.x:.5)*w,y=(Number.isFinite(c.y)?c.y:(c.pos==='top'?.15:c.pos==='center'?.5:.85))*h;
-  const widest=Math.min(w*.88,Math.max(...lines.map(t=>ctx2d.measureText(t).width))),boxW=widest+size*.8;
-  ctx2d.fillStyle='rgba(30,25,55,.78)';ctx2d.beginPath();ctx2d.roundRect(Math.max(4,x-boxW/2),y-totalH/2-size*.2,Math.min(w-8,boxW),totalH+size*.4,Math.max(8,size*.25));ctx2d.fill();
-  ctx2d.fillStyle=c.color||'#fff';lines.forEach((line,i)=>ctx2d.fillText(line,x,y-totalH/2+lineH*(i+.5)));
-  ctx2d.restore();
- });
+$('captions-list').onclick = e => { if (e.target.dataset.cdel) { captions = captions.filter(c => c.id != e.target.dataset.cdel); renderCaptions(); } };
+function drawCaps(ctx2d, w, h, cur) {
+  captions.filter(c => cur >= c.start && cur <= c.end).forEach(c => {
+    ctx2d.save(); ctx2d.font = `800 ${c.size}px ${fontFamily}`;
+    ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
+    const y = c.pos === 'top' ? Math.max(44, c.size + 20) : c.pos === 'center' ? h * .5 : h - Math.max(60, c.size + 38);
+    const tw = Math.min(w - 32, ctx2d.measureText(c.text).width);
+    ctx2d.fillStyle = 'rgba(236,72,153,.88)';
+    ctx2d.beginPath(); ctx2d.roundRect((w - tw - 28)/2, y - c.size*.68, tw + 28, c.size*1.36, 12); ctx2d.fill();
+    ctx2d.fillStyle = c.color; ctx2d.fillText(c.text, w/2, y, w - 36); ctx2d.restore();
+  });
 }
 
 /* Split & Cut Segments */
 function resetSegs() {
-  if (!vid.duration) { segments = []; segmentFilters={}; renderSegs(); return; }
-  segments = [{id: ++segId, start: 0, end: vid.duration, keep: true}];segmentFilters={};
+  if (!vid.duration) { segments = []; renderSegs(); return; }
+  segments = [{id: ++segId, start: 0, end: vid.duration, keep: true}];
   activeSeg = 0; renderSegs();
 }
 function nextKept(from) {
@@ -874,13 +634,17 @@ $('video-input').onchange = e => {
   if (activeIdx === -1) loadClip(0, false); else renderQueue();
 };
 function renderQueue() {
- $('queue-list').innerHTML = clipQueue.map((c,i)=>`<div class="queue-card ${i===activeIdx?'active':''}">
-  <video class="queue-thumb" src="${c.url}" muted playsinline preload="metadata"></video>
-  <div class="queue-info"><b>${String(c.name).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}</b><small>${i===activeIdx?'กำลังเลือกใช้งาน':'แตะเลือกคลิปนี้เพื่อ Preview'}</small></div>
-  <div class="queue-actions"><button class="sm" type="button" data-up="${i}" ${i===0?'disabled':''}>↑</button><button class="sm" type="button" data-dn="${i}" ${i===clipQueue.length-1?'disabled':''}>↓</button><button class="sm" type="button" data-pick="${i}">เลือก</button><button class="del sm" type="button" data-qdel="${i}">ลบ</button></div>
- </div>`).join('');
+  $('queue-list').innerHTML = clipQueue.map((c, i) =>
+    `<div class="box-item ${i === activeIdx ? 'active' : ''}">
+      <div><b>${i+1}. ${c.name.replace(/</g,'&lt;')}</b></div>
+      <div style="display:flex;gap:4px">
+        <button class="sm" type="button" data-up="${i}" ${i===0?'disabled':''}>↑</button>
+        <button class="sm" type="button" data-dn="${i}" ${i===clipQueue.length-1?'disabled':''}>↓</button>
+        <button class="sm" type="button" data-pick="${i}">เลือก</button>
+        <button class="del sm" type="button" data-qdel="${i}">ลบ</button>
+      </div>
+    </div>`).join('');
 }
-
 function loadClip(i, playAfter) {
   if (i < 0 || i >= clipQueue.length) return;
   activeIdx = i; autoPlayOnLoad = playAfter; vid.pause(); vid.src = clipQueue[i].url; renderQueue();
@@ -895,7 +659,7 @@ $('queue-list').onclick = e => {
 
 function stopExport() {
   exporting = false; autoPlayOnLoad = false; $('stop-export-btn').style.display = 'none';
-  vid.pause(); bgm.pause(); overlayVideos.forEach(o=>o.video.pause()); if (rec && rec.state === 'recording') rec.stop();
+  vid.pause(); bgm.pause(); if (rec && rec.state === 'recording') rec.stop();
 }
 function advance() {
   if (segments.length) {
@@ -907,7 +671,6 @@ function advance() {
 }
 
 vid.onloadedmetadata = () => {
-  $('preview-seek').value='0';$('preview-current').textContent='00:00.0';$('preview-duration').textContent='/ '+fmt(vid.duration||0);
   resetSegs();
   const k = nextKept(0);
   if (k !== -1) { activeSeg = k; vid.currentTime = segments[k].start; }
@@ -917,14 +680,10 @@ vid.onloadedmetadata = () => {
 };
 vid.onended = advance;
 
-$('preview-seek').addEventListener('input',e=>{if(Number.isFinite(vid.duration)&&vid.duration>0)vid.currentTime=(Number(e.target.value)/1000)*vid.duration;});
-$('preview-play').onclick=()=>$('play-btn').click();
-$('preview-back').onclick=()=>{if(vid.duration)vid.currentTime=Math.max(0,vid.currentTime-5);};
-$('preview-forward').onclick=()=>{if(vid.duration)vid.currentTime=Math.min(vid.duration,vid.currentTime+5);};
 $('play-btn').onclick = async () => {
   if (!clipQueue.length) return say('เลือกคลิปก่อนครับ');
   initAudio();
-  if (!vid.paused) { overlayVideos.forEach(o=>{if(cur>=o.start&&cur<=o.end){if(o.video.paused)o.video.play().catch(()=>{});}else o.video.pause();}); vid.pause(); bgm.pause(); overlayVideos.forEach(o=>o.video.pause()); return; }
+  if (!vid.paused) { vid.pause(); bgm.pause(); return; }
   if (segments.length) {
     const curS = segments[activeSeg];
     if (!curS || !curS.keep || vid.currentTime < curS.start || vid.currentTime >= curS.end - .05) {
@@ -934,7 +693,7 @@ $('play-btn').onclick = async () => {
     }
   }
   fired.clear(); if (bgm.src) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
-  overlayVideos.forEach(o=>{if(vid.currentTime>=o.start&&vid.currentTime<=o.end)o.video.play().catch(()=>{});}); await vid.play();
+  await vid.play();
 };
 $('ratio-btn').onclick = () => {
   ratio = ratio === '9:16' ? '16:9' : '9:16';
@@ -957,49 +716,31 @@ $('export-btn').onclick = () => {
   };
   exporting = true; $('stop-export-btn').style.display = 'inline-flex'; $('export-result').innerHTML = '';
   fired.clear(); if (bgm.src) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
-  overlayVideos.forEach(o=>{o.video.currentTime=0;o.video.play().catch(()=>{});}); rec.start(); say('กำลังตัดต่อและบันทึกวิดีโอ...'); loadClip(0, true);
-};
-
-/* Hook 3s */
-$('gen-hook-btn').onclick = () => {
-  const top = ($('hook-topic').value || '').trim() || 'ทำคอนเทนต์';
-  const hi = ($('hook-hi').value || '').trim() || 'จุดพีคต้นคลิป';
-  const items = [
-    `เปิดประเด็นทันที: "${hi} — เรื่องที่คนทำ ${top} มักมองข้าม!"`,
-    `ชวนดูต่อ: "ถ้าอยากทำ ${top} ให้คนดูอยู่จบ ต้องเริ่มจาก ${hi}"`,
-    `สรุปสั้น 3 วิ: "ทริค ${top}: ${hi} ทำได้จริงในคลิปนี้"`
-  ];
-  $('hook-list').innerHTML = items.map((txt, i) =>
-    `<div class="hook-box"><div>${txt}</div><div class="row"><button class="sm primary" type="button" data-huse="${i}">ใส่เป็นแคปชั่น 0–3.5s</button></div></div>`).join('');
-  $('hook-x').oninput=()=> $('hook-x-val').textContent=$('hook-x').value+'%';
-  $('hook-y').oninput=()=> $('hook-y-val').textContent=$('hook-y').value+'%';
-  $('hook-pos').onchange=()=>{$('hook-y').value=$('hook-pos').value==='top'?18:$('hook-pos').value==='center'?50:82;$('hook-y').dispatchEvent(new Event('input'));};
-  $('hook-list').onclick = e => {
-    const b=e.target.closest('[data-huse]');if(!b)return;
-    const pos=$('hook-pos').value,defaultY=pos==='top'?18:pos==='center'?50:82;
-    captions.push({id:++capId,text:items[+b.dataset.huse].split('"')[1]||items[+b.dataset.huse],start:0,end:3.5,size:Math.max(14,Math.min(100,+$('hook-size').value||34)),color:'#ffffff',pos,x:+$('hook-x').value/100,y:+$('hook-y').value/100});
-    renderCaptions();$('sub-tabs').querySelector('[data-sub="sub-cap"]').click();switchMainTab('tab-main');say('ส่งฮุกไปเป็นแคปชั่นแล้ว ปรับตำแหน่งและขนาดได้');
-  };
+  rec.start(); say('กำลังตัดต่อและบันทึกวิดีโอ...'); loadClip(0, true);
 };
 
 /* Thumbnail */
 const thCv = $('thumb-canvas'), thCx = thCv.getContext('2d', {willReadFrequently:true});
-let thumbRatio='9:16';
-function setThumbRatio(r){
- thumbRatio=r;const portrait=r==='9:16';thCv.width=portrait?1080:1920;thCv.height=portrait?1920:1080;
- $('thumb-wrap').className='preview-wrap '+(portrait?'thumb-portrait':'thumb-landscape');
- $('thumb-916').classList.toggle('active',portrait);$('thumb-169').classList.toggle('active',!portrait);
- $('thumb-ratio-note').textContent=portrait?'ปกแนวตั้ง 9:16 · 1080 × 1920 px':'ปกแนวนอน 16:9 · 1920 × 1080 px';drawThumb(Boolean(vid.videoWidth));
-}
-$('thumb-916').onclick=()=>setThumbRatio('9:16');$('thumb-169').onclick=()=>setThumbRatio('16:9');
 function drawThumb(fromVid) {
- const w=thCv.width,h=thCv.height;thCx.clearRect(0,0,w,h);
- if(fromVid&&vid.videoWidth){const scale=Math.max(w/vid.videoWidth,h/vid.videoHeight);thCx.drawImage(vid,(w-vid.videoWidth*scale)/2,(h-vid.videoHeight*scale)/2,vid.videoWidth*scale,vid.videoHeight*scale);applyFilter(thCx,w,h);drawEmojis(thCx,vid.currentTime||0);}
- else{thCx.fillStyle='#ffeaf1';thCx.fillRect(0,0,w,h);}
- const l1=($('th-l1').value||'').trim(),l2=($('th-l2').value||'').trim(),portrait=thumbRatio==='9:16';
- const fs1=portrait?88:76,fs2=portrait?104:92,baseY=portrait?h-340:h-180;
- if(l1){thCx.font=`900 ${fs1}px ${fontFamily}`;thCx.textAlign='center';thCx.textBaseline='middle';const lines=wrapCanvasText(thCx,l1,w*.82),lineH=fs1*1.15,bw=Math.min(w*.9,Math.max(...lines.map(t=>thCx.measureText(t).width))+54),bh=lines.length*lineH+40;thCx.fillStyle='#ec4899';thCx.beginPath();thCx.roundRect((w-bw)/2,baseY-bh/2,bw,bh,22);thCx.fill();thCx.fillStyle='#fff';lines.forEach((line,i)=>thCx.fillText(line,w/2,baseY-bh/2+20+lineH*(i+.5)));}
- if(l2){thCx.font=`900 ${fs2}px ${fontFamily}`;thCx.textAlign='center';thCx.textBaseline='middle';const lines=wrapCanvasText(thCx,l2,w*.86),lineH=fs2*1.12,y=portrait?h-110:h-75;thCx.lineWidth=12;thCx.strokeStyle='#3b1d2a';thCx.fillStyle='#fff';lines.forEach((line,i)=>{const yy=y-(lines.length-1)*lineH/2+i*lineH;thCx.strokeText(line,w/2,yy,w*.9);thCx.fillText(line,w/2,yy,w*.9);});}
+  const w = thCv.width, h = thCv.height;
+  thCx.clearRect(0, 0, w, h);
+  if (fromVid && vid.videoWidth) {
+    const s = Math.max(w/vid.videoWidth, h/vid.videoHeight);
+    thCx.drawImage(vid, (w - vid.videoWidth*s)/2, (h - vid.videoHeight*s)/2, vid.videoWidth*s, vid.videoHeight*s);
+    applyFilter(thCx, w, h); drawEmojis(thCx, vid.currentTime || 0);
+  } else { thCx.fillStyle = '#ffeaf1'; thCx.fillRect(0, 0, w, h); }
+  const l1 = ($('th-l1').value || '').trim(), l2 = ($('th-l2').value || '').trim();
+  if (l1) {
+    thCx.font = `900 46px ${fontFamily}`; thCx.textAlign = 'center'; thCx.textBaseline = 'middle';
+    const bw = Math.min(w - 60, thCx.measureText(l1).width + 44);
+    thCx.fillStyle = '#ec4899'; thCx.beginPath(); thCx.roundRect((w-bw)/2, h-180, bw, 64, 14); thCx.fill();
+    thCx.fillStyle = '#ffffff'; thCx.fillText(l1, w/2, h-148, bw-20);
+  }
+  if (l2) {
+    thCx.font = `900 58px ${fontFamily}`; thCx.textAlign = 'center'; thCx.textBaseline = 'alphabetic';
+    thCx.lineWidth = 9; thCx.strokeStyle = '#3b1d2a'; thCx.strokeText(l2, w/2, h-42, w-60);
+    thCx.fillStyle = '#ffffff'; thCx.fillText(l2, w/2, h-42, w-60);
+  }
 }
 $('grab-thumb-btn').onclick = () => drawThumb(true);
 $('draw-thumb-btn').onclick = () => drawThumb(Boolean(vid.videoWidth));
@@ -1010,9 +751,6 @@ function frame() {
   const [w, h] = SIZES[ratio];
   cx.fillStyle = '#1f1218'; cx.fillRect(0, 0, w, h);
   const cur = vid.currentTime || 0;
-  if($('preview-current'))$('preview-current').textContent=fmt(cur);
-  if($('preview-duration'))$('preview-duration').textContent='/ '+fmt(vid.duration||0);
-  if($('preview-seek')&&Number.isFinite(vid.duration)&&vid.duration>0&&document.activeElement!==$('preview-seek'))$('preview-seek').value=String(Math.round(cur/vid.duration*1000));
   if (vid.videoWidth) {
     const s = Math.max(w/vid.videoWidth, h/vid.videoHeight);
     cx.drawImage(vid, (w - vid.videoWidth*s)/2, (h - vid.videoHeight*s)/2, vid.videoWidth*s, vid.videoHeight*s);
@@ -1027,311 +765,12 @@ function frame() {
       } else if (cur >= vid.duration - .05) advance();
     }
   }
-  const trans = $("v-transition") ? $("v-transition").value : "none";
-  const transDur = Math.max(.1, Math.min(1.5, Number($("v-transition-duration") && $("v-transition-duration").value) || .35));
-  if (trans !== "none" && segments.length) {
-    const seg = segments[activeSeg];
-    if (seg && seg.keep && seg.end - cur < transDur && seg.end - cur >= 0) {
-      const alpha = Math.max(0, Math.min(1, 1 - (seg.end - cur) / transDur));
-      cx.save(); cx.globalAlpha = alpha * (trans === "flash" ? .85 : .9);
-      cx.fillStyle = trans === "flash" ? "#fff" : "#000"; cx.fillRect(0,0,w,h); cx.restore();
-    }
-  }
   drawEmojis(cx, cur);
   drawCaps(cx, w, h, cur);
-  paintPlusSubs(cx,w,h,cur);
-  paintPip(cx,w,h,cur);
   requestAnimationFrame(frame);
 }
-const pipV=$("pip-video");
-let pipOn=false,pipObject="",ccDraft="",overlayVideos=[],overlayId=0;
 drawThumb(false);
 frame();
-function renderOverlayVideos(){ $("pip-list").innerHTML=overlayVideos.map(o=>`<div class="box-item"><div><b>${o.name.replace(/</g,"&lt;")}</b><div class="sub">เริ่ม ${o.start.toFixed(1)}s · จบ ${o.end.toFixed(1)}s</div><div class="row"><label class="lbl">เริ่ม<input type="number" min="0" step=".1" value="${o.start}" data-ovstart="${o.id}"></label><label class="lbl">จบ<input type="number" min=".1" step=".1" value="${o.end}" data-ovend="${o.id}"></label><label class="lbl">ตำแหน่ง<select data-ovpos="${o.id}"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label></div></div><button class="del sm" type="button" data-ovdel="${o.id}">ลบ</button></div>`).join(""); }
-$("pip-file").onchange=e=>{[...(e.target.files||[])].forEach(f=>{const v=document.createElement("video"),url=URL.createObjectURL(f);v.src=url;v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";const o={id:++overlayId,name:f.name,url,video:v,start:0,end:9999,pos:$("pip-pos").value,scale:Number($("pip-scale").value)||.32,x:null,y:null};overlayVideos.push(o);v.onloadedmetadata=()=>{o.end=Number.isFinite(v.duration)?v.duration:9999;renderOverlayVideos();};});renderOverlayVideos();say("เพิ่มวิดีโอซ้อนแล้ว");e.target.value="";};
-$("pip-list").addEventListener("change",e=>{const d=e.target.dataset,id=Number(d.ovstart||d.ovend||d.ovpos),o=overlayVideos.find(x=>x.id===id);if(!o)return;if(d.ovstart)o.start=Math.max(0,Number(e.target.value)||0);if(d.ovend)o.end=Math.max(o.start+.1,Number(e.target.value)||o.start+.1);if(d.ovpos)o.pos=e.target.value;renderOverlayVideos();});
-$("pip-list").addEventListener("click",e=>{const id=Number(e.target.dataset.ovdel);if(!id)return;const i=overlayVideos.findIndex(o=>o.id===id);if(i>=0){const o=overlayVideos.splice(i,1)[0];o.video.pause();URL.revokeObjectURL(o.url);renderOverlayVideos();}});
-function paintPip(ctx,w,h,t=0){overlayVideos.forEach(o=>{const v=o.video;if(t<o.start||t>o.end||!v.videoWidth)return;const pw=w*o.scale,ph=pw*v.videoHeight/v.videoWidth,pad=12,x=o.x==null?(o.pos.endsWith("r")?w-pw-pad:pad):Math.max(0,Math.min(w-pw,o.x-pw/2)),y=o.y==null?(o.pos.startsWith("t")?pad:h-ph-pad):Math.max(0,Math.min(h-ph,o.y-ph/2));ctx.save();ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=12;ctx.fillStyle="#fff";ctx.fillRect(x-3,y-3,pw+6,ph+6);ctx.drawImage(v,x,y,pw,ph);ctx.restore();});}
-function paintPlusSubs(ctx,w,h,t){
- captions.filter(c=>c.plusStyle&&t>=c.start&&t<=c.end).forEach(c=>{
-  ctx.save();const size=Math.max(14,Math.min(100,Number(c.size)||26));ctx.font="800 "+size+"px "+fontFamily;ctx.textAlign="center";ctx.textBaseline="middle";
-  const x=(Number.isFinite(c.x)?c.x:.5)*w,y=(Number.isFinite(c.y)?c.y:(c.pos==="top"?.12:c.pos==="center"?.5:.88))*h;
-  const tw=Math.min(w-24,ctx.measureText(c.text).width+24),color=c.color||"#fff";
-  if(c.plusStyle==="box"){ctx.fillStyle="rgba(30,25,55,.82)";ctx.fillRect(Math.max(4,x-tw/2),y-size*.7,Math.min(w-8,tw),size*1.4);ctx.fillStyle=color;}
-  else if(c.plusStyle==="highlight"){ctx.fillStyle="#ded7ff";ctx.fillRect(Math.max(4,x-tw/2),y-size*.7,Math.min(w-8,tw),size*1.4);ctx.fillStyle=color==="#fff"?"#30265f":color;}
-  else{ctx.lineWidth=5;ctx.strokeStyle="#111";ctx.strokeText(c.text,x,y,w-30);ctx.fillStyle=color;}
-  ctx.fillText(c.text,x,y,w-30);ctx.restore();
- });
-}
-function parseSubtitleTime(t){const p=t.trim().replace(',','.').split(':').map(Number);if(p.some(Number.isNaN))return NaN;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:NaN;}
-$("subtitle-file").onchange=async e=>{
- const file=e.target.files&&e.target.files[0];if(!file)return;const raw=await file.text();const blocks=raw.replace(/^\uFEFF/,'').replace(/\r/g,'').split(/\n\s*\n/);let added=0;
- blocks.forEach(block=>{const lines=block.trim().split('\n'),ti=lines.findIndex(x=>x.includes('-->'));if(ti<0)return;const times=lines[ti].split('-->');if(times.length<2)return;const start=parseSubtitleTime(times[0]),end=parseSubtitleTime(times[1].trim().split(/\s+/)[0]);const text=lines.slice(ti+1).join(' ').replace(/<[^>]*>/g,'').trim();if(!text||!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return;captions.push({id:++capId,text,start,end,size:28,color:'#fff',pos:'bottom',x:.5,y:.85,plusStyle:'box'});added++;});
- renderCaptions();$("sub-status").textContent=added?'นำเข้าซับ '+added+' ช่วงแล้ว':'ไม่พบข้อมูลซับที่อ่านได้';say($("sub-status").textContent);e.target.value='';
-};
-$("sub-add").onclick=()=>{const ls=$("sub-batch").value.split("\n").map(x=>x.trim()).filter(Boolean);if(!ls.length)return say("ใส่ข้อความซับก่อน");const st=Number($("sub-start").value)||0,d=Math.max(.5,Number($("sub-dur").value)||3),pos=$("sub-pos").value,sty=$("sub-style").value;ls.forEach((x,i)=>captions.push({id:++capId,text:x,start:st+i*d,end:st+(i+1)*d,size:26,color:"#fff",pos:pos,plusStyle:sty}));renderCaptions();$("sub-status").textContent="เพิ่มซับ "+ls.length+" ช่วงแล้ว";say("สร้างซับตามเวลาแล้ว");};
-let subRec=null;$("sub-dictate").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("sub-status").textContent="เบราว์เซอร์ไม่รองรับการพิมพ์ด้วยเสียง";return;}if(subRec){subRec.stop();subRec=null;return;}subRec=new SR();subRec.lang="th-TH";subRec.continuous=true;subRec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){const st=vid.currentTime||0;captions.push({id:++capId,text:e.results[i][0].transcript,start:st,end:st+3,size:26,color:"#fff",pos:"bottom",plusStyle:$("sub-style").value});renderCaptions();$("sub-status").textContent="เพิ่มข้อความจากไมโครโฟนแล้ว";}}};subRec.onend=()=>subRec=null;subRec.start();};
-const ccTemplates={viral:["มีเรื่องนี้ที่หลายคนอาจยังไม่เคยลอง…",["เปิดด้วยภาพชวนสงสัย","บอกว่าทำไมเรื่องนี้น่าสนใจ","แสดงขั้นตอนหรือหลักฐานจริง","สรุปสิ่งที่คนดูนำไปลองได้"]],story:["ตอนแรกฉันไม่คิดว่าจะเป็นแบบนี้…",["เล่าจุดเริ่มต้น","เล่าปัญหาหรือความท้าทาย","เปิดเผยจุดเปลี่ยน","สรุปสิ่งที่ได้เรียนรู้"]],experiment:["วันนี้ขอลองทำสิ่งนี้เป็นครั้งแรก!",["ตั้งโจทย์และความคาดหวัง","เตรียมสิ่งที่ต้องใช้","ทดลองจริง","สรุปผลตามที่เกิดขึ้นจริง"]],reaction:["มาดูสิ่งนี้ไปพร้อมกัน แล้วคุยกัน!",["ให้บริบทของสิ่งที่ดู","เลือกช่วงสำคัญที่มีสิทธิ์ใช้","บอกความเห็นพร้อมเหตุผล","ชวนแลกเปลี่ยนมุมมอง"]],review:["ก่อนตัดสินใจ อยากให้ดูประสบการณ์นี้ก่อน",["บอกว่าสิ่งที่ทดลองคืออะไร","เล่าความคาดหวังก่อนใช้","แสดงข้อดีและข้อจำกัดจริง","สรุปว่าเหมาะกับใคร"]]};
-$("cc-generate").onclick=()=>{const topic=$("cc-topic").value.trim()||"ประสบการณ์ใหม่",t=ccTemplates[$("cc-type").value];ccDraft="หัวข้อ: "+topic+"\nฮุก: "+t[0]+"\n\n"+t[1].map((x,i)=>(i+1)+". "+x+" — เชื่อมโยงกับ "+topic).join("\n")+"\n\nปิดคลิป: คุณเคยเจอเรื่องแบบนี้ไหม เล่าให้ฟังหน่อยค่ะ\n\nโปรดใช้ข้อมูลและประสบการณ์จริง ไม่สร้างผลลัพธ์ที่ไม่ได้เกิดขึ้น";$("cc-result").textContent=ccDraft;$("cc-result").hidden=false;$("cc-copy").disabled=false;$("cc-captions").disabled=false;};
-$("cc-copy").onclick=async()=>{try{await navigator.clipboard.writeText(ccDraft);say("คัดลอกแล้ว");}catch(e){say("เลือกข้อความแล้วคัดลอกได้เลย");}};
-$("cc-captions").onclick=()=>{const ls=ccDraft.split("\n").filter(x=>x.trim()).slice(1,6),st=vid.currentTime||0;ls.forEach((x,i)=>captions.push({id:++capId,text:x,start:st+i*3,end:st+(i+1)*3,size:23,color:"#fff",pos:"bottom",plusStyle:"box"}));renderCaptions();say("เพิ่มบทเป็นซับแล้ว");};
-$("tts-speak").onclick=()=>{if(!window.speechSynthesis)return say("อุปกรณ์ไม่รองรับเสียงอ่าน");const u=new SpeechSynthesisUtterance($("tts-text").value);u.lang="th-TH";speechSynthesis.cancel();speechSynthesis.speak(u);};$("tts-stop").onclick=()=>speechSynthesis.cancel();
-const vp={clean:["none",'system-ui,"Noto Sans Thai",sans-serif',"box"],soft:["pastel",'system-ui,"Noto Sans Thai",sans-serif',"highlight"],film:["vintage","Georgia,serif","outline"],bold:["sunny","Arial,sans-serif","box"]};document.querySelectorAll("[data-vpreset]").forEach(b=>b.onclick=()=>{const p=vp[b.dataset.vpreset];filter=p[0];fontFamily=p[1];$("sub-style").value=p[2];document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x.dataset.filter===filter));say("ใช้ชุดแต่ง "+b.textContent+" แล้ว");});
-
-
-let storyDraftV2 = "";
-$("save-project-v2").onclick = () => {
- const p={app:"Vlog Studio Easy",version:2,createdAt:new Date().toISOString(),ratio,filter,filterK,voiceVol,bgmVol,captions,segmentFilters,placed:placed.filter(x=>x.type==="char"),markers,thumbnail:{line1:$("th-l1").value,line2:$("th-l2").value},hook:{topic:$("hook-topic").value,highlight:$("hook-hi").value}};
- const blob=new Blob([JSON.stringify(p,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="vlog-studio-project-"+Date.now()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
- $("project-status-v2").textContent="บันทึกไฟล์โปรเจกต์แล้ว · "+new Date().toLocaleString("th-TH");
-};
-$("load-project-v2").onchange=async e=>{
- const file=e.target.files&&e.target.files[0];if(!file)return;
- try{
-  const p=JSON.parse(await file.text());if(p.app!=="Vlog Studio Easy"||![1,2].includes(p.version))throw new Error("รูปแบบไฟล์ไม่รองรับ");
-  ratio=p.ratio==="16:9"?"16:9":"9:16";[cv.width,cv.height]=SIZES[ratio];$("ratio-btn").textContent=ratio;$("preview-wrap").className="preview-wrap r-"+ratio.replace(":","-");
-  filter=["none","sunny","pastel","vintage"].includes(p.filter)?p.filter:"none";filterK=Math.max(0,Math.min(1,Number(p.filterK)||0));
-  voiceVol=Math.max(0,Math.min(1,Number(p.voiceVol)||0));bgmVol=Math.max(0,Math.min(1,Number(p.bgmVol)||.4));
-  $("fi-range").value=Math.round(filterK*100);$("fi-val").textContent=$("fi-range").value+"%";
-  $("vv-range").value=Math.round(voiceVol*100);$("vv-val").textContent=$("vv-range").value+"%";$("bv-range").value=Math.round(bgmVol*100);$("bv-val").textContent=$("bv-range").value+"%";
-  document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter));
-  captions=Array.isArray(p.captions)?p.captions:[];segmentFilters=p.segmentFilters&&typeof p.segmentFilters==="object"?p.segmentFilters:{};capId=Math.max(0,...captions.map(x=>Number(x.id)||0));renderCaptions();
-  placed=Array.isArray(p.placed)?p.placed.filter(x=>x.type==="char"):[];emoId=Math.max(0,...placed.map(x=>Number(x.id)||0));renderPlaced();
-  markers=Array.isArray(p.markers)?p.markers:[];mid=Math.max(0,...markers.map(x=>Number(x.id)||0));renderMarkers();
-  if(p.thumbnail){$("th-l1").value=p.thumbnail.line1||"";$("th-l2").value=p.thumbnail.line2||"";}
-  if(p.hook){$("hook-topic").value=p.hook.topic||"";$("hook-hi").value=p.hook.highlight||"";}
-  $("project-status-v2").textContent="เปิดโปรเจกต์แล้ว · เลือกคลิปต้นฉบับใหม่เพื่อทำงานต่อ";say("โหลดการตั้งค่าโปรเจกต์แล้ว กรุณาเลือกคลิปต้นฉบับใหม่");
- }catch(err){$("project-status-v2").textContent="เปิดไฟล์ไม่ได้: "+err.message;}e.target.value="";
-};
-$("story-generate-v2").onclick=()=>{
- const topic=($("story-topic-v2").value||"เรื่องราววันนี้").trim(),style=$("story-style-v2").value;
- const open={vlog:"วันนี้มีเรื่องหนึ่งอยากพาทุกคนมาดู…",story:"ตอนแรกฉันคิดว่าเรื่องนี้จะธรรมดา แต่สิ่งที่เกิดขึ้นกลับทำให้เปลี่ยนใจ",review:"ก่อนตัดสินใจ ลองมาดูสิ่งที่ได้จากการใช้งานจริงกัน",food:"วันนี้เราจะทำเมนูนี้แบบง่าย ๆ ไปพร้อมกัน",howto:"ถ้าอยากทำเรื่องนี้ให้ง่ายขึ้น ลองทำตามทีละขั้นตอน"};
- const middle={vlog:"เก็บบรรยากาศตั้งแต่เริ่มต้น ระหว่างทาง และช่วงที่น่าสนใจที่สุด",story:"เล่าที่มา → เจอปัญหาหรือจุดเปลี่ยน → สิ่งที่ได้เรียนรู้",review:"เริ่มจากสิ่งที่คาดหวัง → ทดลองใช้จริง → บอกข้อดี ข้อจำกัด และเหมาะกับใคร",food:"เตรียมวัตถุดิบ → โชว์ขั้นตอนสำคัญ → เผยผลลัพธ์และชิม",howto:"เตรียมสิ่งที่ต้องใช้ → อธิบายทีละขั้น → สรุปข้อควรระวังและผลลัพธ์"};
- storyDraftV2="หัวข้อ: "+topic+"\n\nฮุก 0–3 วินาที:\n"+open[style]+"\n\nลำดับภาพ:\n1. เปิดด้วยภาพที่สะดุดตาที่สุดของ "+topic+"\n2. "+middle[style]+"\n3. เก็บภาพรายละเอียดและบรรยากาศ\n4. ปิดด้วยผลลัพธ์หรือข้อคิดสั้น ๆ\n\nบทพูดตัวอย่าง:\n“วันนี้อยากชวนทุกคนมาดู "+topic+" ไปด้วยกันค่ะ เริ่มจากสิ่งที่เกิดขึ้นจริง แล้วมาดูกันว่าผลลัพธ์จะเป็นอย่างไร ระหว่างทางมีรายละเอียดอะไรน่าสนใจบ้าง ไปดูกันเลย”\n\nข้อความปิดคลิป:\n“ถ้าชอบคลิปแนวนี้ ฝากติดตามตอนต่อไปด้วยนะคะ”\n\nหมายเหตุ: ปรับบทพูดให้ตรงกับภาพและประสบการณ์จริงก่อนเผยแพร่";
- $("story-result-v2").textContent=storyDraftV2;$("story-result-v2").hidden=false;$("story-copy-v2").disabled=false;$("story-to-hook-v2").disabled=false;
-};
-$("story-copy-v2").onclick=async()=>{try{await navigator.clipboard.writeText(storyDraftV2);say("คัดลอกโครงเรื่องแล้ว");}catch(_){say("คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกข้อความแล้วคัดลอก");}};
-$("story-to-hook-v2").onclick=()=>{$("hook-topic").value=$("story-topic-v2").value;$("hook-hi").value="เปิดคลิปด้วยประโยคที่ชวนติดตาม";switchMainTab("tab-hook");$("gen-hook-btn").click();};
-
-
-/* AI Template Studio: local template library + reference video */
-const TEMPLATE_STORE_KEY="vlogstudio.templates.v1";
-let templateReferenceUrl="";
-let templateReferenceMeta=null;
-let savedTemplates=[];
-try{savedTemplates=JSON.parse(localStorage.getItem(TEMPLATE_STORE_KEY)||"[]");if(!Array.isArray(savedTemplates))savedTemplates=[];}catch(e){savedTemplates=[];}
-const templateFields=()=>({
-  id:"tpl-"+Date.now(),name:($("template-name").value||"My Template").trim().slice(0,48),
-  ratio:$("template-ratio").value,filter:$("template-filter").value,
-  strength:Number($("template-strength").value)||0,
-  duration:Math.max(3,Math.min(180,Number($("template-duration").value)||30)),
-  shots:Number($("template-shots").value)||10,
-  reference:templateReferenceMeta?{name:templateReferenceMeta.name,duration:templateReferenceMeta.duration,type:templateReferenceMeta.type}:null,
-  createdAt:new Date().toISOString()
-});
-function templateStatus(msg){$("template-status").textContent=msg;}
-function persistTemplates(){try{localStorage.setItem(TEMPLATE_STORE_KEY,JSON.stringify(savedTemplates));}catch(e){templateStatus("พื้นที่จัดเก็บเต็ม กรุณาส่งออก Template เป็นไฟล์ JSON เพื่อสำรอง");}}
-function renderTemplateLibrary(){
- const root=$("template-library");
- if(!savedTemplates.length){root.innerHTML='<div class="template-empty">ยังไม่มี Template ที่บันทึกไว้ · สร้างรูปแบบแล้วกดบันทึกได้เลย</div>';return;}
- root.innerHTML=savedTemplates.map((t,i)=>'<div class="template-item"><b>'+String(t.name||"Template").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</b><small>'+t.ratio+' · '+t.duration+' วิ · '+t.shots+' ช็อต</small><div class="row"><button type="button" data-template-use="'+i+'" class="primary">ใช้</button><button type="button" data-template-export="'+i+'">JSON</button><button type="button" data-template-delete="'+i+'" class="del">ลบ</button></div></div>').join("");
-}
-function fillTemplateForm(t){
- $("template-name").value=t.name||"My Template";$("template-ratio").value=t.ratio||"9:16";
- $("template-filter").value=t.filter||"none";$("template-strength").value=Number(t.strength??85);
- $("template-strength-value").textContent=$("template-strength").value+"%";
- $("template-duration").value=t.duration||30;$("template-shots").value=String(t.shots||10);
-}
-function applyTemplate(t){
- fillTemplateForm(t);
- ratio=t.ratio||"9:16";[cv.width,cv.height]=SIZES[ratio];$("ratio-btn").textContent=ratio;
- $("preview-wrap").className="preview-wrap r-"+ratio.replace(":","-");
- filter=t.filter||"none";filterK=Math.max(0,Math.min(1,Number(t.strength??85)/100));
- document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter));
- $("fi-range").value=Math.round(filterK*100);$("fi-val").textContent=Math.round(filterK*100)+"%";
- templateStatus("ใช้รูปแบบ "+(t.name||"Template")+" กับโปรเจกต์แล้ว · ตั้งค่าอัตราส่วนและฟิลเตอร์เรียบร้อย");
-}
-$("template-strength").addEventListener("input",e=>$("template-strength-value").textContent=e.target.value+"%");
-$("template-reference-file").addEventListener("change",e=>{
- const f=e.target.files&&e.target.files[0];if(!f)return;
- if(templateReferenceUrl)URL.revokeObjectURL(templateReferenceUrl);
- templateReferenceUrl=URL.createObjectURL(f);
- const v=$("template-reference-preview");v.src=templateReferenceUrl;
- v.onloadedmetadata=()=>{templateReferenceMeta={name:f.name,duration:Number.isFinite(v.duration)?Math.round(v.duration*10)/10:null,type:f.type};$("template-reference-info").textContent=f.name+" · "+(templateReferenceMeta.duration||"ไม่ทราบความยาว")+" วินาที";if(!$("template-name").value)$("template-name").value=f.name.replace(/\.[^.]+$/,"");};
- templateStatus("รับวิดีโอต้นแบบแล้ว · วิดีโอนี้ใช้เป็นตัวอย่างอ้างอิง ยังไม่ได้วิเคราะห์จังหวะตัดต่ออัตโนมัติ");
-});
-$("template-save").addEventListener("click",()=>{
- const t=templateFields();if(!t.name)return templateStatus("ใส่ชื่อ Template ก่อนบันทึก");
- savedTemplates.unshift(t);savedTemplates=savedTemplates.slice(0,30);persistTemplates();renderTemplateLibrary();
- templateStatus("บันทึก "+t.name+" ในคลัง Template บนอุปกรณ์นี้แล้ว");
-});
-$("template-apply").addEventListener("click",()=>applyTemplate(templateFields()));
-function downloadTemplate(t){
- const blob=new Blob([JSON.stringify(t,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=(String(t.name||"template").replace(/[^a-z0-9ก-๙_-]+/gi,"-")||"template")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-$("template-export").addEventListener("click",()=>downloadTemplate(templateFields()));
-$("template-library").addEventListener("click",e=>{
- const b=e.target.closest("button");if(!b)return;
- if(b.dataset.templateUse!==undefined)applyTemplate(savedTemplates[Number(b.dataset.templateUse)]);
- if(b.dataset.templateExport!==undefined)downloadTemplate(savedTemplates[Number(b.dataset.templateExport)]);
- if(b.dataset.templateDelete!==undefined){savedTemplates.splice(Number(b.dataset.templateDelete),1);persistTemplates();renderTemplateLibrary();}
-});
-$("template-import-file").addEventListener("change",async e=>{
- const f=e.target.files&&e.target.files[0];if(!f)return;
- try{const t=JSON.parse(await f.text());if(!t||!t.ratio||!t.filter)throw new Error("invalid");t.id="tpl-"+Date.now();savedTemplates.unshift(t);savedTemplates=savedTemplates.slice(0,30);persistTemplates();renderTemplateLibrary();fillTemplateForm(t);templateStatus("นำเข้า Template "+(t.name||"เรียบร้อย")+" แล้ว");}
- catch(err){templateStatus("ไฟล์ Template ไม่ถูกต้อง กรุณาเลือก JSON ที่ส่งออกจาก Vlog Studio");}
- e.target.value="";
-});
-renderTemplateLibrary();
-
-(function setupSimpleApp(){
- const create=$("home-create");if(create)create.addEventListener("click",()=>$("video-input").click());
- document.querySelectorAll("[data-home-action]").forEach(b=>b.addEventListener("click",()=>switchMainTab(b.dataset.homeAction)));
- const toolRoot=$("sub-tabs")&&$("sub-tabs").parentElement;
- if(toolRoot&&!toolRoot.querySelector(".simple-tools")){
-  const details=document.createElement("details");details.className="simple-tools";
-  const summary=document.createElement("summary");summary.textContent="เครื่องมือเพิ่มเติม · ข้อความ เพลง เอฟเฟกต์ และ Template";
-  const inner=document.createElement("div");inner.className="advanced-content";
-  while(toolRoot.firstChild)inner.append(toolRoot.firstChild);
-  details.append(summary,inner);toolRoot.append(details);
-  const template=$("template-studio");if(template)inner.prepend(template);
-  const project=$("save-project-v2");if(project){const projectCard=project.closest(".card");if(projectCard)inner.append(projectCard);}
- }
- const input=$("video-input");if(input)input.addEventListener("change",()=>{if(input.files&&input.files.length){switchMainTab("tab-main");$("ai-mode").value="auto";$("ai-progress").textContent="รับคลิปแล้ว · กำลังเตรียมวิเคราะห์";setTimeout(()=>$("ai-analyze").click(),350);}});
-})();
-
-let aiEditPlan=null;
-function aiWait(el,event,timeout=12000){return new Promise((resolve,reject)=>{let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);el.removeEventListener(event,yes);el.removeEventListener("error",no);ok?resolve():reject(new Error("อ่านวิดีโอไม่สำเร็จ"));};const yes=()=>finish(true),no=()=>finish(false),timer=setTimeout(()=>finish(false),timeout);el.addEventListener(event,yes,{once:true});el.addEventListener("error",no,{once:true});});}
-async function aiInspectClip(item,index){
- const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=item.url;await aiWait(v,"loadedmetadata");if(v.readyState<2)await aiWait(v,"loadeddata");const duration=Number.isFinite(v.duration)?v.duration:0;if(!duration)throw Error("ไม่พบความยาววิดีโอ");
- const c=document.createElement("canvas");c.width=80;c.height=45;const g=c.getContext("2d",{willReadFrequently:true}),samples=[],step=Math.max(.75,Math.min(2.5,duration/14));
- for(let t=0;t<duration;t+=step){if(t>0){const pending=aiWait(v,"seeked");v.currentTime=Math.min(t,Math.max(0,duration-.05));await pending;}g.drawImage(v,0,0,80,45);const d=g.getImageData(0,0,80,45).data;let lum=0;for(let p=0;p<d.length;p+=4)lum+=.2126*d[p]+.7152*d[p+1]+.0722*d[p+2];samples.push({time:v.currentTime,luma:lum/(80*45),pixels:new Uint8Array(d)});}
- const cuts=[0];for(let i=1;i<samples.length;i++){let diff=0,a=samples[i-1].pixels,b=samples[i].pixels;for(let p=0;p<a.length;p+=4)diff+=Math.abs(a[p]-b[p]);diff/=((a.length/4)*255);if(diff>.24&&samples[i].time-cuts[cuts.length-1]>.65)cuts.push(samples[i].time);}if(cuts.length>1&&duration-cuts[cuts.length-1]<.6)cuts.pop();cuts.push(duration);
- const avg=samples.reduce((n,x)=>n+x.luma,0)/samples.length,light=avg<65?"ค่อนข้างมืด":avg>190?"ค่อนข้างสว่าง":"แสงปานกลาง",shots=[];for(let i=0;i<cuts.length-1;i++)shots.push({start:cuts[i],end:cuts[i+1],duration:cuts[i+1]-cuts[i]});v.removeAttribute("src");v.load();return{name:item.name,duration,shots,light,index};
-}
-function aiPlanText(plan){let out="ผลวิเคราะห์ "+plan.clips.length+" ไฟล์\n";plan.clips.forEach((c,i)=>{out+="\n"+(i+1)+". "+c.name+" · "+fmt(c.duration)+" · "+c.shots.length+" ช่วงภาพ · "+c.light+"\n";c.shots.forEach((sh,j)=>out+="  ช็อต "+(j+1)+": "+fmt(sh.start)+"–"+fmt(sh.end)+" ("+sh.duration.toFixed(1)+" วิ)\n");});const pace=$("ai-pace").value;out+="\nแนวทาง: "+(pace==="calm"?"ใช้ช็อตยาวและจังหวะเล่าเรื่อง":pace==="fast"?"เน้นช็อตสั้นและกระชับ":"ผสมช็อตสั้นและยาว")+"\n";out+="\nแคปชั่นเชิงบริบท: ยังไม่สร้าง เพราะต้องใช้โมเดลที่เข้าใจวัตถุ/เหตุการณ์และเสียงพูด ไม่ควรเดาเนื้อหาจากชื่อไฟล์หรือความต่างของภาพ\n";out+="หมายเหตุ: การแบ่งช็อตเป็นการประเมินจากความต่างระหว่างเฟรม อาจพลาดเมื่อกล้องเคลื่อนหรือภาพเปลี่ยนแสง";return out;}
-$("ai-analyze").addEventListener("click",async()=>{if(!clipQueue.length){$("ai-progress").textContent="กรุณาอัปโหลดวิดีโอก่อน";return;}$("ai-analyze").disabled=true;$("ai-apply").disabled=true;$("ai-plan").hidden=true;try{const clips=[];for(let i=0;i<clipQueue.length;i++){$("ai-progress").textContent="กำลังวิเคราะห์ "+(i+1)+"/"+clipQueue.length+" · "+clipQueue[i].name;clips.push(await aiInspectClip(clipQueue[i],i));}aiEditPlan={clips,mode:$("ai-mode").value,pace:$("ai-pace").value};$("ai-plan").textContent=aiPlanText(aiEditPlan);$("ai-plan").hidden=false;$("ai-apply").disabled=false;$("ai-progress").textContent="Analysis complete · พบ "+clips.reduce((n,c)=>n+c.shots.length,0)+" ช่วงภาพ";if(aiEditPlan.mode==="auto"&&clips.length===1&&activeIdx===0){$("ai-progress").textContent="Analysis complete · กำลังนำแผนไปจัดช่วงคลิปให้อัตโนมัติ";$("ai-apply").click();}}catch(e){$("ai-progress").textContent="วิเคราะห์ไม่สำเร็จ: "+e.message;}finally{$("ai-analyze").disabled=false;}});
-$("ai-mode").addEventListener("change",()=>{if(aiEditPlan){aiEditPlan.mode=$("ai-mode").value;$("ai-progress").textContent=$("ai-mode").value==="auto"?"โหมดอัตโนมัติ: พร้อมจัดช่วงภาพตามผลวิเคราะห์":"โหมดตรวจแผน: ตรวจผลก่อนนำไปใช้";}});
-$("ai-apply").addEventListener("click",()=>{if(!aiEditPlan)return;if(aiEditPlan.clips.length!==1){$("ai-progress").textContent="วิเคราะห์ครบทุกไฟล์แล้ว แต่ตัวตัดต่อปัจจุบันยังนำแผนไปใช้ได้ทีละคลิป กรุณาวิเคราะห์ทีละไฟล์";return;}const c=aiEditPlan.clips[0];if(activeIdx<0||clipQueue[activeIdx].name!==c.name){$("ai-progress").textContent="กรุณาเลือกคลิปที่วิเคราะห์เป็นคลิปหลักก่อน";return;}segments=c.shots.map(sh=>({id:++segId,start:sh.start,end:sh.end,keep:true}));activeSeg=0;segmentFilters={};renderSegs();vid.currentTime=0;$("ai-progress").textContent="สร้างท่อนตัดต่อตามช่วงภาพแล้ว · ตรวจและแก้ไขก่อน Export ได้";say("AI Director สร้างช่วงภาพจากการวิเคราะห์แล้ว");});
-
-
-/* YouTube reference: embedded playback only, never extracts media */
-(function setupYouTubeReference(){
- const input=$("youtube-url-input"),load=$("youtube-load-btn"),frame=$("youtube-reference-frame"),status=$("youtube-reference-status"),link=$("youtube-open-original");
- if(!input||!load||!frame||!status||!link)return;
- function parseYouTubeId(raw){
-  try{
-   const u=new URL(raw.trim());
-   const host=u.hostname.toLowerCase().replace("www.","");
-   let id="";
-   if(host==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||"";
-   else if(host==="youtube.com"||host==="m.youtube.com"||host==="music.youtube.com"){
-    if(u.pathname==="/watch")id=u.searchParams.get("v")||"";
-    else {
-     const parts=u.pathname.split("/").filter(Boolean);
-     if(["embed","shorts","live"].includes(parts[0]))id=parts[1]||"";
-    }
-   }
-   return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
-  }catch(_){return null;}
- }
- load.addEventListener("click",()=>{
-  const raw=input.value.trim(),id=parseYouTubeId(raw);
-  if(!id){status.textContent="ลิงก์ไม่ถูกต้อง · กรุณาวางลิงก์ YouTube แบบปกติ";frame.hidden=true;frame.replaceChildren();link.hidden=true;return;}
-  const iframe=document.createElement("iframe");
-  iframe.src="https://www.youtube-nocookie.com/embed/"+id;
-  iframe.title="YouTube reference video";
-  iframe.loading="lazy";
-  iframe.referrerPolicy="strict-origin-when-cross-origin";
-  iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-  iframe.allowFullscreen=true;
-  frame.replaceChildren(iframe);frame.hidden=false;
-  link.href="https://www.youtube.com/watch?v="+id;link.hidden=false;
-  status.textContent="เปิด Reference แล้ว · วิดีโอนี้ใช้ดูประกอบเท่านั้น ไม่สามารถนำภาพหรือเสียงจาก Player ไปตัดต่อใน Timeline ได้";
- });
- input.addEventListener("keydown",e=>{if(e.key==="Enter")load.click();});
-})();
-
-
-/* Secure Multi-provider AI Gateway client */
-(function setupMultiAI(){
- const $id=id=>document.getElementById(id);
- const urlInput=$id("ai-gateway-url"),provider=$id("ai-provider");
- if(!urlInput||!provider)return;
- const saved=localStorage.getItem("vlogstudio_ai_gateway")||"";
- urlInput.value=saved||urlInput.value||"https://vlogstudio-ai.fern-th2001.workers.dev";
- provider.value="auto";
- const gateway=()=>urlInput.value.trim().replace(/\/+$/,"");
- const setStatus=(id,msg)=>{const el=$id(id);if(el)el.textContent=msg;};
- async function post(path,body){
-  const base=gateway();if(!base)throw new Error("กรุณาใส่ Gateway URL ก่อน");
-  const res=await fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(!res.ok){let err={};try{err=await res.json();}catch(_){}throw new Error(err.error||"Gateway ตอบกลับ "+res.status);}
-  return res;
- }
- async function aiText(prompt,images=[]){
-  const res=await post("/api/ai",{provider:provider.value,prompt,images});
-  const data=await res.json();return data;
- }
- async function checkGateway(){
-  try{
-   if(!gateway())throw new Error("ไม่พบที่อยู่ AI Gateway");
-   setStatus("ai-connection-status","กำลังตรวจสอบ AI Gateway…");
-   const res=await fetch(gateway()+"/api/health");
-   if(!res.ok)throw new Error("ปลายทางยังไม่พร้อม (HTTP "+res.status+")");
-   const d=await res.json();
-   if(!d.ok)throw new Error("Worker ยังไม่ตอบสถานะพร้อมใช้งาน");
-   localStorage.setItem("vlogstudio_ai_gateway",gateway());
-   const ready=Object.entries(d.providers||{}).filter(([,v])=>v).map(([k])=>k.toUpperCase());
-   setStatus("ai-connection-status",ready.length?"เชื่อมต่อแล้ว · AI พร้อมใช้: "+ready.join(" + ")+" · โหมด Auto":"เชื่อมต่อ Worker แล้ว แต่ยังไม่มีผู้ให้บริการ AI ที่ตั้งค่าไว้");
-  }catch(e){setStatus("ai-connection-status","ยังเชื่อมต่อไม่ได้ · "+e.message+" · ต้อง Deploy Worker และตั้งค่า Secret ก่อน");}
- }
- $id("ai-connect").addEventListener("click",checkGateway);
- urlInput.addEventListener("change",()=>localStorage.setItem("vlogstudio_ai_gateway",gateway()));
- Promise.resolve().then(checkGateway);
- async function sampleFrames(){
-  if(typeof clipQueue==="undefined"||!clipQueue.length)throw new Error("กรุณาเลือกคลิปวิดีโอก่อน");
-  const idx=typeof activeIdx==="number"&&activeIdx>=0?activeIdx:0,item=clipQueue[idx];
-  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=item.url;
-  await aiWait(v,"loadedmetadata");if(v.readyState<2)await aiWait(v,"loadeddata");
-  const duration=v.duration||0;if(!duration)throw new Error("อ่านความยาวคลิปไม่ได้");
-  const c=document.createElement("canvas");c.width=640;c.height=360;const ctx=c.getContext("2d"),frames=[];
-  for(const fraction of [.08,.32,.58,.84]){const t=Math.min(Math.max(.05,duration*fraction),Math.max(.05,duration-.05));if(Math.abs(v.currentTime-t)>.02){const wait=aiWait(v,"seeked");v.currentTime=t;await wait;}const scale=Math.min(c.width/v.videoWidth,c.height/v.videoHeight),w=v.videoWidth*scale,h=v.videoHeight*scale;ctx.fillStyle="#111";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(v,(c.width-w)/2,(c.height-h)/2,w,h);frames.push(c.toDataURL("image/jpeg",.72));}
-  v.removeAttribute("src");v.load();return {frames,duration,name:item.name};
- }
- $id("ai-visual-analyze").addEventListener("click",async()=>{
-  const b=$id("ai-visual-analyze"),out=$id("ai-visual-result");b.disabled=true;out.hidden=false;out.textContent="กำลังเลือกภาพตัวอย่างจากคลิป…";
-  try{const sample=await sampleFrames();out.textContent="กำลังส่งภาพให้โมเดล AI…";const prompt="คุณเป็นผู้กำกับวิดีโอและผู้ช่วยตัดต่อมืออาชีพ วิเคราะห์ภาพตัวอย่าง 4 เฟรมจากคลิปชื่อ "+sample.name+" ความยาว "+sample.duration.toFixed(1)+" วินาที ระบุสิ่งที่เห็นจริงเท่านั้น ห้ามเดาเหตุการณ์ที่มองไม่เห็น จากนั้นเสนอ hook, ลำดับการเล่าเรื่อง, จังหวะตัด, คำบรรยายที่เหมาะสม และข้อควรระวังในการตัดต่อ ตอบเป็นภาษาไทยแบบนำไปใช้ได้จริง";const d=await aiText(prompt,sample.frames);out.textContent="ผู้ให้บริการ: "+d.provider+"\n\n"+d.text;}catch(e){out.textContent="ทำรายการไม่สำเร็จ: "+e.message;}finally{b.disabled=false;}
- });
- $id("ai-script-generate").addEventListener("click",async()=>{
-  const b=$id("ai-script-generate"),out=$id("ai-script-result"),prompt=$id("ai-script-prompt").value.trim();if(!prompt){out.value="กรุณาบอกหัวข้อหรือแนววิดีโอก่อน";return;}b.disabled=true;
-  try{const d=await aiText("เขียนบทวิดีโอภาษาไทยสำหรับ Vlog Studio ตามคำขอนี้: "+prompt+"\nจัดให้มี Hook, เนื้อหาหลัก, ประโยคปิด และคำแนะนำภาพประกอบ ไม่ต้องอ้างข้อมูลที่ไม่ได้ให้มา");out.value=d.text||"ไม่มีข้อความตอบกลับ";}catch(e){out.value="ทำรายการไม่สำเร็จ: "+e.message;}finally{b.disabled=false;}
- });
- $id("ai-transcribe").addEventListener("click",async()=>{
-  const file=$id("ai-audio-file").files?.[0];if(!file){setStatus("ai-transcribe-status","กรุณาเลือกไฟล์เสียงก่อน");return;}if(file.size>18*1024*1024){setStatus("ai-transcribe-status","ไฟล์ใหญ่เกินไป กรุณาเลือกไฟล์ไม่เกิน 18 MB");return;}
-  const b=$id("ai-transcribe");b.disabled=true;setStatus("ai-transcribe-status","กำลังเตรียมและส่งไฟล์เสียง…");
-  try{const buf=await file.arrayBuffer(),bytes=new Uint8Array(buf);let binary="";const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));const base64=btoa(binary);const res=await post("/api/transcribe",{provider:provider.value,audio:{base64,mimeType:file.type||"audio/mpeg",filename:file.name},language:"th"});const d=await res.json();$id("ai-transcript").value=d.text||"";setStatus("ai-transcribe-status","ถอดเสียงสำเร็จด้วย "+d.provider+" · "+(d.text||"").length+" ตัวอักษร");}catch(e){setStatus("ai-transcribe-status","ถอดเสียงไม่สำเร็จ: "+e.message);}finally{b.disabled=false;}
- });
- $id("ai-transcript-captions").addEventListener("click",()=>{
-  const text=$id("ai-transcript").value.trim();if(!text){setStatus("ai-transcribe-status","ยังไม่มีข้อความถอดเสียง");return;}
-  if(typeof captions==="undefined")return setStatus("ai-transcribe-status","ไม่พบระบบแคปชั่นในโปรเจกต์");
-  const duration=(typeof vid!=="undefined"&&Number.isFinite(vid.duration)&&vid.duration>0)?vid.duration:Math.max(3,text.length/12);
-  const lines=text.split(/(?<=[.!?。！？])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
-  const chunks=lines.length>1?lines:text.match(/.{1,42}(?:\s|$)/g)?.map(x=>x.trim()).filter(Boolean)||[text];
-  const span=duration/chunks.length;
-  chunks.forEach((line,i)=>captions.push({id:++capId,text:line,start:+(i*span).toFixed(2),end:+Math.min(duration,(i+1)*span).toFixed(2),size:28,color:"#ffffff",pos:"bottom",x:.5,y:.85,plusStyle:"box"}));
-  renderCaptions();setStatus("ai-transcribe-status","เพิ่มซับ "+chunks.length+" ช่วงแล้ว · เวลาเป็นค่าประมาณ กรุณาตรวจในแท็บข้อความ");
- });
- async function makeTTS(){
-  const text=$id("ai-script-result").value.trim()||$id("ai-transcript").value.trim();if(!text){setStatus("ai-tts-status","กรุณาสร้างหรือใส่บทก่อน");return;}
-  const b=$id("ai-tts");b.disabled=true;setStatus("ai-tts-status","กำลังสร้างเสียงบรรยาย…");
-  try{const res=await post("/api/tts",{text,voice:$id("ai-voice").value});const blob=await res.blob(),audio=$id("ai-tts-player");if(audio.dataset.objectUrl)URL.revokeObjectURL(audio.dataset.objectUrl);const u=URL.createObjectURL(blob);audio.dataset.objectUrl=u;audio.src=u;audio.hidden=false;const dl=$id("ai-tts-download");dl.href=u;dl.hidden=false;await audio.play().catch(()=>{});setStatus("ai-tts-status","สร้างเสียงสำเร็จ · ฟังตัวอย่างหรือดาวน์โหลด MP3 เพื่อนำเข้าโปรเจกต์");}catch(e){setStatus("ai-tts-status","สร้างเสียงไม่สำเร็จ: "+e.message);}finally{b.disabled=false;}
- }
- $id("ai-tts").addEventListener("click",makeTTS);$id("ai-script-to-voice").addEventListener("click",makeTTS);
-})();
-
 </script>
 </body>
 </html>
