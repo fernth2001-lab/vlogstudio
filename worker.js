@@ -29,7 +29,7 @@ async function gemini(env, prompt, images=[], audio=null) {
   if(!res.ok) throw new Error(data.error?.message || "Gemini API error "+res.status);
   return (data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("\n").trim();
 }
-function dataUrlToBase64(value) { const m=String(value||"").match(/^data:([^;,]+);base64,([\s\S]+)$/); if(!m) throw new Error("รูปภาพต้องอยู่ในรูปแบบ data URL"); return {mimeType:m[1],base64:m[2]}; }
+function dataUrlToBase64(value) { const raw=typeof value==="string"?value:(value&&typeof value.dataUrl==="string"?value.dataUrl:(value&&typeof value.url==="string"?value.url:"")); const m=raw.match(/^data:([^;,]+);base64,([\s\S]+)$/); if(!m) throw new Error("รูปภาพต้องอยู่ในรูปแบบ data URL"); return {mimeType:m[1],base64:m[2]}; }
 export default {
  async fetch(request, env) {
   const origin=request.headers.get("Origin")||"";
