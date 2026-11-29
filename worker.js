@@ -235,7 +235,7 @@ export default {
 
         const form = new FormData();
         form.append("file", new Blob([bytes], { type: audio.mimeType }), rawAudio.filename || "audio.mp3");
-        form.append("model", env.OPENAI_TRANSCRIBE_MODEL || "gpt-transcribe");
+        form.append("model", env.OPENAI_TRANSCRIBE_MODEL || "gpt-4o-mini-transcribe");
         if (body.language) form.append("language", String(body.language));
 
         const res = await fetchWithTimeout("https://api.openai.com/v1/audio/transcriptions", {
