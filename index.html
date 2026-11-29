@@ -125,6 +125,71 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
  .r-9-16{height:min(48vh,360px)}
 }
 
+
+/* Pro editor UX v3 */
+:root{--panel:#171c29;--line:#303b51;--violet:#8f82ff}
+main{max-width:1600px}
+button,.file-btn{min-height:36px;padding:8px 11px;font-size:12px;flex:0 0 auto;border-radius:9px}
+button:focus-visible,.file-btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #a99eff;outline-offset:2px}
+.row{gap:7px}
+.card{padding:14px}
+.preview-wrap{width:min(100%,calc(68vh * 9 / 16));height:auto;aspect-ratio:9/16;max-height:68vh;display:flex;align-items:center;justify-content:center}
+.preview-wrap.r-16-9{width:min(100%,calc(68vh * 16 / 9));aspect-ratio:16/9}
+.preview-wrap.r-1-1{width:min(100%,68vh);aspect-ratio:1/1}
+.preview-wrap.r-4-5{width:min(100%,calc(68vh * 4 / 5));aspect-ratio:4/5}
+#video-canvas,#thumb-canvas{width:100%;height:100%;object-fit:contain}
+#thumb-wrap{max-height:78vh}
+#thumb-wrap.r-9-16{width:min(100%,calc(78vh * 9 / 16))}
+#thumb-wrap.r-16-9{width:min(100%,calc(78vh * 16 / 9))}
+#thumb-wrap.r-1-1{width:min(100%,78vh)}
+#thumb-wrap.r-4-5{width:min(100%,calc(78vh * 4 / 5))}
+.compact-select{width:auto;max-width:160px;min-height:36px;padding:7px 9px;font-size:12px}
+.playhead-row{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;margin-top:10px}
+.playhead-row span{font-variant-numeric:tabular-nums;font-size:11px;color:var(--mu)}
+#seek-range{margin:0;min-width:0}
+.timeline-shell{background:#111622;border:1px solid #303b51;border-radius:13px;padding:11px;margin-top:12px;overflow:hidden}
+.timeline-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;font-size:12px}
+.timeline-track{display:flex;gap:5px;overflow-x:auto;padding:4px 2px 10px;min-height:64px;scrollbar-width:thin}
+.timeline-clip{position:relative;min-width:88px;flex:1 0 88px;height:48px;border:1px solid #53607a;border-radius:7px;background:linear-gradient(135deg,#343e58,#242b3d);color:#fff;padding:5px;text-align:left;overflow:hidden}
+.timeline-clip.active{border:2px solid #a99eff;background:#38345f}
+.timeline-clip .clip-no{font-size:10px;color:#d4ceff}
+.timeline-clip .clip-name{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timeline-clip[draggable=true]{cursor:grab}
+.timeline-clip.dragging{opacity:.35}
+.timeline-empty{color:#8490a8;font-size:11px;padding:15px}
+.transition-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap;border-top:1px solid #283146;padding-top:9px}
+.transition-controls .lbl{flex:1;min-width:120px;font-size:11px}
+.transition-controls select{min-height:34px;font-size:12px}
+.box-item{padding:8px 10px;gap:8px}
+.box-item button{min-height:32px;padding:6px 9px}
+#queue-list .box-item{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#queue-list .box-item>div:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cover-controls{align-items:end}
+.cover-controls .lbl{flex:1;min-width:180px}
+#preview-fullscreen-btn{white-space:nowrap}
+#preview-wrap:fullscreen{width:auto;height:100vh;max-height:100vh;aspect-ratio:auto;border:0;border-radius:0;background:#05060a}
+#preview-wrap:fullscreen canvas{width:100%;height:100%;object-fit:contain}
+@media(min-width:900px){
+ #tab-main.active{grid-template-columns:minmax(320px,1.1fr) minmax(300px,.9fr)}
+ #tab-main>.card:first-child{position:sticky;top:105px;max-height:calc(100vh - 125px);overflow:auto}
+ #tab-main>.card:first-child .preview-wrap{max-height:58vh}
+ #tab-main>.card:first-child .preview-wrap.r-9-16{width:min(100%,calc(58vh * 9 / 16))}
+}
+@media(max-width:899px){
+ main{padding:10px}
+ .preview-wrap{max-height:55vh}
+ .timeline-head{align-items:flex-start;flex-direction:column;gap:3px}
+ .timeline-track{min-height:58px}
+ .timeline-clip{height:46px}
+ .bottom-nav{min-height:54px}
+}
+@media(max-width:420px){
+ button,.file-btn{min-height:34px;padding:7px 8px;font-size:11px}
+ .card{padding:10px}
+ .compact-select{max-width:135px}
+ .preview-wrap{max-height:50vh}
+}
+
 </style>
 </head>
 <body>
@@ -146,10 +211,12 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
         <label class="file-btn primary" for="video-input">เลือกคลิป</label>
         <input type="file" id="video-input" accept="video/*" multiple>
         <button id="play-btn" type="button">เล่น / หยุด</button>
-        <button id="ratio-btn" class="sm" type="button">9:16</button>
+        <select id="ratio-select" class="compact-select" aria-label="อัตราส่วนวิดีโอ"><option value="9:16">แนวตั้ง 9:16</option><option value="16:9">แนวนอน 16:9</option><option value="1:1">จัตุรัส 1:1</option><option value="4:5">โพสต์ 4:5</option></select>
+        <button id="preview-fullscreen-btn" class="sm" type="button">ขยายพรีวิว</button>
       </div>
 
-      <input id="seek-range" type="range" min="0" max="1000" step="0.1" value="0" aria-label="เลื่อนตำแหน่งวิดีโอ">
+      <div class="playhead-row"><span id="playhead-current">00:00</span><input id="seek-range" type="range" min="0" max="1000" step="0.1" value="0" aria-label="เลื่อนตำแหน่งวิดีโอ"><span id="playhead-total">00:00</span></div>
+      <div class="timeline-shell"><div class="timeline-head"><b>ไทม์ไลน์</b><span class="sub">แตะคลิปเพื่อไปยังฉาก · ลากเพื่อเรียงลำดับ</span></div><div id="timeline-track" class="timeline-track"><div class="timeline-empty">เพิ่มคลิปเพื่อเริ่มตัดต่อ</div></div><div id="transition-controls" class="transition-controls"><label class="lbl">เปลี่ยนฉาก<select id="transition-select"><option value="cut">ตัดตรง</option><option value="fade">Crossfade</option></select></label><label class="lbl">ระยะเวลา<select id="transition-duration"><option value="0.25">0.25 วินาที</option><option value="0.5" selected>0.5 วินาที</option><option value="0.8">0.8 วินาที</option><option value="1.2">1.2 วินาที</option></select></label></div></div>
       <div class="editor-toolbar"><span class="section-kicker">Edit controls</span><div class="row">
         <button id="split-btn" class="warn-btn" type="button">หั่นท่อนตรงนี้</button>
         <button id="reset-seg-btn" class="sm" type="button">คืนท่อนเต็ม</button>
@@ -331,7 +398,8 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
         <button id="draw-thumb-btn" class="primary" type="button">อัปเดตปก</button>
         <button id="dl-thumb-btn" class="ok-btn" type="button">บันทึก PNG</button>
       </div>
-      <div class="preview-wrap r-16-9" id="thumb-wrap" style="margin-top:12px">
+      <div class="row cover-controls"><label class="lbl">ขนาดภาพปก<select id="thumb-ratio"><option value="9:16" selected>แนวตั้ง 9:16 (TikTok / Reels)</option><option value="16:9">แนวนอน 16:9 (YouTube)</option><option value="1:1">จัตุรัส 1:1</option><option value="4:5">โพสต์ 4:5</option></select></label><button id="thumb-fit-btn" class="sm" type="button">พอดีหน้าจอ</button></div>
+      <div class="preview-wrap r-9-16" id="thumb-wrap" style="margin-top:12px">
         <canvas id="thumb-canvas" width="960" height="540"></canvas>
       </div>
     </div>
