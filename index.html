@@ -376,14 +376,20 @@ async function callAi(prompt, provider = 'auto') {
 }
 
 $('check-ai-btn').onclick = async () => {
-  setAiMsg('กำลังตรวจสอบ /api/health...');
+  setAiMsg('กำลังตรวจ Worker และทดลองเรียก AI จริง...');
   try {
-    const res = await fetch(`${AI_BASE}/api/health`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    setAiMsg(`AI พร้อมใช้ · OpenAI: ${data.providers?.openai ? 'เปิด' : 'ไม่ได้ตั้ง'} | Gemini: ${data.providers?.gemini ? 'เปิด' : 'ไม่ได้ตั้ง'}`);
+    const healthRes = await fetch(`${AI_BASE}/api/health`);
+    const health = await healthRes.json();
+    if (!healthRes.ok) throw new Error(health.error || `Health HTTP ${healthRes.status}`);
+    const testRes = await fetch(`${AI_BASE}/api/ai`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({prompt:'ตอบกลับด้วยคำว่า READY เท่านั้น', provider:'auto'})
+    });
+    const test = await testRes.json();
+    if (!testRes.ok || test.error) throw new Error(test.error || `AI HTTP ${testRes.status}`);
+    setAiMsg(`เชื่อมต่อ AI สำเร็จจริง · Provider: ${test.provider || 'auto'} · OpenAI Key: ${health.providers?.openai ? 'ตั้งแล้ว' : 'ไม่พบ'} · Gemini Key: ${health.providers?.gemini ? 'ตั้งแล้ว' : 'ไม่พบ'}`);
   } catch (err) {
-    setAiMsg(`เชื่อมต่อ AI ไม่สำเร็จ: ${err.message}`);
+    setAiMsg(`ทดสอบ AI ไม่ผ่าน: ${err.message} · ตรวจ Worker, Secrets, CORS และโควตา API`);
   }
 };
 
@@ -837,6 +843,58 @@ function frame() {
   drawCaps(cx, w, h, cur);
   requestAnimationFrame(frame);
 }
+
+/* Timeline seek + portable project settings */
+const seekRange = $('seek-range');
+seekRange.addEventListener('input', () => {
+  if (Number.isFinite(vid.duration) && vid.duration > 0) vid.currentTime = (Number(seekRange.value)/1000) * vid.duration;
+});
+vid.addEventListener('timeupdate', () => {
+  if (Number.isFinite(vid.duration) && vid.duration > 0) seekRange.value = String(Math.round((vid.currentTime/vid.duration)*1000));
+});
+vid.addEventListener('loadedmetadata', () => { seekRange.value = '0'; });
+$('save-project-btn').onclick = () => {
+  const project = {
+    app: 'Vlog Studio Easy', version: 2, savedAt: new Date().toISOString(),
+    media: clipQueue.map(c => c.name),
+    ratio, filter, filterK, voiceVol, bgmVol,
+    captions, segments,
+    placed: placed.filter(p => p.type === 'char').map(p => ({...p})),
+    markers
+  };
+  const blob = new Blob([JSON.stringify(project, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'vlog-studio-project.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  say('บันทึกไฟล์โปรเจกต์แล้ว · ตอนเปิดอีกครั้งให้เลือกไฟล์วิดีโอต้นฉบับตามรายการในโปรเจกต์');
+};
+$('load-project-input').onchange = async e => {
+  const file = e.target.files?.[0]; if (!file) return;
+  try {
+    const p = JSON.parse(await file.text());
+    if (p.app !== 'Vlog Studio Easy' || ![1,2].includes(p.version)) throw new Error('ไฟล์นี้ไม่ใช่โปรเจกต์ Vlog Studio ที่รองรับ');
+    ratio = p.ratio === '16:9' ? '16:9' : '9:16';
+    filter = ['none','sunny','pastel','vintage'].includes(p.filter) ? p.filter : 'none';
+    filterK = Math.max(0,Math.min(1,Number(p.filterK ?? .85)));
+    voiceVol = Math.max(0,Math.min(1.5,Number(p.voiceVol ?? 1)));
+    bgmVol = Math.max(0,Math.min(1,Number(p.bgmVol ?? .4)));
+    captions = Array.isArray(p.captions) ? p.captions : [];
+    segments = Array.isArray(p.segments) ? p.segments : [];
+    placed = Array.isArray(p.placed) ? p.placed : [];
+    markers = Array.isArray(p.markers) ? p.markers : [];
+    [cv.width,cv.height] = SIZES[ratio]; $('ratio-btn').textContent = ratio;
+    $('preview-wrap').className = 'preview-wrap r-' + ratio.replace(':','-');
+    $('fi-range').value = String(Math.round(filterK*100)); $('fi-val').textContent = Math.round(filterK*100)+'%';
+    $('vv-range').value = String(Math.round(voiceVol*100)); $('vv-val').textContent = Math.round(voiceVol*100)+'%';
+    $('bv-range').value = String(Math.round(bgmVol*100)); $('bv-val').textContent = Math.round(bgmVol*100)+'%';
+    renderCaptions(); renderPlaced(); renderMarkers(); renderSegs();
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active',b.dataset.filter===filter));
+    const names = Array.isArray(p.media) ? p.media.join(', ') : 'ไม่ระบุ';
+    say('เปิดการตั้งค่าโปรเจกต์แล้ว · คลิปต้นฉบับที่ต้องเลือกใหม่: '+names);
+  } catch(err) { say('เปิดโปรเจกต์ไม่สำเร็จ: '+err.message); }
+  e.target.value = '';
+};
+
 drawThumb(false);
 frame();
 </script>
