@@ -6,7 +6,7 @@ compatibility_date = "2026-11-29"
 CORS_ORIGIN = "https://fernth2001-lab.github.io"
 OPENAI_MODEL = "gpt-5.5"
 GEMINI_MODEL = "gemini-2.5-flash"
-OPENAI_TRANSCRIBE_MODEL = "gpt-transcribe"
+OPENAI_TRANSCRIBE_MODEL = "gpt-4o-mini-transcribe"
 OPENAI_TTS_MODEL = "gpt-4o-mini-tts"
 
 [[ratelimits]]
