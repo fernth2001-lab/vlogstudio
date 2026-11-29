@@ -854,7 +854,8 @@ function drawOverlayTracks(ctx2d,cur,w,h){
     if(!t.enabled||cur<t.start||cur>t.end||!v.videoWidth||v.readyState<2)return;
     const elapsed=cur-t.start;
     if(Math.abs(v.currentTime-elapsed)>.35){try{v.currentTime=Math.min(elapsed,Math.max(0,v.duration-.05));}catch(_){}}
-    const ow=w*t.size,oh=ow*(v.videoHeight/v.videoWidth);
+    const aspect=v.videoHeight/v.videoWidth;
+    const ow=Math.min(w*t.size,h*.46/aspect),oh=ow*aspect;
     const margin=12;
     let x=margin,y=margin;
     if(t.pos==='br'){x=w-ow-margin;y=h-oh-margin;}
