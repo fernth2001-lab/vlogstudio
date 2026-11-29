@@ -756,7 +756,7 @@ function renderCaptions() {
   </div>
  `).join('');
 }
-$('captions-list').addEventListener('input',e=>{const field=e.target.dataset.capfield;if(!field)return;const root=e.target.closest('[data-caption-id]'),c=root&&captions.find(x=>x.id==root.dataset.captionId);if(!c)return;let v=e.target.value;if(['start','end','size'].includes(field))v=Number(v);if(field==='x'||field==='y')v=Number(v)/100;c[field]=v;if(field==='x'||field==='y'){const out=root.querySelector(field==='x'?'[data-xval]':'[data-yval]');if(out)out.textContent=e.target.value+'%';}if(field==='start'||field==='end'){if(c.end<=c.start)c.end=c.start+.1;}if(field==='pos'){const y=c.pos==='top'?.15:c.pos==='center'?.5:.85;c.y=y;} });
+$('captions-list').addEventListener('input',e=>{const field=e.target.dataset.capfield;if(!field)return;const root=e.target.closest('[data-caption-id]'),c=root&&captions.find(x=>x.id==root.dataset.captionId);if(!c)return;let v=e.target.value;if(['start','end','size'].includes(field))v=Number(v);if(field==='x'||field==='y')v=Number(v)/100;if(field==='plusStyle'&&v==='none')v='';c[field]=v;if(field==='x'||field==='y'){const out=root.querySelector(field==='x'?'[data-xval]':'[data-yval]');if(out)out.textContent=e.target.value+'%';}if(field==='start'||field==='end'){if(c.end<=c.start)c.end=c.start+.1;}if(field==='pos'){const y=c.pos==='top'?.15:c.pos==='center'?.5:.85;c.y=y;} });
 $('captions-list').addEventListener('change',e=>{if(e.target.dataset.capfield){renderCaptions();}});
 $('captions-list').addEventListener('click',e=>{const id=e.target.dataset.cdel;if(id){captions=captions.filter(c=>c.id!=id);renderCaptions();}});
 
