@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vlog Studio Mobile Pro</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--c2:#222732;--tx:#f5f7fa;--mu:#9aa3b2;--ac:#ff5a36;--bd:#2c3240;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"CustomCaptionFont",system-ui,"Noto Sans Thai",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:#0f1115f0;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:17px}
+.badge{font-size:11px;background:#ff5a3629;color:#ff866b;padding:4px 8px;border-radius:99px;font-weight:600}
+main{padding:14px;max-width:680px;margin:auto}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.preview-box{position:relative;background:#050608;border-radius:14px;overflow:hidden;border:1px solid var(--bd);margin:0 auto;touch-action:none}
+.ratio-9-16{height:min(60vh,430px);aspect-ratio:9/16}
+.ratio-16-9{width:100%;aspect-ratio:16/9}
+.feed-mini{width:240px;box-shadow:0 8px 24px #0008}
+canvas{width:100%;height:100%;display:block}
+#src-video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button,.file-btn{border:1px solid var(--bd);background:var(--c2);color:var(--tx);padding:10px 12px;border-radius:12px;font:600 13px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+button:active,.file-btn:active{transform:scale(.98)}
+.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+.secondary{background:#ffb02024;border-color:#ffb02066;color:#ffd176}
+.active-chip{background:var(--ac);border-color:var(--ac);color:#fff}
+.danger{background:#ef444424;border-color:#ef444459;color:#fca5a5;padding:6px 10px;min-height:36px;font-size:12px}
+.mini-btn{padding:6px 9px;min-height:36px;font-size:12px}
+button:disabled{opacity:.45}
+input[type=file]{display:none}
+input[type=text],input[type=number],input[type=color],select{width:100%;background:var(--c2);color:var(--tx);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;font-size:14px;margin-bottom:10px;font-family:inherit}
+input[type=color]{padding:4px 8px;height:42px}
+.slider-group{margin-bottom:12px}
+.slider-label{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin-bottom:5px}
+input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff0d;font-size:13px;gap:10px}
+.toggle-row:last-child{border-bottom:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+.item{display:flex;justify-content:space-between;align-items:center;background:var(--c2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;gap:8px}
+.item.playing{border-color:var(--ac);background:#ff5a3614}
+.item.cut{opacity:.45}
+.item.cut b,.item.cut .meta{text-decoration:line-through}
+.meta{font-size:12px;color:var(--mu);margin-top:2px;word-break:break-all}
+.meter{height:6px;background:#0c0e12;border-radius:99px;overflow:hidden;margin-top:6px}
+#voice-meter{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#ffb020,#ff5a36)}
+.status-text{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.5}
+.dl{display:block;margin-top:8px;padding:12px;text-align:center;background:var(--ac);color:#fff;border-radius:12px;font-weight:700;text-decoration:none;font-size:14px}
+.bottom-nav{position:fixed;inset:auto 0 0 0;background:#14171ef5;backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(3,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{background:transparent;border:0;border-radius:0;color:var(--mu);padding:14px 6px;font-size:12px}
+.nav-btn.active{color:var(--ac);background:#ff5a3614}
+.hook-card{background:var(--c2);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6}
+.hook-card b{color:#ffd176}
+.emoji-thumb{width:34px;height:34px;object-fit:contain;border-radius:8px;background:#0c0e12;padding:2px;border:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<header><h1>Vlog Studio Mobile Pro</h1><span class="badge" id="time-badge">00:00.0 / 00:00.0</span></header>
+<main>
+<!-- TAB 1 -->
+<section id="tab-edit" class="tab-panel active">
+  <div class="card">
+    <div class="card-title"><span>พรีวิว &amp; เรียงฟุตเทจ / หั่นท่อน</span><span id="duck-indicator" class="badge">Ducking: OFF</span></div>
+    <div id="preview-container" class="preview-box ratio-9-16"><canvas id="video-canvas" width="360" height="640"></canvas></div>
+    <div class="btn-row">
+      <label class="file-btn primary">เลือกฟุตเทจ (หลายไฟล์)<input type="file" id="video-input" accept="video/*" multiple></label>
+      <button id="play-btn">เล่น / หยุด</button>
+      <button id="ratio-btn">9:16</button>
+      <button id="export-btn" class="secondary">Export</button>
+      <button id="stop-export-btn" class="danger" style="display:none">หยุด Export</button>
+    </div>
+    <div id="clip-queue-list"></div>
+
+    <div class="btn-row" style="margin-top:10px">
+      <button id="split-btn" class="primary" style="flex:1">หั่นท่อนตรงเวลาปัจจุบัน</button>
+      <button id="reset-segments-btn">รีเซ็ตท่อน</button>
+    </div>
+    <div id="segments-list"></div>
+
+    <div class="grid-2" style="margin-top:10px">
+      <div><div class="slider-label"><span>เริ่มตัดขอบนอก (วินาที)</span></div><input type="number" id="trim-start" step="0.1" min="0" value="0" style="margin:0"></div>
+      <div><div class="slider-label"><span>จบขอบนอก (0 = ท้ายคลิป)</span></div><input type="number" id="trim-end" step="0.1" min="0" value="0" style="margin:0"></div>
+    </div>
+    <div id="edit-status" class="status-text">พร้อมใช้งาน — เลือกฟุตเทจ เรียงลำดับ หั่นท่อน ใส่แคปชั่น/อิโมจิ/SFX แล้วกด Export</div>
+    <div id="export-result"></div>
+  </div>
+
+  <!-- Custom Fonts & Captions -->
+  <div class="card">
+    <div class="card-title">ฟอนต์ที่ดาวน์โหลดมา &amp; แคปชั่น</div>
+    <div class="btn-row" style="margin-top:0;margin-bottom:10px">
+      <label class="file-btn secondary" style="flex:1">+ โหลดฟอนต์ (.ttf/.otf/.woff2)<input type="file" id="font-input" accept=".ttf,.otf,.woff,.woff2,font/*"></label>
+    </div>
+    <div id="font-status" class="meta" style="margin-bottom:10px">ฟอนต์ปัจจุบัน: ระบบเริ่มต้น (โหลดไฟล์ฟอนต์จากเครื่องเพิ่มได้)</div>
+
+    <input type="text" id="cap-text" placeholder="พิมพ์แคปชั่น เช่น เปิดกรุความลับสายคอนเทนต์!">
+    <div class="grid-2">
+      <div><div class="slider-label"><span>เริ่ม (วินาที)</span></div><input type="number" id="cap-start" step="0.1" min="0" value="0" style="margin:0"></div>
+      <div><div class="slider-label"><span>ถึง (วินาที)</span></div><input type="number" id="cap-end" step="0.1" min="0.5" value="4" style="margin:0"></div>
+    </div>
+    <div class="grid-3" style="margin-top:10px">
+      <div><div class="slider-label"><span>ขนาดตัวอักษร</span></div><input type="number" id="cap-size" min="16" max="80" value="28" style="margin:0"></div>
+      <div><div class="slider-label"><span>สีตัวอักษร</span></div><input type="color" id="cap-color" value="#ffffff" style="margin:0"></div>
+      <div><div class="slider-label"><span>ตำแหน่ง</span></div>
+        <select id="cap-pos" style="margin:0">
+          <option value="bottom">ล่าง</option>
+          <option value="top">บน</option>
+          <option value="center">กลาง</option>
+        </select>
+      </div>
+    </div>
+    <div class="toggle-row"><span>กล่องพื้นหลังแคปชั่น</span><input type="checkbox" id="cap-box" checked></div>
+    <button id="add-cap-btn" class="primary" style="width:100%;margin-top:8px">+ เพิ่มแคปชั่นลงคลิป</button>
+    <div id="captions-list"></div>
+  </div>
+
+  <!-- Downloaded Emoji / Sticker & SFX -->
+  <div class="card">
+    <div class="card-title">อิโมจิที่ดาวน์โหลดมา &amp; เสียงเอฟเฟกต์ (SFX)</div>
+    <div class="btn-row" style="margin-top:0;margin-bottom:10px">
+      <label class="file-btn secondary" style="flex:1">+ โหลดรูปอิโมจิ/สติกเกอร์<input type="file" id="emoji-input" accept="image/*" multiple></label>
+      <label class="file-btn secondary" style="flex:1">+ โหลดเสียง SFX<input type="file" id="sfx-file-input" accept="audio/*" multiple></label>
+    </div>
+
+    <div class="grid-3">
+      <div><div class="slider-label"><span>เริ่ม (วินาที)</span></div><input type="number" id="emo-start" step="0.1" min="0" value="0" style="margin:0"></div>
+      <div><div class="slider-label"><span>ถึง (วินาที)</span></div><input type="number" id="emo-end" step="0.1" min="0.5" value="3" style="margin:0"></div>
+      <div><div class="slider-label"><span>ขนาด (px)</span></div><input type="number" id="emo-size" min="32" max="220" value="76" style="margin:0"></div>
+    </div>
+    <div class="meta" style="margin-top:6px">เคล็ดลับ: เมื่ออิโมจิแสดงบนพรีวิว สามารถใช้นิ้วหรือเมาส์ลากย้ายตำแหน่งบนจอได้เลย</div>
+    <div id="emoji-library"></div>
+    <div id="placed-emojis-list"></div>
+
+    <div class="btn-row" style="margin-top:12px">
+      <button id="add-marker-btn" class="primary" style="flex:1">+ ปักหมุด SFX ตอนนี้</button>
+      <select id="sfx-type" style="width:auto;margin:0;min-height:44px">
+        <option value="pop">Built-in: Pop</option>
+        <option value="whoosh">Built-in: Whoosh</option>
+        <option value="ding">Built-in: Ding</option>
+      </select>
+      <button id="test-sfx-btn">ลองเสียง</button>
+    </div>
+    <div id="custom-sfx-list"></div>
+    <div class="toggle-row" style="margin-top:6px"><span>เล่น SFX อัตโนมัติเมื่อถึงจุดปักหมุด</span><input type="checkbox" id="auto-sfx" checked></div>
+    <div id="markers-list"></div>
+  </div>
+
+  <!-- Custom Presets -->
+  <div class="card">
+    <div class="card-title">บันทึก Preset ส่วนตัว (My Style)</div>
+    <div class="btn-row" style="margin-top:0">
+      <input type="text" id="preset-name-input" placeholder="ตั้งชื่อสไตล์ เช่น เล่าเรื่องโทนอุ่น" style="margin:0;flex:1">
+      <button id="save-preset-btn" class="primary">บันทึก</button>
+    </div>
+    <div id="custom-presets-list"></div>
+  </div>
+
+  <!-- Pixel Color & Visual FX -->
+  <div class="card">
+    <div class="card-title">ฟิลเตอร์สีแบบพิกเซล &amp; เอฟเฟกต์ภาพ</div>
+    <div class="btn-row" id="filter-buttons" style="margin-top:0">
+      <button data-filter="none" class="active-chip">Original</button>
+      <button data-filter="sunny">Sunny Vlog</button>
+      <button data-filter="pastel">Soft Korean</button>
+      <button data-filter="vintage">Moody Film</button>
+    </div>
+    <div class="slider-group" style="margin-top:12px">
+      <div class="slider-label"><span>ความเข้มฟิลเตอร์ (Filter Intensity)</span><span id="filter-intensity-val">85%</span></div>
+      <input type="range" id="filter-intensity" min="0" max="100" value="85">
+    </div>
+    <div>
+      <div class="toggle-row"><span>Slow Zoom (ซูมเข้าช้าๆ)</span><input type="checkbox" id="fx-zoom" checked></div>
+      <div class="toggle-row"><span>Vignette (ขอบมืดดึงสายตา)</span><input type="checkbox" id="fx-vignette" checked></div>
+    </div>
+  </div>
+
+  <!-- Audio Balance -->
+  <div class="card">
+    <div class="card-title">ระบบปรับสมดุลเสียง (Audio Balance)</div>
+    <div class="btn-row" style="margin:0 0 10px">
+      <label class="file-btn">เลือกเพลง BGM<input type="file" id="bgm-input" accept="audio/*"></label>
+      <button id="auto-balance-btn" class="secondary">Auto Balance แนะนำ</button>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>ความดังเสียงพูด / คลิปต้นฉบับ</span><span id="voice-vol-val">100%</span></div>
+      <input type="range" id="voice-vol" min="0" max="150" value="100">
+      <div class="meter"><div id="voice-meter"></div></div>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>ความดังเพลงประกอบ (BGM ปกติ)</span><span id="bgm-vol-val">45%</span></div>
+      <input type="range" id="bgm-vol" min="0" max="100" value="45">
+    </div>
+    <div class="toggle-row">
+      <div><strong>Smart Auto Ducking</strong><div class="meta">ลดเสียงเพลงอัตโนมัติเมื่อมีเสียงพูดหรือเสียงดังในคลิป</div></div>
+      <input type="checkbox" id="auto-ducking" checked>
+    </div>
+    <div class="slider-group" style="margin:8px 0 0">
+      <div class="slider-label"><span>ระดับเพลงตอนถูกกดเสียง (Ducked BGM)</span><span id="duck-level-val">15%</span></div>
+      <input type="range" id="duck-level" min="5" max="50" value="15">
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2: HOOK GENERATOR -->
+<section id="tab-hook" class="tab-panel">
+  <div class="card">
+    <div class="card-title">ดึงฮุก 3 วินาทีแรก &amp; ส่งเข้าแคปชั่น</div>
+    <input type="text" id="hook-topic" placeholder="หัวข้อ เช่น สูตรลับทำคอนเทนต์ให้คนหยุดดู">
+    <input type="text" id="hook-highlight" placeholder="จุดพีคใน 3 วิแรก เช่น เล่าเรื่องจริงแบบไม่ยืดเยื้อ">
+    <select id="hook-mood">
+      <option value="ชวนคิดน่าติดตาม">โทนชวนคิด น่าติดตาม</option>
+      <option value="เล่าเรื่องเป็นกันเอง">โทนเล่าเรื่อง เป็นกันเอง</option>
+      <option value="กระชับตรงประเด็น">โทนกระชับ ตรงประเด็น</option>
+    </select>
+    <button id="generate-hook-btn" class="primary" style="width:100%">สร้างฮุก 3 วิ</button>
+    <div id="hook-results"></div>
+  </div>
+</section>
+
+<!-- TAB 3: THUMBNAIL MAKER -->
+<section id="tab-thumb" class="tab-panel">
+  <div class="card">
+    <div class="card-title">ออกแบบภาพหน้าปก</div>
+    <button id="grab-frame-btn" class="secondary" style="width:100%;margin-bottom:10px">ดึงภาพจากเฟรมวิดีโอปัจจุบัน (พร้อมฟิลเตอร์ &amp; อิโมจิ)</button>
+    <input type="text" id="thumb-line1" placeholder="พาดหัวบรรทัดที่ 1 (สั้น กระชับ)" value="ห้ามพลาด!">
+    <input type="text" id="thumb-line2" placeholder="พาดหัวบรรทัดที่ 2" value="สูตรนี้ใช้ได้จริง">
+    <div class="grid-2">
+      <select id="thumb-badge-theme" style="margin:0">
+        <option value="yellow-black">ป้ายเหลือง + ตัวดำ</option>
+        <option value="red-white">ป้ายแดง + ตัวขาว</option>
+        <option value="green-black">ป้ายเขียว + ตัวดำ</option>
+      </select>
+      <button id="mobile-size-btn">ขนาดฟีดมือถือ: ปกติ</button>
+    </div>
+    <div class="btn-row">
+      <button id="render-thumb-btn" class="primary" style="flex:1">อัปเดตหน้าปก</button>
+      <button id="download-thumb-btn" class="secondary" style="flex:1">บันทึก PNG</button>
+    </div>
+    <div id="thumb-box" class="preview-box ratio-16-9" style="margin-top:12px"><canvas id="thumb-canvas" width="960" height="540"></canvas></div>
+    <div id="thumb-status" class="status-text">รองรับฟอนต์ที่ดาวน์โหลดมาอัตโนมัติ กด “ขนาดฟีดมือถือ” เพื่อเช็กความชัด</div>
+  </div>
+</section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="tab-edit">ตัดต่อ &amp; ใส่ของ</button>
+  <button class="nav-btn" data-tab="tab-hook">ดึงฮุก 3 วิ</button>
+  <button class="nav-btn" data-tab="tab-thumb">ภาพหน้าปก</button>
+</nav>
+<video id="src-video" playsinline preload="auto"></video>
+<audio id="src-bgm" loop></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'vlog_studio_custom_presets_v6';
+const SIZES = {'9:16': [360, 640], '16:9': [640, 360]};
+const S = {
+  filter:'none', filterIntensity:.85, ratio:'9:16', zoom:true, vignette:true,
+  voiceVol:1, bgmVol:.45, autoDucking:true, duckLevel:.15, autoSfx:true,
+  markers:[], exporting:false, ducked:false
+};
+const vid = $('src-video'), bgm = $('src-bgm'), cv = $('video-canvas');
+const cx = cv.getContext('2d', {willReadFrequently:true});
+const stEl = $('edit-status');
+
+let ac, gV, gB, an, dest, freq, vSrc, bSrc, rec, chunks = [], fired = new Set(), mid = 0, lastLoud = 0, miniFeed = false;
+let clipQueue = [], activeIdx = -1, autoAdvanceOnLoad = false;
+let segments = [], segId = 0, activeSegIdx = 0;
+let captions = [], capId = 0;
+let emojiLibrary = [], placedEmojis = [], emoId = 0, draggingEmoji = null;
+let customSfxList = [];
+let activeFontFamily = 'system-ui,"Noto Sans Thai",Roboto,sans-serif';
+
+const say = t => stEl.textContent = t;
+const fmt = s => { s = Math.max(0, +s || 0); return String(Math.floor(s/60)).padStart(2,'0') + ':' + (s%60).toFixed(1).padStart(4,'0'); };
+const t0 = () => Math.max(0, +$('trim-start').value || 0);
+const t1 = () => { const e = +$('trim-end').value, d = vid.duration || 0; return (e > t0() + .2 && e <= d) ? e : d; };
+
+/* ---------- custom font loader ---------- */
+$('font-input').onchange = async e => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  try {
+    const buf = await f.arrayBuffer();
+    const cleanName = 'UploadedFont_' + Date.now();
+    const face = new FontFace(cleanName, buf);
+    await face.load();
+    document.fonts.add(face);
+    activeFontFamily = `"${cleanName}", system-ui, "Noto Sans Thai", sans-serif`;
+    document.body.style.fontFamily = activeFontFamily;
+    $('font-status').textContent = `ฟอนต์ปัจจุบัน: ${f.name} (ใช้งานได้ทั้งแคปชั่นและภาพหน้าปก)`;
+    say('โหลดฟอนต์ "' + f.name + '" สำเร็จแล้ว');
+  } catch (_) {
+    say('⚠️ โหลดไฟล์ฟอนต์นี้ไม่สำเร็จ ลองใช้ไฟล์ .ttf หรือ .woff2');
+  }
+};
+
+/* ---------- audio & SFX ---------- */
+function connectSources() {
+  if (!ac) return;
+  if (vid.src && !vSrc) { vSrc = ac.createMediaElementSource(vid); vSrc.connect(an); }
+  if (bgm.src && !bSrc) { bSrc = ac.createMediaElementSource(bgm); bSrc.connect(gB); }
+}
+function initAudio() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    gV = ac.createGain(); gB = ac.createGain(); an = ac.createAnalyser(); an.fftSize = 256;
+    freq = new Uint8Array(an.frequencyBinCount); dest = ac.createMediaStreamDestination();
+    an.connect(gV); [gV, gB].forEach(g => { g.connect(ac.destination); g.connect(dest); });
+  }
+  connectSources(); syncGains(S.ducked);
+  if (ac.state === 'suspended') ac.resume();
+}
+function syncGains(duck) {
+  if (!ac) return; const t = ac.currentTime;
+  gV.gain.setTargetAtTime(S.voiceVol, t, .03);
+  gB.gain.setTargetAtTime(duck ? Math.min(S.bgmVol, S.duckLevel) : S.bgmVol, t, duck ? .08 : .4);
+}
+function playCustomSfxUrl(url) {
+  initAudio();
+  const a = new Audio(url);
+  a.crossOrigin = 'anonymous';
+  a.play().catch(() => {});
+  try {
+    const src = ac.createMediaElementSource(a);
+    src.connect(ac.destination);
+    if (dest) src.connect(dest);
+  } catch (_) {}
+}
+function sfx(typeOrCustom) {
+  initAudio();
+  if (typeOrCustom && typeOrCustom.startsWith('custom:')) {
+    const id = typeOrCustom.slice(7);
+    const found = customSfxList.find(x => x.id === id);
+    if (found) { playCustomSfxUrl(found.url); return; }
+  }
+  const P = {pop:['sine',240,680,.09,.25,.12], whoosh:['triangle',140,520,.22,.22,.25], ding:['sine',988,1318,.08,.2,.36]}[typeOrCustom] || P?.pop || ['sine',240,680,.09,.25,.12];
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = P[0]; o.frequency.setValueAtTime(P[1], t);
+  if (typeOrCustom === 'ding') o.frequency.setValueAtTime(P[2], t + P[3]); else o.frequency.exponentialRampToValueAtTime(P[2], t + P[3]);
+  g.gain.setValueAtTime(typeOrCustom === 'whoosh' ? .02 : P[4], t);
+  if (typeOrCustom === 'whoosh') g.gain.linearRampToValueAtTime(.22, t + .1);
+  g.gain.exponentialRampToValueAtTime(.001, t + P[5] - .01);
+  o.connect(g); g.connect(ac.destination); g.connect(dest); o.start(t); o.stop(t + P[5]);
+}
+
+/* ---------- pixel color grading ---------- */
+function applyPixelFilter(ctx2d, w, h, n
