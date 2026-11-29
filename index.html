@@ -170,6 +170,31 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
 #tab-hook .card,#tab-thumb .card{border-radius:20px}button,.file-btn{touch-action:manipulation}
 @media(max-width:380px){.home-welcome h2{font-size:25px}.home-shortcuts{gap:6px}.home-shortcuts button{padding:11px 7px}.home-shortcuts button b{font-size:11px}}
 
+
+/* Production workspace: responsive desktop + touch-first controls */
+@media(min-width:900px){
+  main{max-width:1180px;padding:26px 24px 40px}
+  #tab-main.active{display:block}
+  #tab-main>.card:has(#preview-wrap){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);column-gap:22px;align-items:start;padding:22px}
+  #tab-main>.card:has(#preview-wrap) #preview-wrap{grid-column:1;grid-row:1 / span 3;width:min(100%,620px);max-height:76vh;margin:0 auto}
+  #tab-main>.card:has(#preview-wrap) #ai-director{grid-column:2;grid-row:1}
+  #tab-main>.card:has(#preview-wrap)>.row{grid-column:2;margin-top:8px}
+  #tab-main>.card:has(#preview-wrap) #segments-list,#tab-main>.card:has(#preview-wrap) #queue-list,#tab-main>.card:has(#preview-wrap) #status-text,#tab-main>.card:has(#preview-wrap) #export-result{grid-column:2}
+  #tab-main>.card:has(#preview-wrap) #ai-plan{max-height:240px}
+  #tab-main .simple-tools{margin-top:18px}
+  .home-welcome{padding:34px 38px}.home-welcome h2{font-size:36px}
+  .home-shortcuts{gap:14px}.home-shortcuts button{padding:20px}
+  .bottom-nav{max-width:520px;left:50%;right:auto;transform:translateX(-50%);bottom:12px;border:1px solid #edf0f5;border-radius:20px;padding:7px;box-shadow:0 10px 35px #17203320}
+  body{padding-bottom:110px}
+}
+@media(max-width:899px){#tab-main>.card:has(#preview-wrap){display:block}}
+#ai-director .tool-head{font-size:18px}
+#ai-director .help-note{line-height:1.65}
+#ai-progress{min-height:42px}
+#segments-list .box-item,#queue-list .box-item{gap:10px;flex-wrap:wrap}
+#segments-list button,#queue-list button{min-width:42px}
+.home-primary:focus-visible,button:focus-visible,.file-btn:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
+
 </style>
 </head>
 <body>
@@ -1067,7 +1092,7 @@ async function aiInspectClip(item,index){
  const avg=samples.reduce((n,x)=>n+x.luma,0)/samples.length,light=avg<65?"ค่อนข้างมืด":avg>190?"ค่อนข้างสว่าง":"แสงปานกลาง",shots=[];for(let i=0;i<cuts.length-1;i++)shots.push({start:cuts[i],end:cuts[i+1],duration:cuts[i+1]-cuts[i]});v.removeAttribute("src");v.load();return{name:item.name,duration,shots,light,index};
 }
 function aiPlanText(plan){let out="ผลวิเคราะห์ "+plan.clips.length+" ไฟล์\n";plan.clips.forEach((c,i)=>{out+="\n"+(i+1)+". "+c.name+" · "+fmt(c.duration)+" · "+c.shots.length+" ช่วงภาพ · "+c.light+"\n";c.shots.forEach((sh,j)=>out+="  ช็อต "+(j+1)+": "+fmt(sh.start)+"–"+fmt(sh.end)+" ("+sh.duration.toFixed(1)+" วิ)\n");});const pace=$("ai-pace").value;out+="\nแนวทาง: "+(pace==="calm"?"ใช้ช็อตยาวและจังหวะเล่าเรื่อง":pace==="fast"?"เน้นช็อตสั้นและกระชับ":"ผสมช็อตสั้นและยาว")+"\n";out+="\nแคปชั่นเชิงบริบท: ยังไม่สร้าง เพราะต้องใช้โมเดลที่เข้าใจวัตถุ/เหตุการณ์และเสียงพูด ไม่ควรเดาเนื้อหาจากชื่อไฟล์หรือความต่างของภาพ\n";out+="หมายเหตุ: การแบ่งช็อตเป็นการประเมินจากความต่างระหว่างเฟรม อาจพลาดเมื่อกล้องเคลื่อนหรือภาพเปลี่ยนแสง";return out;}
-$("ai-analyze").addEventListener("click",async()=>{if(!clipQueue.length){$("ai-progress").textContent="กรุณาอัปโหลดวิดีโอก่อน";return;}$("ai-analyze").disabled=true;$("ai-apply").disabled=true;$("ai-plan").hidden=true;try{const clips=[];for(let i=0;i<clipQueue.length;i++){$("ai-progress").textContent="กำลังวิเคราะห์ "+(i+1)+"/"+clipQueue.length+" · "+clipQueue[i].name;clips.push(await aiInspectClip(clipQueue[i],i));}aiEditPlan={clips,mode:$("ai-mode").value,pace:$("ai-pace").value};$("ai-plan").textContent=aiPlanText(aiEditPlan);$("ai-plan").hidden=false;$("ai-apply").disabled=false;$("ai-progress").textContent="วิเคราะห์เสร็จแล้ว · พบ "+clips.reduce((n,c)=>n+c.shots.length,0)+" ช่วงภาพ";}catch(e){$("ai-progress").textContent="วิเคราะห์ไม่สำเร็จ: "+e.message;}finally{$("ai-analyze").disabled=false;}});
+$("ai-analyze").addEventListener("click",async()=>{if(!clipQueue.length){$("ai-progress").textContent="กรุณาอัปโหลดวิดีโอก่อน";return;}$("ai-analyze").disabled=true;$("ai-apply").disabled=true;$("ai-plan").hidden=true;try{const clips=[];for(let i=0;i<clipQueue.length;i++){$("ai-progress").textContent="กำลังวิเคราะห์ "+(i+1)+"/"+clipQueue.length+" · "+clipQueue[i].name;clips.push(await aiInspectClip(clipQueue[i],i));}aiEditPlan={clips,mode:$("ai-mode").value,pace:$("ai-pace").value};$("ai-plan").textContent=aiPlanText(aiEditPlan);$("ai-plan").hidden=false;$("ai-apply").disabled=false;$("ai-progress").textContent="Analysis complete · พบ "+clips.reduce((n,c)=>n+c.shots.length,0)+" ช่วงภาพ";if(aiEditPlan.mode==="auto"&&clips.length===1&&activeIdx===0){$("ai-progress").textContent="Analysis complete · กำลังนำแผนไปจัดช่วงคลิปให้อัตโนมัติ";$("ai-apply").click();}}catch(e){$("ai-progress").textContent="วิเคราะห์ไม่สำเร็จ: "+e.message;}finally{$("ai-analyze").disabled=false;}});
 $("ai-mode").addEventListener("change",()=>{if(aiEditPlan){aiEditPlan.mode=$("ai-mode").value;$("ai-progress").textContent=$("ai-mode").value==="auto"?"โหมดอัตโนมัติ: พร้อมจัดช่วงภาพตามผลวิเคราะห์":"โหมดตรวจแผน: ตรวจผลก่อนนำไปใช้";}});
 $("ai-apply").addEventListener("click",()=>{if(!aiEditPlan)return;if(aiEditPlan.clips.length!==1){$("ai-progress").textContent="วิเคราะห์ครบทุกไฟล์แล้ว แต่ตัวตัดต่อปัจจุบันยังนำแผนไปใช้ได้ทีละคลิป กรุณาวิเคราะห์ทีละไฟล์";return;}const c=aiEditPlan.clips[0];if(activeIdx<0||clipQueue[activeIdx].name!==c.name){$("ai-progress").textContent="กรุณาเลือกคลิปที่วิเคราะห์เป็นคลิปหลักก่อน";return;}segments=c.shots.map(sh=>({id:++segId,start:sh.start,end:sh.end,keep:true}));activeSeg=0;segmentFilters={};renderSegs();vid.currentTime=0;$("ai-progress").textContent="สร้างท่อนตัดต่อตามช่วงภาพแล้ว · ตรวจและแก้ไขก่อน Export ได้";say("AI Director สร้างช่วงภาพจากการวิเคราะห์แล้ว");});
 
