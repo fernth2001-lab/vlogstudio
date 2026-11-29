@@ -149,7 +149,7 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
         <button id="ratio-btn" class="sm" type="button">9:16</button>
       </div>
 
-      <input id="seek-range" type="range" min="0" max="100" step="0.1" value="0" aria-label="เลื่อนตำแหน่งวิดีโอ">
+      <input id="seek-range" type="range" min="0" max="1000" step="0.1" value="0" aria-label="เลื่อนตำแหน่งวิดีโอ">
       <div class="editor-toolbar"><span class="section-kicker">Edit controls</span><div class="row">
         <button id="split-btn" class="warn-btn" type="button">หั่นท่อนตรงนี้</button>
         <button id="reset-seg-btn" class="sm" type="button">คืนท่อนเต็ม</button>
@@ -169,6 +169,7 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
       <div class="section-kicker">Creative tools</div>
       <div class="sub-tabs" id="sub-tabs">
         <button class="chip active" type="button" data-sub="sub-emo">อีโมจิ &amp; เอฟเฟกต์</button>
+        <button class="chip" type="button" data-sub="sub-overlay">วิดีโอซ้อน</button>
         <button class="chip" type="button" data-sub="sub-cap">ฟอนต์ &amp; แคปชั่น</button>
         <button class="chip" type="button" data-sub="sub-fx">สี &amp; เสียงเพลง</button>
       </div>
@@ -199,6 +200,27 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
         </div>
         <div id="custom-sfx-row" class="row" style="margin-top:6px"></div>
         <div id="markers-list"></div>
+      </div>
+
+      <div id="sub-overlay" class="sub-panel">
+        <div class="lbl">เพิ่มวิดีโออีกชั้น เช่น B-roll, ภาพแทรก หรือคลิปมุมเล็ก</div>
+        <div class="row">
+          <label class="file-btn primary" for="overlay-video-input">+ เลือกวิดีโอซ้อน</label>
+          <input type="file" id="overlay-video-input" accept="video/*" multiple>
+        </div>
+        <div class="grid-3">
+          <label class="lbl">เริ่ม (วิ)<input type="number" id="overlay-start" min="0" step="0.1" value="0"></label>
+          <label class="lbl">จบ (วิ)<input type="number" id="overlay-end" min="0.1" step="0.1" value="8"></label>
+          <label class="lbl">ขนาด (%)<input type="number" id="overlay-size" min="15" max="100" value="35"></label>
+        </div>
+        <label class="lbl">ตำแหน่งวิดีโอซ้อน
+          <select id="overlay-position">
+            <option value="br">ขวาล่าง</option><option value="bl">ซ้ายล่าง</option>
+            <option value="tr">ขวาบน</option><option value="tl">ซ้ายบน</option><option value="center">กลาง</option>
+          </select>
+        </label>
+        <div id="overlay-track-list"></div>
+        <div class="status">วิดีโอซ้อนจะถูกวาดลงใน Preview และไฟล์ Export ผ่าน Canvas · โปรดใช้ไฟล์ที่คุณมีสิทธิ์ใช้งาน</div>
       </div>
 
       <!-- SUB 2: FONT & CAPTION -->
@@ -333,7 +355,7 @@ const vid = $('src-video'), bgm = $('src-bgm'), tts = $('tts-player'), cv = $('v
 const cx = cv.getContext('2d', {willReadFrequently:true});
 
 let ratio = '9:16', filter = 'none', filterK = .85, voiceVol = 1, bgmVol = .4;
-let clipQueue = [], activeIdx = -1, autoPlayOnLoad = false;
+let clipQueue = [], activeIdx = -1, autoPlayOnLoad = false, overlayTracks = [], overlayId = 0;
 let segments = [], segId = 0, activeSeg = 0;
 let captions = [], capId = 0;
 let emojis = [], placed = [], emoId = 0, dragEmo = null;
@@ -731,7 +753,7 @@ $('queue-list').onclick = e => {
 
 function stopExport() {
   exporting = false; autoPlayOnLoad = false; $('stop-export-btn').style.display = 'none';
-  vid.pause(); bgm.pause(); tts.pause(); if (rec && rec.state === 'recording') rec.stop();
+  vid.pause(); bgm.pause(); tts.pause(); overlayTracks.forEach(t=>t.el.pause()); if (rec && rec.state === 'recording') rec.stop();
 }
 function advance() {
   if (segments.length) {
@@ -755,7 +777,7 @@ vid.onended = advance;
 $('play-btn').onclick = async () => {
   if (!clipQueue.length) return say('เลือกคลิปก่อนครับ');
   initAudio();
-  if (!vid.paused) { vid.pause(); bgm.pause(); tts.pause(); return; }
+  if (!vid.paused) { vid.pause(); bgm.pause(); tts.pause(); overlayTracks.forEach(t=>t.el.pause()); return; }
   if (segments.length) {
     const curS = segments[activeSeg];
     if (!curS || !curS.keep || vid.currentTime < curS.start || vid.currentTime >= curS.end - .05) {
@@ -765,7 +787,9 @@ $('play-btn').onclick = async () => {
     }
   }
   fired.clear(); if (bgm.src) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
+  overlayTracks.forEach(t=>{t.el.pause();t.el.currentTime=0;});
   if (tts.src) { tts.currentTime = 0; tts.play().catch(()=>{}); }
+  overlayTracks.forEach(t=>{if(t.enabled&&vid.currentTime>=t.start&&vid.currentTime<=t.end)t.el.play().catch(()=>{});});
   await vid.play();
 };
 $('ratio-btn').onclick = () => {
@@ -792,6 +816,63 @@ $('export-btn').onclick = () => {
   if (tts.src) { tts.currentTime = 0; tts.play().catch(()=>{}); }
   rec.start(); say('กำลังตัดต่อและบันทึกวิดีโอ...'); loadClip(0, true);
 };
+
+
+/* Multi-video overlay tracks */
+$('overlay-video-input').onchange = e => {
+  const files = [...(e.target.files || [])];
+  files.forEach(file => {
+    const el = document.createElement('video');
+    el.src = URL.createObjectURL(file); el.muted = true; el.playsInline = true; el.preload = 'auto';
+    el.style.display = 'none'; document.body.appendChild(el);
+    const track = {id:++overlayId,name:file.name.replace(/[<>]/g,''),el,url:el.src,start:Math.max(0,Number($('overlay-start').value)||0),end:Math.max(.1,Number($('overlay-end').value)||8),size:Math.max(15,Math.min(100,Number($('overlay-size').value)||35))/100,pos:$('overlay-position').value,enabled:true,lastPlay:false};
+    overlayTracks.push(track);
+    el.addEventListener('loadedmetadata',()=>{if(track.end>el.duration)track.end=el.duration;renderOverlayTracks();});
+  });
+  renderOverlayTracks(); e.target.value='';
+};
+function renderOverlayTracks(){
+  $('overlay-track-list').innerHTML=overlayTracks.map(t=>`
+    <div class="box-item">
+      <div style="min-width:0;flex:1"><b>${t.name.replace(/&/g,'&amp;')}</b><div class="sub">${t.start.toFixed(1)}s–${t.end.toFixed(1)}s · ${Math.round(t.size*100)}%</div></div>
+      <button class="sm chip ${t.enabled?'active':''}" type="button" data-ovtoggle="${t.id}">${t.enabled?'เปิด':'ปิด'}</button>
+      <button class="sm del" type="button" data-ovdel="${t.id}">ลบ</button>
+    </div>`).join('');
+}
+$('overlay-track-list').onclick=e=>{
+  const toggle=e.target.closest('[data-ovtoggle]'), del=e.target.closest('[data-ovdel]');
+  if(toggle){const t=overlayTracks.find(x=>x.id===Number(toggle.dataset.ovtoggle));if(t){t.enabled=!t.enabled;if(!t.enabled)t.el.pause();renderOverlayTracks();}}
+  if(del){const id=Number(del.dataset.ovdel),i=overlayTracks.findIndex(x=>x.id===id);if(i>=0){overlayTracks[i].el.pause();overlayTracks[i].el.removeAttribute('src');overlayTracks[i].el.load();URL.revokeObjectURL(overlayTracks[i].url);overlayTracks[i].el.remove();overlayTracks.splice(i,1);renderOverlayTracks();}}
+};
+function drawOverlayTracks(ctx2d,cur,w,h){
+  overlayTracks.forEach(t=>{
+    const v=t.el;
+    if(!t.enabled||cur<t.start||cur>t.end||!v.videoWidth||v.readyState<2)return;
+    const elapsed=cur-t.start;
+    if(Math.abs(v.currentTime-elapsed)>.35){try{v.currentTime=Math.min(elapsed,Math.max(0,v.duration-.05));}catch(_){}}
+    if(v.paused)v.play().catch(()=>{});
+    const ow=w*t.size,oh=ow*(v.videoHeight/v.videoWidth);
+    const margin=12;
+    let x=margin,y=margin;
+    if(t.pos==='br'){x=w-ow-margin;y=h-oh-margin;}
+    else if(t.pos==='bl'){x=margin;y=h-oh-margin;}
+    else if(t.pos==='tr'){x=w-ow-margin;y=margin;}
+    else if(t.pos==='center'){x=(w-ow)/2;y=(h-oh)/2;}
+    ctx2d.save();ctx2d.shadowColor='rgba(0,0,0,.45)';ctx2d.shadowBlur=14;
+    ctx2d.strokeStyle='rgba(255,255,255,.9)';ctx2d.lineWidth=3;
+    ctx2d.beginPath();ctx2d.roundRect(x,y,ow,oh,12);ctx2d.clip();
+    ctx2d.drawImage(v,x,y,ow,oh);ctx2d.restore();
+  });
+}
+function syncOverlayPlayback(cur){
+  overlayTracks.forEach(t=>{
+    const should=t.enabled&&cur>=t.start&&cur<=t.end;
+    if(!should){if(!t.el.paused)t.el.pause();return;}
+    const elapsed=cur-t.start;
+    if(Math.abs(t.el.currentTime-elapsed)>.45){try{t.el.currentTime=Math.max(0,elapsed);}catch(_){}}
+    if(t.el.paused)t.el.play().catch(()=>{});
+  });
+}
 
 /* Thumbnail */
 const thCv = $('thumb-canvas'), thCx = thCv.getContext('2d', {willReadFrequently:true});
@@ -839,6 +920,8 @@ function frame() {
       } else if (cur >= vid.duration - .05) advance();
     }
   }
+  syncOverlayPlayback(cur);
+  drawOverlayTracks(cx,cur,w,h);
   drawEmojis(cx, cur);
   drawCaps(cx, w, h, cur);
   requestAnimationFrame(frame);
@@ -860,7 +943,7 @@ $('save-project-btn').onclick = () => {
     ratio, filter, filterK, voiceVol, bgmVol,
     captions, segments,
     placed: placed.filter(p => p.type === 'char').map(p => ({...p})),
-    markers
+    markers, overlayTracks: overlayTracks.map(t=>({name:t.name,start:t.start,end:t.end,size:t.size,pos:t.pos,enabled:t.enabled}))
   };
   const blob = new Blob([JSON.stringify(project, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -888,6 +971,7 @@ $('load-project-input').onchange = async e => {
     $('vv-range').value = String(Math.round(voiceVol*100)); $('vv-val').textContent = Math.round(voiceVol*100)+'%';
     $('bv-range').value = String(Math.round(bgmVol*100)); $('bv-val').textContent = Math.round(bgmVol*100)+'%';
     renderCaptions(); renderPlaced(); renderMarkers(); renderSegs();
+    if(Array.isArray(p.overlayTracks)&&p.overlayTracks.length)say('ตั้งค่าโปรเจกต์แล้ว · วิดีโอซ้อนที่บันทึกไว้: '+p.overlayTracks.map(x=>x.name).join(', ')+' · กรุณาเพิ่มไฟล์วิดีโอซ้อนใหม่อีกครั้ง');
     document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active',b.dataset.filter===filter));
     const names = Array.isArray(p.media) ? p.media.join(', ') : 'ไม่ระบุ';
     say('เปิดการตั้งค่าโปรเจกต์แล้ว · คลิปต้นฉบับที่ต้องเลือกใหม่: '+names);
