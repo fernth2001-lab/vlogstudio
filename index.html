@@ -846,6 +846,11 @@ $('timeline-track').addEventListener('dragstart',e=>{const b=e.target.closest('[
 $('timeline-track').addEventListener('dragover',e=>{if(e.target.closest('[data-timeline-pick]'))e.preventDefault();});
 $('timeline-track').addEventListener('drop',e=>{const b=e.target.closest('[data-timeline-pick]');if(!b||draggingClip<0)return;e.preventDefault();const to=Number(b.dataset.timelinePick);const item=clipQueue.splice(draggingClip,1)[0];clipQueue.splice(to,0,item);if(activeIdx===draggingClip)activeIdx=to;else if(draggingClip<activeIdx&&to>=activeIdx)activeIdx--;else if(draggingClip>activeIdx&&to<=activeIdx)activeIdx++;draggingClip=-1;renderQueue();});
 $('timeline-track').addEventListener('dragend',()=>{draggingClip=-1;});
+function loadClip(i,playAfter,startAt=0){
+  if(i<0||i>=clipQueue.length)return;
+  transitioning=false;transitionVid.pause();transitionStartAt=startAt;
+  activeIdx=i;autoPlayOnLoad=playAfter;vid.pause();vid.src=clipQueue[i].url;renderQueue();
+}
 $('queue-list').onclick = e => {
   const {up, dn, pick, qdel} = e.target.dataset;
   if (up !== undefined) { const i = +up; [clipQueue[i-1],clipQueue[i]]=[clipQueue[i],clipQueue[i-1]]; if (activeIdx===i) activeIdx=i-1; else if (activeIdx===i-1) activeIdx=i; renderQueue(); }
