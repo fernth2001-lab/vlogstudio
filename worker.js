@@ -35,6 +35,11 @@ export default {
   const origin=request.headers.get("Origin")||"";
   const headers=corsHeaders(origin,env);
   if(request.method==="OPTIONS") return new Response(null,{status:204,headers});
+  if(request.method==="POST" && env.AI_RATE_LIMITER) {
+   const key=request.headers.get("CF-Connecting-IP")||"unknown";
+   const limit=await env.AI_RATE_LIMITER.limit({key});
+   if(!limit.success) return json({error:"ใช้งานถี่เกินไป กรุณารอสักครู่แล้วลองใหม่"},429,headers);
+  }
   const url=new URL(request.url);
   if(url.pathname==="/api/health" && request.method==="GET") return json({ok:true,service:"Vlog Studio AI Gateway",providers:{openai:!!env.OPENAI_API_KEY,gemini:!!env.GEMINI_API_KEY},features:["vision","script","transcription","tts"]},200,headers);
   if(request.method!=="POST") return json({error:"Method not allowed"},405,headers);
