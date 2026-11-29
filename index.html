@@ -53,6 +53,33 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
 @media(min-width:600px){main{padding:22px 18px}.card{padding:20px}.r-9-16{height:min(62vh,520px)}}
 @media(max-width:380px){main{padding:10px}.card{padding:12px}.grid-3{gap:5px}.grid-3 input{padding:9px 7px}.row{gap:6px}button,.file-btn{padding:10px 9px;font-size:12px}}
 
+
+:root{--bg:#f7f8fc;--card:#fff;--c2:#f1efff;--tx:#20243a;--mu:#747b91;--ac:#7565df;--ac-dark:#5948c6;--bd:#e7e8f1}
+body{background:linear-gradient(180deg,#fafaff 0%,#f6f7fb 42%,#f7f8fc 100%);padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header{padding:14px 16px;box-shadow:0 4px 20px rgba(49,42,99,.045)}
+h1{font-size:18px;color:#292448}main{max-width:900px;padding:16px 13px}
+.card{border-color:#e9e7f4;border-radius:20px;box-shadow:0 8px 28px rgba(55,47,112,.055)}
+button,.file-btn{border-color:#e3e1f0;background:#fafaff;color:#35314d;border-radius:13px;font-weight:650}
+button:hover,.file-btn:hover{background:#f1efff;border-color:#cfc8fa}
+.primary{background:#7565df;border-color:#7565df;color:#fff;box-shadow:0 4px 12px rgba(117,101,223,.2)}
+.primary:hover{background:#6252cc;border-color:#6252cc}.ok-btn{background:#eaf8f0;border-color:#c8ead5;color:#187044}
+.warn-btn{background:#fff8ed;border-color:#f7dfb9;color:#8a5a18}
+input[type=text],input[type=number],input[type=color],select{border-color:#e1dfed;border-radius:12px}
+.status{background:#f5f3ff;border-color:#e5e0ff;color:#51477f}
+.bottom-nav{box-shadow:0 -6px 24px rgba(42,37,88,.06)}
+.nav-btn.active{background:#f0edff;color:#5e4dca}
+.hero-v2{background:linear-gradient(135deg,#f1efff,#fff 70%);border:1px solid #e6e1ff;border-radius:20px;padding:17px;margin-bottom:14px}
+.hero-v2 h2{font-size:19px;margin:0 0 5px;color:#30295d}.hero-v2 p{font-size:13px;color:#696783;margin:0}
+.step-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.step-pill{background:#fff;border:1px solid #e8e4fb;border-radius:13px;padding:9px 7px;text-align:center;font-size:11px;font-weight:750;color:#5c5590}
+.step-pill span{display:block;font-size:18px;margin-bottom:3px}
+.tool-head{font-size:15px;font-weight:800;color:#30295d;margin-bottom:5px}
+.help-note{font-size:12px;color:#74718d;line-height:1.6;margin-top:5px}
+.project-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.project-actions button{width:100%}
+.ai-result{white-space:pre-wrap;background:#faf9ff;border:1px solid #e9e4ff;border-radius:14px;padding:13px;font-size:13px;line-height:1.75;margin-top:10px}
+@media(min-width:700px){main{padding:22px 20px}.hero-v2{padding:22px}.step-pill{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -62,8 +89,18 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
 </header>
 
 <main>
+
+<section class="hero-v2" aria-label="เริ่มต้นใช้งาน">
+<h2>สร้าง Vlog ให้น่าดู เริ่มได้ใน 3 ขั้นตอน</h2><p>นำคลิปเข้ามา ตัดต่อและแต่งเรื่องราว แล้วบันทึกวิดีโอของคุณ</p>
+<div class="step-row"><div class="step-pill"><span>🎬</span>1. เลือกคลิป</div><div class="step-pill"><span>✂️</span>2. ตัดต่อ</div><div class="step-pill"><span>⬇️</span>3. ส่งออก</div></div></section>
   <!-- MAIN TAB 1: CUT & DECORATE -->
   <section id="tab-main" class="panel active">
+
+<div class="card"><div class="tool-head">โปรเจกต์ของฉัน</div>
+<div class="help-note">บันทึกค่าการตัดต่อและข้อความเป็นไฟล์โปรเจกต์ เพื่อนำกลับมาแก้ไขต่อได้ (ไฟล์วิดีโอต้นฉบับต้องเลือกใหม่เมื่อเปิดโปรเจกต์)</div>
+<div class="project-actions"><button id="save-project-v2" class="primary" type="button">บันทึกโปรเจกต์</button>
+<label class="file-btn" for="load-project-v2" style="cursor:pointer">เปิดโปรเจกต์</label><input type="file" id="load-project-v2" accept=".json,application/json"></div>
+<div id="project-status-v2" class="help-note" role="status">ยังไม่มีไฟล์โปรเจกต์ที่บันทึกในครั้งนี้</div></div>
     <div class="card">
       <div class="preview-wrap r-9-16" id="preview-wrap">
         <canvas id="video-canvas" width="360" height="640"></canvas>
@@ -184,6 +221,16 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
 
   <!-- MAIN TAB 2: HOOK 3s -->
   <section id="tab-hook" class="panel">
+
+<div class="card"><div class="tool-head">ผู้ช่วยวางแผนคอนเทนต์</div>
+<div class="help-note">ช่วยร่างไอเดีย บทพูด และลำดับช็อตจากหัวข้อของคุณ โดยใช้ชุดแม่แบบในเว็บ (ยังไม่ใช่การเชื่อมต่อ AI API)</div>
+<label class="lbl">หัวข้อหรือเรื่องที่อยากเล่า<input type="text" id="story-topic-v2" placeholder="เช่น พาไปตลาดเช้า ทำอาหาร หรือรีวิวของใช้"></label>
+<label class="lbl" style="display:block;margin-top:9px">รูปแบบคลิป<select id="story-style-v2">
+<option value="vlog">Daily Vlog / ชีวิตประจำวัน</option><option value="story">Storytelling / เล่าเรื่อง</option>
+<option value="review">รีวิว / ทดลองใช้</option><option value="food">ทำอาหาร / Food Vlog</option><option value="howto">How-to / สอนทำ</option></select></label>
+<div class="row"><button id="story-generate-v2" class="primary" type="button">สร้างโครงเรื่องและบทพูด</button></div>
+<div id="story-result-v2" class="ai-result" hidden></div>
+<div class="row"><button id="story-copy-v2" class="sm" type="button" disabled>คัดลอกบท</button><button id="story-to-hook-v2" class="sm" type="button" disabled>ส่งหัวข้อไปสร้างฮุก</button></div></div>
     <div class="card">
       <label class="lbl">หัวข้อคลิป
         <input type="text" id="hook-topic" placeholder="เช่น สูตรลับทำคอนเทนต์ให้คนหยุดดู">
@@ -652,6 +699,42 @@ function frame() {
 }
 drawThumb(false);
 frame();
+
+let storyDraftV2 = "";
+$("save-project-v2").onclick = () => {
+ const p={app:"Vlog Studio Easy",version:2,createdAt:new Date().toISOString(),ratio,filter,filterK,voiceVol,bgmVol,captions,placed:placed.filter(x=>x.type==="char"),markers,thumbnail:{line1:$("th-l1").value,line2:$("th-l2").value},hook:{topic:$("hook-topic").value,highlight:$("hook-hi").value}};
+ const blob=new Blob([JSON.stringify(p,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="vlog-studio-project-"+Date.now()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ $("project-status-v2").textContent="บันทึกไฟล์โปรเจกต์แล้ว · "+new Date().toLocaleString("th-TH");
+};
+$("load-project-v2").onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  const p=JSON.parse(await file.text());if(p.app!=="Vlog Studio Easy"||![1,2].includes(p.version))throw new Error("รูปแบบไฟล์ไม่รองรับ");
+  ratio=p.ratio==="16:9"?"16:9":"9:16";[cv.width,cv.height]=SIZES[ratio];$("ratio-btn").textContent=ratio;$("preview-wrap").className="preview-wrap r-"+ratio.replace(":","-");
+  filter=["none","sunny","pastel","vintage"].includes(p.filter)?p.filter:"none";filterK=Math.max(0,Math.min(1,Number(p.filterK)||0));
+  voiceVol=Math.max(0,Math.min(1,Number(p.voiceVol)||0));bgmVol=Math.max(0,Math.min(1,Number(p.bgmVol)||.4));
+  $("fi-range").value=Math.round(filterK*100);$("fi-val").textContent=$("fi-range").value+"%";
+  $("vv-range").value=Math.round(voiceVol*100);$("vv-val").textContent=$("vv-range").value+"%";$("bv-range").value=Math.round(bgmVol*100);$("bv-val").textContent=$("bv-range").value+"%";
+  document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter));
+  captions=Array.isArray(p.captions)?p.captions:[];capId=Math.max(0,...captions.map(x=>Number(x.id)||0));renderCaptions();
+  placed=Array.isArray(p.placed)?p.placed.filter(x=>x.type==="char"):[];emoId=Math.max(0,...placed.map(x=>Number(x.id)||0));renderPlaced();
+  markers=Array.isArray(p.markers)?p.markers:[];mid=Math.max(0,...markers.map(x=>Number(x.id)||0));renderMarkers();
+  if(p.thumbnail){$("th-l1").value=p.thumbnail.line1||"";$("th-l2").value=p.thumbnail.line2||"";}
+  if(p.hook){$("hook-topic").value=p.hook.topic||"";$("hook-hi").value=p.hook.highlight||"";}
+  $("project-status-v2").textContent="เปิดโปรเจกต์แล้ว · เลือกคลิปต้นฉบับใหม่เพื่อทำงานต่อ";say("โหลดการตั้งค่าโปรเจกต์แล้ว กรุณาเลือกคลิปต้นฉบับใหม่");
+ }catch(err){$("project-status-v2").textContent="เปิดไฟล์ไม่ได้: "+err.message;}e.target.value="";
+};
+$("story-generate-v2").onclick=()=>{
+ const topic=($("story-topic-v2").value||"เรื่องราววันนี้").trim(),style=$("story-style-v2").value;
+ const open={vlog:"วันนี้มีเรื่องหนึ่งอยากพาทุกคนมาดู…",story:"ตอนแรกฉันคิดว่าเรื่องนี้จะธรรมดา แต่สิ่งที่เกิดขึ้นกลับทำให้เปลี่ยนใจ",review:"ก่อนตัดสินใจ ลองมาดูสิ่งที่ได้จากการใช้งานจริงกัน",food:"วันนี้เราจะทำเมนูนี้แบบง่าย ๆ ไปพร้อมกัน",howto:"ถ้าอยากทำเรื่องนี้ให้ง่ายขึ้น ลองทำตามทีละขั้นตอน"};
+ const middle={vlog:"เก็บบรรยากาศตั้งแต่เริ่มต้น ระหว่างทาง และช่วงที่น่าสนใจที่สุด",story:"เล่าที่มา → เจอปัญหาหรือจุดเปลี่ยน → สิ่งที่ได้เรียนรู้",review:"เริ่มจากสิ่งที่คาดหวัง → ทดลองใช้จริง → บอกข้อดี ข้อจำกัด และเหมาะกับใคร",food:"เตรียมวัตถุดิบ → โชว์ขั้นตอนสำคัญ → เผยผลลัพธ์และชิม",howto:"เตรียมสิ่งที่ต้องใช้ → อธิบายทีละขั้น → สรุปข้อควรระวังและผลลัพธ์"};
+ storyDraftV2="หัวข้อ: "+topic+"\n\nฮุก 0–3 วินาที:\n"+open[style]+"\n\nลำดับภาพ:\n1. เปิดด้วยภาพที่สะดุดตาที่สุดของ "+topic+"\n2. "+middle[style]+"\n3. เก็บภาพรายละเอียดและบรรยากาศ\n4. ปิดด้วยผลลัพธ์หรือข้อคิดสั้น ๆ\n\nบทพูดตัวอย่าง:\n“วันนี้อยากชวนทุกคนมาดู "+topic+" ไปด้วยกันค่ะ เริ่มจากสิ่งที่เกิดขึ้นจริง แล้วมาดูกันว่าผลลัพธ์จะเป็นอย่างไร ระหว่างทางมีรายละเอียดอะไรน่าสนใจบ้าง ไปดูกันเลย”\n\nข้อความปิดคลิป:\n“ถ้าชอบคลิปแนวนี้ ฝากติดตามตอนต่อไปด้วยนะคะ”\n\nหมายเหตุ: ปรับบทพูดให้ตรงกับภาพและประสบการณ์จริงก่อนเผยแพร่";
+ $("story-result-v2").textContent=storyDraftV2;$("story-result-v2").hidden=false;$("story-copy-v2").disabled=false;$("story-to-hook-v2").disabled=false;
+};
+$("story-copy-v2").onclick=async()=>{try{await navigator.clipboard.writeText(storyDraftV2);say("คัดลอกโครงเรื่องแล้ว");}catch(_){say("คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกข้อความแล้วคัดลอก");}};
+$("story-to-hook-v2").onclick=()=>{$("hook-topic").value=$("story-topic-v2").value;$("hook-hi").value="เปิดคลิปด้วยประโยคที่ชวนติดตาม";switchMainTab("tab-hook");$("gen-hook-btn").click();};
+
 </script>
 </body>
 </html>
