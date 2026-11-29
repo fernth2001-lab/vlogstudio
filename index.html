@@ -356,7 +356,7 @@ const cx = cv.getContext('2d', {willReadFrequently:true});
 
 let ratio = '9:16', filter = 'none', filterK = .85, voiceVol = 1, bgmVol = .4;
 let clipQueue = [], activeIdx = -1, autoPlayOnLoad = false, overlayTracks = [], overlayId = 0;
-let segments = [], segId = 0, activeSeg = 0;
+let segments = [], segId = 0, activeSeg = 0, pendingProjectSegments = null;
 let captions = [], capId = 0;
 let emojis = [], placed = [], emoId = 0, dragEmo = null;
 let markers = [], mid = 0, fired = new Set(), customSfx = [];
@@ -765,7 +765,11 @@ function advance() {
 }
 
 vid.onloadedmetadata = () => {
-  resetSegs();
+  if (Array.isArray(pendingProjectSegments)) {
+    segments = pendingProjectSegments.filter(x => Number.isFinite(x.start) && Number.isFinite(x.end) && x.start >= 0 && x.end <= vid.duration && x.end > x.start);
+    if (!segments.length) resetSegs(); else { activeSeg = 0; renderSegs(); }
+    pendingProjectSegments = null;
+  } else resetSegs();
   const k = nextKept(0);
   if (k !== -1) { activeSeg = k; vid.currentTime = segments[k].start; }
   connectAudio();
@@ -850,7 +854,6 @@ function drawOverlayTracks(ctx2d,cur,w,h){
     if(!t.enabled||cur<t.start||cur>t.end||!v.videoWidth||v.readyState<2)return;
     const elapsed=cur-t.start;
     if(Math.abs(v.currentTime-elapsed)>.35){try{v.currentTime=Math.min(elapsed,Math.max(0,v.duration-.05));}catch(_){}}
-    if(v.paused)v.play().catch(()=>{});
     const ow=w*t.size,oh=ow*(v.videoHeight/v.videoWidth);
     const margin=12;
     let x=margin,y=margin;
@@ -964,6 +967,7 @@ $('load-project-input').onchange = async e => {
     bgmVol = Math.max(0,Math.min(1,Number(p.bgmVol ?? .4)));
     captions = Array.isArray(p.captions) ? p.captions : [];
     segments = Array.isArray(p.segments) ? p.segments : [];
+    pendingProjectSegments = segments.length ? segments : null;
     placed = Array.isArray(p.placed) ? p.placed : [];
     markers = Array.isArray(p.markers) ? p.markers : [];
     [cv.width,cv.height] = SIZES[ratio]; $('ratio-btn').textContent = ratio;
@@ -971,7 +975,7 @@ $('load-project-input').onchange = async e => {
     $('fi-range').value = String(Math.round(filterK*100)); $('fi-val').textContent = Math.round(filterK*100)+'%';
     $('vv-range').value = String(Math.round(voiceVol*100)); $('vv-val').textContent = Math.round(voiceVol*100)+'%';
     $('bv-range').value = String(Math.round(bgmVol*100)); $('bv-val').textContent = Math.round(bgmVol*100)+'%';
-    renderCaptions(); renderPlaced(); renderMarkers(); renderSegs();
+    renderCaptions(); renderPlaced(); renderMarkers(); if(vid.duration) { if(pendingProjectSegments){segments=pendingProjectSegments.filter(x=>x.start>=0&&x.end<=vid.duration&&x.end>x.start);pendingProjectSegments=null;} renderSegs(); }
     if(Array.isArray(p.overlayTracks)&&p.overlayTracks.length)say('ตั้งค่าโปรเจกต์แล้ว · วิดีโอซ้อนที่บันทึกไว้: '+p.overlayTracks.map(x=>x.name).join(', ')+' · กรุณาเพิ่มไฟล์วิดีโอซ้อนใหม่อีกครั้ง');
     document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active',b.dataset.filter===filter));
     const names = Array.isArray(p.media) ? p.media.join(', ') : 'ไม่ระบุ';
