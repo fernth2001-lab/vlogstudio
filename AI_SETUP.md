@@ -10,8 +10,9 @@ This repository is a static GitHub Pages app. The AI gateway must run separately
    - `OPENAI_API_KEY` (optional but recommended; enables Responses, transcription and TTS)
    - `GEMINI_API_KEY` (optional; enables Gemini vision/text and audio transcription)
 4. Set `CORS_ORIGIN` to `https://fernth2001-lab.github.io`.
-5. Deploy and copy the Worker URL, e.g. `https://vlogstudio-ai.<account>.workers.dev`.
-6. Open Vlog Studio > AI Studio and paste the Worker URL into Gateway URL, then press Connect.
+5. Enable the `AI_RATE_LIMITER` binding from `wrangler.toml` (20 requests/minute per source IP; approximate limit). If configuring in the Cloudflare dashboard, add a Rate Limiting binding with that name.
+6. Deploy and copy the Worker URL, e.g. `https://vlogstudio-ai.<account>.workers.dev`.
+7. Open Vlog Studio > AI Studio and paste the Worker URL into Gateway URL, then press Connect.
 
 ## Routes
 
