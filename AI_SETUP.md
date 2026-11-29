@@ -22,6 +22,7 @@ This repository is a static GitHub Pages app. The AI gateway must run separately
 
 ## Notes
 
+- The optional rate limit is approximate and keyed by source IP; people sharing a network may share a quota. It is not a strict global spending cap. Set provider billing alerts/limits too.
 - Provider API keys are Worker Secrets only. Never put keys in `index.html`, GitHub Pages, or localStorage.
 - Auto mode tries OpenAI first and falls back to Gemini when configured.
 - Video analysis sends selected still frames, not the entire video file. Local scene-cut detection remains available in the browser.
