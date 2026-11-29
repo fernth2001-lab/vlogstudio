@@ -30,7 +30,7 @@ if (missing.length) {
   throw new Error(`JavaScript references missing HTML IDs: ${missing.join(", ")}`);
 }
 
-for (const required of ["video-input", "video-canvas", "timeline-track", "export-btn", "ratio-select"]) {
+for (const required of ["files", "stage", "video-lane", "text-lane", "export", "ratio"]) {
   if (!idSet.has(required)) throw new Error(`Required editor element missing: ${required}`);
 }
 
