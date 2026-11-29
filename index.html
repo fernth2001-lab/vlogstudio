@@ -309,18 +309,12 @@ main{max-width:560px;padding:16px 15px 28px}.home-screen{padding-top:2px}
  </section>
  <section class="card" id="ai-director"><div class="tool-head">🧠 AI Director · วิเคราะห์คลิปก่อนตัดต่อ</div><div class="help-note">วิเคราะห์วิดีโอจริงเพื่อหาช่วงเปลี่ยนภาพและคุณสมบัติภาพเบื้องต้น แล้วสร้างแผนเฉพาะคลิปที่อัปโหลด</div><div class="grid-2" style="margin-top:10px"><label class="lbl">โหมดการทำงาน<select id="ai-mode"><option value="auto" selected>อัตโนมัติ · ให้ AI ช่วยจัดให้</option><option value="review">ตรวจแผนก่อน · อนุมัติก่อนใช้</option></select></label><label class="lbl">จังหวะการตัด<select id="ai-pace"><option value="calm">ช้า · เล่าเรื่อง</option><option value="balanced" selected>สมดุล · Vlog</option><option value="fast">เร็ว · กระชับ</option></select></label></div><div class="row"><button id="ai-analyze" class="primary" type="button">วิเคราะห์วิดีโอและสร้างแผน</button><button id="ai-apply" type="button" disabled>นำแผนไปใช้</button></div><div id="ai-progress" class="status" role="status">รอวิดีโอสำหรับวิเคราะห์</div><div id="ai-plan" class="ai-result" hidden></div><div class="help-note">รุ่นนี้ตรวจจับความต่างของเฟรมและความสว่างได้ แต่ยังไม่รู้จำวัตถุ/เหตุการณ์หรือถอดเสียงเพื่อสร้างแคปชั่นเชิงความหมาย การเข้าใจบริบทจริงต้องเชื่อมต่อโมเดล AI ภายนอกผ่าน Backend ที่ปลอดภัย</div></section>
 <section class="card ai-studio" id="ai-studio">
- <div class="tool-head">✨ AI Studio · Multi-model</div>
- <p class="help-note">เชื่อม AI ผ่าน Gateway ส่วนตัว เลือก OpenAI, Gemini หรือ Auto fallback ได้ · ไม่ต้องใส่ API Key ในหน้าเว็บ</p>
- <label class="lbl">Gateway URL
-  <input id="ai-gateway-url" type="url" inputmode="url" value="https://vlogstudio-ai.fern-th2001.workers.dev" placeholder="https://your-worker.workers.dev" autocomplete="url">
- </label>
- <div class="grid-2">
-  <label class="lbl">โมเดลผู้ให้บริการ
-   <select id="ai-provider"><option value="auto">Auto · OpenAI → Gemini</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select>
-  </label>
-  <div class="ai-connect-wrap"><span class="lbl">สถานะการเชื่อมต่อ</span><button id="ai-connect" type="button">ตรวจการเชื่อมต่อ</button></div>
- </div>
- <div id="ai-connection-status" class="status" role="status">ยังไม่ได้เชื่อมต่อ Gateway</div>
+ <div class="tool-head">✨ AI Studio · Auto AI</div>
+ <p class="help-note">ระบบเลือกผู้ให้บริการให้อัตโนมัติ และสลับไปใช้ผู้ให้บริการสำรองเมื่อจำเป็น · ไม่ต้องกรอก API Key ในเว็บ</p>
+ <input id="ai-gateway-url" type="url" value="https://vlogstudio-ai.fern-th2001.workers.dev" hidden>
+ <select id="ai-provider" hidden><option value="auto" selected>Auto</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select>
+ <div class="ai-connect-wrap"><button id="ai-connect" class="primary" type="button">เชื่อมต่อ AI อัตโนมัติ</button></div>
+ <div id="ai-connection-status" class="status" role="status">กำลังตรวจสอบการเชื่อมต่อ…</div>
  <div class="ai-tool-block">
   <b>🎬 วิเคราะห์ภาพจากคลิป</b>
   <p class="help-note">ส่งภาพตัวอย่างจากคลิปที่เลือกให้ AI เข้าใจเนื้อหาและแนะนำแนวตัดต่อ</p>
@@ -1267,7 +1261,8 @@ $("ai-apply").addEventListener("click",()=>{if(!aiEditPlan)return;if(aiEditPlan.
  const urlInput=$id("ai-gateway-url"),provider=$id("ai-provider");
  if(!urlInput||!provider)return;
  const saved=localStorage.getItem("vlogstudio_ai_gateway")||"";
- urlInput.value=saved;
+ urlInput.value=saved||urlInput.value||"https://vlogstudio-ai.fern-th2001.workers.dev";
+ provider.value="auto";
  const gateway=()=>urlInput.value.trim().replace(/\/+$/,"");
  const setStatus=(id,msg)=>{const el=$id(id);if(el)el.textContent=msg;};
  async function post(path,body){
@@ -1280,10 +1275,22 @@ $("ai-apply").addEventListener("click",()=>{if(!aiEditPlan)return;if(aiEditPlan.
   const res=await post("/api/ai",{provider:provider.value,prompt,images});
   const data=await res.json();return data;
  }
- $id("ai-connect").addEventListener("click",async()=>{
-  try{if(!gateway())throw new Error("ใส่ Gateway URL ก่อน");setStatus("ai-connection-status","กำลังตรวจสอบ…");const res=await fetch(gateway()+"/api/health");if(!res.ok)throw new Error("Gateway ตอบกลับ "+res.status);const d=await res.json();localStorage.setItem("vlogstudio_ai_gateway",gateway());setStatus("ai-connection-status","เชื่อมต่อแล้ว · OpenAI: "+(d.providers.openai?"พร้อม":"ยังไม่ตั้งค่า")+" · Gemini: "+(d.providers.gemini?"พร้อม":"ยังไม่ตั้งค่า"));}catch(e){setStatus("ai-connection-status","เชื่อมต่อไม่สำเร็จ: "+e.message);}
- });
+ async function checkGateway(){
+  try{
+   if(!gateway())throw new Error("ไม่พบที่อยู่ AI Gateway");
+   setStatus("ai-connection-status","กำลังตรวจสอบ AI Gateway…");
+   const res=await fetch(gateway()+"/api/health");
+   if(!res.ok)throw new Error("ปลายทางยังไม่พร้อม (HTTP "+res.status+")");
+   const d=await res.json();
+   if(!d.ok)throw new Error("Worker ยังไม่ตอบสถานะพร้อมใช้งาน");
+   localStorage.setItem("vlogstudio_ai_gateway",gateway());
+   const ready=Object.entries(d.providers||{}).filter(([,v])=>v).map(([k])=>k.toUpperCase());
+   setStatus("ai-connection-status",ready.length?"เชื่อมต่อแล้ว · AI พร้อมใช้: "+ready.join(" + ")+" · โหมด Auto":"เชื่อมต่อ Worker แล้ว แต่ยังไม่มีผู้ให้บริการ AI ที่ตั้งค่าไว้");
+  }catch(e){setStatus("ai-connection-status","ยังเชื่อมต่อไม่ได้ · "+e.message+" · ต้อง Deploy Worker และตั้งค่า Secret ก่อน");}
+ }
+ $id("ai-connect").addEventListener("click",checkGateway);
  urlInput.addEventListener("change",()=>localStorage.setItem("vlogstudio_ai_gateway",gateway()));
+ Promise.resolve().then(checkGateway);
  async function sampleFrames(){
   if(typeof clipQueue==="undefined"||!clipQueue.length)throw new Error("กรุณาเลือกคลิปวิดีโอก่อน");
   const idx=typeof activeIdx==="number"&&activeIdx>=0?activeIdx:0,item=clipQueue[idx];
