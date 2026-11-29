@@ -312,7 +312,7 @@ button,.file-btn{min-height:34px;padding:7px 9px;font-size:11px;flex:0 0 auto}
         <label class="lbl">ตำแหน่งวิดีโอซ้อน
           <select id="overlay-position">
             <option value="br">ขวาล่าง</option><option value="bl">ซ้ายล่าง</option>
-            <option value="tr">ขวาบน</option><option value="tl">ซ้ายบน</option><option value="center">กลาง</option>
+            <option value="tr">ขวาบน</option><option value="tl">ซ้ายบน</option><option value="center">กลาง</option><option value="full">เต็มจอ</option>
           </select>
         </label>
         <div id="overlay-track-list"></div>
@@ -988,7 +988,7 @@ function drawOverlayTracks(ctx2d,cur,w,h){
     const elapsed=cur-t.start;
     if(Math.abs(v.currentTime-elapsed)>.35){try{v.currentTime=Math.min(elapsed,Math.max(0,v.duration-.05));}catch(_){}}
     const aspect=v.videoHeight/v.videoWidth;
-    const ow=Math.min(w*t.size,h*.46/aspect),oh=ow*aspect;
+    const full=t.pos==='full';const ow=full?w:Math.min(w*t.size,h*.46/aspect),oh=full?h:ow*aspect;
     const margin=12;
     let x=margin,y=margin;
     if(t.pos==='br'){x=w-ow-margin;y=h-oh-margin;}
@@ -1014,6 +1014,7 @@ function syncOverlayPlayback(cur){
 
 /* Thumbnail */
 const thCv = $('thumb-canvas'), thCx = thCv.getContext('2d', {willReadFrequently:true});
+thCv.width=720;thCv.height=1280;
 function drawThumb(fromVid) {
   const w = thCv.width, h = thCv.height;
   thCx.clearRect(0, 0, w, h);
@@ -1075,8 +1076,9 @@ seekRange.addEventListener('input', () => {
 });
 vid.addEventListener('timeupdate', () => {
   if (Number.isFinite(vid.duration) && vid.duration > 0) seekRange.value = String(Math.round((vid.currentTime/vid.duration)*1000));
+  $('playhead-current').textContent=fmt(vid.currentTime);$('playhead-total').textContent=fmt(vid.duration);
 });
-vid.addEventListener('loadedmetadata', () => { seekRange.value = '0'; });
+vid.addEventListener('loadedmetadata', () => { seekRange.value = '0';$('playhead-current').textContent='00:00';$('playhead-total').textContent=fmt(vid.duration); });
 $('save-project-btn').onclick = () => {
   const project = {
     app: 'Vlog Studio Easy', version: 2, savedAt: new Date().toISOString(),
