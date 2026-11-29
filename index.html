@@ -864,6 +864,7 @@ function stopExport() {
   exporting = false; autoPlayOnLoad = false; $('stop-export-btn').style.display = 'none';
   vid.pause(); bgm.pause(); tts.pause(); overlayTracks.forEach(t=>t.el.pause()); if (rec && rec.state === 'recording') rec.stop();
 }
+$('transition-select').onchange=()=>prepareNextTransition();
 function prepareNextTransition(){
   transitionVid.pause();transitionVid.removeAttribute('src');
   const next=clipQueue[activeIdx+1];
@@ -910,7 +911,7 @@ vid.onloadedmetadata = () => {
   if (autoPlayOnLoad) { fired.clear(); vid.play().catch(()=>{}); }
   else say(`พร้อมตัดต่อ (${activeIdx+1}/${clipQueue.length}) · ยาว ${fmt(vid.duration)}`);
 };
-vid.onended = advance;
+vid.onended = () => { if(!transitioning) advance(); };
 
 $('play-btn').onclick = async () => {
   if (!clipQueue.length) return say('เลือกคลิปก่อนครับ');
