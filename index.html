@@ -263,7 +263,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ac)}
 const AI_BASE = "https://vlogstudio-ai.fern-th2001.workers.dev";
 const $ = id => document.getElementById(id);
 const SIZES = {'9:16':[360,640],'16:9':[640,360]};
-const vid = $('src-video'), bgm = $('src-bgm'), cv = $('video-canvas');
+const vid = $('src-video'), bgm = $('src-bgm'), tts = $('tts-player'), cv = $('video-canvas');
 const cx = cv.getContext('2d', {willReadFrequently:true});
 
 let ratio = '9:16', filter = 'none', filterK = .85, voiceVol = 1, bgmVol = .4;
@@ -272,7 +272,7 @@ let segments = [], segId = 0, activeSeg = 0;
 let captions = [], capId = 0;
 let emojis = [], placed = [], emoId = 0, dragEmo = null;
 let markers = [], mid = 0, fired = new Set(), customSfx = [];
-let ac, gV, gB, dest, vSrc, bSrc, rec, chunks = [], exporting = false;
+let ac, gV, gB, gT, dest, vSrc, bSrc, tSrc, rec, chunks = [], exporting = false;
 let fontFamily = 'system-ui,"Noto Sans Thai",Roboto,sans-serif';
 
 const say = m => $('status-text').textContent = m;
@@ -394,10 +394,9 @@ $('gen-tts-btn').onclick = async () => {
     const player = $('tts-player');
     player.src = url;
     player.style.display = 'block';
-    player.play().catch(() => {});
-    bgm.src = url;
     connectAudio();
-    setAiMsg('สร้างเสียงบรรยายเสร็จแล้ว และผูกเป็นเสียง BGM ในหน้าตัดต่อให้ด้วย');
+    player.play().catch(() => {});
+    setAiMsg('สร้างเสียงบรรยายเสร็จแล้ว · แยกจากเพลงประกอบแล้ว');
   } catch (err) {
     setAiMsg(`สร้างเสียงไม่สำเร็จ: ${err.message}`);
   }
@@ -422,14 +421,15 @@ function connectAudio() {
   if (!ac) return;
   if (vid.src && !vSrc) { vSrc = ac.createMediaElementSource(vid); vSrc.connect(gV); }
   if (bgm.src && !bSrc) { bSrc = ac.createMediaElementSource(bgm); bSrc.connect(gB); }
+  if (tts.src && !tSrc) { tSrc = ac.createMediaElementSource(tts); tSrc.connect(gT); }
 }
 function initAudio() {
   if (!ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    gV = ac.createGain(); gB = ac.createGain(); dest = ac.createMediaStreamDestination();
-    gV.connect(ac.destination); gV.connect(dest); gB.connect(ac.destination); gB.connect(dest);
+    gV = ac.createGain(); gB = ac.createGain(); gT = ac.createGain(); dest = ac.createMediaStreamDestination();
+    gV.connect(ac.destination); gV.connect(dest); gB.connect(ac.destination); gB.connect(dest); gT.connect(ac.destination); gT.connect(dest);
   }
-  connectAudio(); gV.gain.value = voiceVol; gB.gain.value = bgmVol;
+  connectAudio(); gV.gain.value = voiceVol; gB.gain.value = bgmVol; gT.gain.value = 1;
   if (ac.state === 'suspended') ac.resume();
 }
 function playSfx(val) {
@@ -659,7 +659,7 @@ $('queue-list').onclick = e => {
 
 function stopExport() {
   exporting = false; autoPlayOnLoad = false; $('stop-export-btn').style.display = 'none';
-  vid.pause(); bgm.pause(); if (rec && rec.state === 'recording') rec.stop();
+  vid.pause(); bgm.pause(); tts.pause(); if (rec && rec.state === 'recording') rec.stop();
 }
 function advance() {
   if (segments.length) {
@@ -683,7 +683,7 @@ vid.onended = advance;
 $('play-btn').onclick = async () => {
   if (!clipQueue.length) return say('เลือกคลิปก่อนครับ');
   initAudio();
-  if (!vid.paused) { vid.pause(); bgm.pause(); return; }
+  if (!vid.paused) { vid.pause(); bgm.pause(); tts.pause(); return; }
   if (segments.length) {
     const curS = segments[activeSeg];
     if (!curS || !curS.keep || vid.currentTime < curS.start || vid.currentTime >= curS.end - .05) {
@@ -693,6 +693,7 @@ $('play-btn').onclick = async () => {
     }
   }
   fired.clear(); if (bgm.src) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
+  if (tts.src) { tts.currentTime = 0; tts.play().catch(()=>{}); }
   await vid.play();
 };
 $('ratio-btn').onclick = () => {
@@ -716,6 +717,7 @@ $('export-btn').onclick = () => {
   };
   exporting = true; $('stop-export-btn').style.display = 'inline-flex'; $('export-result').innerHTML = '';
   fired.clear(); if (bgm.src) { bgm.currentTime = 0; bgm.play().catch(()=>{}); }
+  if (tts.src) { tts.currentTime = 0; tts.play().catch(()=>{}); }
   rec.start(); say('กำลังตัดต่อและบันทึกวิดีโอ...'); loadClip(0, true);
 };
 
