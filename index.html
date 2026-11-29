@@ -109,7 +109,7 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
 .hook-box,.ai-result{background:#222530;border-color:#3a3e4c;color:#f4f5f8}
 .sub-tabs{display:none}
 .sub-panel{display:none!important}
-.workspace-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;position:sticky;top:58px;z-index:15;background:#101116;padding:7px 0;margin:0 0 9px}
+.workspace-tabs{display:none!important}.workspace-panel,.workspace-panel.workspace-active{display:block!important}.workspace-panel{margin-top:10px}.workspace-panel .tool-head{position:sticky;top:58px;z-index:5;background:#1b1d25;padding:8px 0;border-bottom:1px solid #303441}
 .workspace-tab{flex-direction:column;gap:3px;min-height:56px;padding:6px 2px;font-size:10px;border-radius:10px;background:#1b1d25}
 .workspace-tab .ico{font-size:18px;line-height:1.1}
 .workspace-panel{display:none!important}
@@ -190,7 +190,7 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
 </div>
 <div class="card workspace-panel" data-panel="text">
 <div class="tool-head">Ｔ ข้อความและซับไตเติล</div>
-<div class="help-note">สร้างข้อความตามช่วงเวลา แก้ไขฟอนต์ ขนาด และตำแหน่งได้</div>
+<div class="help-note">เครื่องมือข้อความอยู่ในหน้านี้ทั้งหมด แตะค้างแล้วลากองค์ประกอบที่รองรับบนหน้าพรีวิวเพื่อจัดตำแหน่ง</div>
 </div>
 <div class="card workspace-panel" data-panel="effects">
 <div class="tool-head">✦ เอฟเฟกต์และฟิลเตอร์</div>
@@ -204,7 +204,7 @@ input[type=text],input[type=number],input[type=color],select,textarea{background
 <div class="tool-head">✧ ผู้ช่วยคอนเทนต์</div>
 <div class="help-note">ร่างไอเดีย ฮุก และบทพูดสำหรับคลิป</div>
 </div>
-<div class="card workspace-panel" data-panel="effects" id="studio-plus-v3"><div class="tool-head">🎞️ ภาพซ้อนหลายชั้น</div><div class="help-note">เพิ่มวิดีโอซ้อนหลายไฟล์ กำหนดเวลาเริ่มและจบได้แยกชิ้น</div><label class="file-btn warn-btn" for="pip-file">＋ เพิ่มวิดีโอซ้อน</label><input id="pip-file" type="file" accept="video/*" multiple><div class="grid-2"><label class="lbl">ตำแหน่งเริ่มต้น<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาดเริ่มต้น<select id="pip-scale"><option value=".22">เล็ก</option><option value=".32" selected>กลาง</option><option value=".45">ใหญ่</option></select></label></div><div id="pip-list"></div><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
+<div class="card workspace-panel" data-panel="effects" id="studio-plus-v3"><div class="tool-head">🎞️ ภาพซ้อนหลายชั้น</div><div class="help-note">เพิ่มวิดีโอซ้อนหลายไฟล์ แล้วใช้นิ้วแตะค้างลากบนหน้าพรีวิวเพื่อวางตรงไหนก็ได้</div><label class="file-btn warn-btn" for="pip-file">＋ เพิ่มวิดีโอซ้อน</label><input id="pip-file" type="file" accept="video/*" multiple><div class="grid-2"><label class="lbl">ตำแหน่งเริ่มต้น<select id="pip-pos"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label><label class="lbl">ขนาดเริ่มต้น<select id="pip-scale"><option value=".22">เล็ก</option><option value=".32" selected>กลาง</option><option value=".45">ใหญ่</option></select></label></div><div id="pip-list"></div><div class="plus-note">ภาพซ้อนรวมใน Preview และ Export</div></div>
 <div class="card workspace-panel" data-panel="effects"><div class="tool-head">🎨 ฟิลเตอร์หลัก</div>
 <div class="row" id="filter-btns" style="margin-top:6px">
 <button type="button" data-filter="none" class="chip active sm">Original</button><button type="button" data-filter="sunny" class="chip sm">Sunny</button><button type="button" data-filter="pastel" class="chip sm">Pastel</button><button type="button" data-filter="vintage" class="chip sm">Film</button>
@@ -538,8 +538,10 @@ function pt(ev) {
   const r = cv.getBoundingClientRect();
   return {x: ((ev.clientX - r.left)/r.width)*cv.width, y: ((ev.clientY - r.top)/r.height)*cv.height};
 }
+let dragOverlay=null;
 cv.addEventListener('pointerdown', ev => {
   const {x, y} = pt(ev), cur = vid.currentTime || 0;
+  for(let i=overlayVideos.length-1;i>=0;i--){const o=overlayVideos[i],v=o.video;if(cur<o.start||cur>o.end||!v.videoWidth)continue;const pw=cv.width*o.scale,ph=pw*v.videoHeight/v.videoWidth,ox=o.x==null?(o.pos.endsWith("r")?cv.width-pw-12:12):o.x-pw/2,oy=o.y==null?(o.pos.startsWith("t")?12:cv.height-ph-12):o.y-ph/2;if(x>=ox&&x<=ox+pw&&y>=oy&&y<=oy+ph){dragOverlay=o;cv.setPointerCapture(ev.pointerId);ev.preventDefault();return;}}
   for (let i = placed.length - 1; i >= 0; i--) {
     const p = placed[i];
     if (cur >= p.start && cur <= p.end && Math.abs(x - p.x) <= p.size*.7 && Math.abs(y - p.y) <= p.size*.7) {
@@ -548,12 +550,14 @@ cv.addEventListener('pointerdown', ev => {
   }
 });
 cv.addEventListener('pointermove', ev => {
+  if(dragOverlay){const p=pt(ev),v=dragOverlay.video,pw=cv.width*dragOverlay.scale,ph=pw*v.videoHeight/v.videoWidth;dragOverlay.x=Math.max(pw/2,Math.min(cv.width-pw/2,p.x));dragOverlay.y=Math.max(ph/2,Math.min(cv.height-ph/2,p.y));return;}
   if (!dragEmo) return;
   const {x, y} = pt(ev);
   dragEmo.x = Math.max(dragEmo.size/2, Math.min(cv.width - dragEmo.size/2, x));
   dragEmo.y = Math.max(dragEmo.size/2, Math.min(cv.height - dragEmo.size/2, y));
 });
-cv.addEventListener('pointerup', () => dragEmo = null);
+cv.addEventListener('pointerup', () => {dragEmo=null;dragOverlay=null;});
+cv.addEventListener('pointercancel',()=>{dragEmo=null;dragOverlay=null;});
 
 /* Filter & Music */
 function applyFilter(ctx2d, w, h) {
@@ -837,10 +841,10 @@ let pipOn=false,pipObject="",ccDraft="",overlayVideos=[],overlayId=0;
 drawThumb(false);
 frame();
 function renderOverlayVideos(){ $("pip-list").innerHTML=overlayVideos.map(o=>`<div class="box-item"><div><b>${o.name.replace(/</g,"&lt;")}</b><div class="sub">เริ่ม ${o.start.toFixed(1)}s · จบ ${o.end.toFixed(1)}s</div><div class="row"><label class="lbl">เริ่ม<input type="number" min="0" step=".1" value="${o.start}" data-ovstart="${o.id}"></label><label class="lbl">จบ<input type="number" min=".1" step=".1" value="${o.end}" data-ovend="${o.id}"></label><label class="lbl">ตำแหน่ง<select data-ovpos="${o.id}"><option value="br">ล่างขวา</option><option value="bl">ล่างซ้าย</option><option value="tr">บนขวา</option><option value="tl">บนซ้าย</option></select></label></div></div><button class="del sm" type="button" data-ovdel="${o.id}">ลบ</button></div>`).join(""); }
-$("pip-file").onchange=e=>{[...(e.target.files||[])].forEach(f=>{const v=document.createElement("video"),url=URL.createObjectURL(f);v.src=url;v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";const o={id:++overlayId,name:f.name,url,video:v,start:0,end:9999,pos:$("pip-pos").value,scale:Number($("pip-scale").value)||.32};overlayVideos.push(o);v.onloadedmetadata=()=>{o.end=Number.isFinite(v.duration)?v.duration:9999;renderOverlayVideos();};});renderOverlayVideos();say("เพิ่มวิดีโอซ้อนแล้ว");e.target.value="";};
+$("pip-file").onchange=e=>{[...(e.target.files||[])].forEach(f=>{const v=document.createElement("video"),url=URL.createObjectURL(f);v.src=url;v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";const o={id:++overlayId,name:f.name,url,video:v,start:0,end:9999,pos:$("pip-pos").value,scale:Number($("pip-scale").value)||.32,x:null,y:null};overlayVideos.push(o);v.onloadedmetadata=()=>{o.end=Number.isFinite(v.duration)?v.duration:9999;renderOverlayVideos();};});renderOverlayVideos();say("เพิ่มวิดีโอซ้อนแล้ว");e.target.value="";};
 $("pip-list").addEventListener("change",e=>{const d=e.target.dataset,id=Number(d.ovstart||d.ovend||d.ovpos),o=overlayVideos.find(x=>x.id===id);if(!o)return;if(d.ovstart)o.start=Math.max(0,Number(e.target.value)||0);if(d.ovend)o.end=Math.max(o.start+.1,Number(e.target.value)||o.start+.1);if(d.ovpos)o.pos=e.target.value;renderOverlayVideos();});
 $("pip-list").addEventListener("click",e=>{const id=Number(e.target.dataset.ovdel);if(!id)return;const i=overlayVideos.findIndex(o=>o.id===id);if(i>=0){const o=overlayVideos.splice(i,1)[0];o.video.pause();URL.revokeObjectURL(o.url);renderOverlayVideos();}});
-function paintPip(ctx,w,h,t=0){overlayVideos.forEach(o=>{const v=o.video;if(t<o.start||t>o.end||!v.videoWidth)return;const pw=w*o.scale,ph=pw*v.videoHeight/v.videoWidth,pad=12,x=o.pos.endsWith("r")?w-pw-pad:pad,y=o.pos.startsWith("t")?pad:h-ph-pad;ctx.save();ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=12;ctx.fillStyle="#fff";ctx.fillRect(x-3,y-3,pw+6,ph+6);ctx.drawImage(v,x,y,pw,ph);ctx.restore();});}
+function paintPip(ctx,w,h,t=0){overlayVideos.forEach(o=>{const v=o.video;if(t<o.start||t>o.end||!v.videoWidth)return;const pw=w*o.scale,ph=pw*v.videoHeight/v.videoWidth,pad=12,x=o.x==null?(o.pos.endsWith("r")?w-pw-pad:pad):Math.max(0,Math.min(w-pw,o.x-pw/2)),y=o.y==null?(o.pos.startsWith("t")?pad:h-ph-pad):Math.max(0,Math.min(h-ph,o.y-ph/2));ctx.save();ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=12;ctx.fillStyle="#fff";ctx.fillRect(x-3,y-3,pw+6,ph+6);ctx.drawImage(v,x,y,pw,ph);ctx.restore();});}
 function paintPlusSubs(ctx,w,h,t){captions.filter(c=>c.plusStyle&&t>=c.start&&t<=c.end).forEach(c=>{ctx.save();ctx.font="800 "+c.size+"px "+fontFamily;ctx.textAlign="center";ctx.textBaseline="middle";const y=c.pos==="top"?55:c.pos==="center"?h/2:h-65,tw=Math.min(w-30,ctx.measureText(c.text).width+24);if(c.plusStyle==="box"){ctx.fillStyle="rgba(30,25,55,.82)";ctx.fillRect((w-tw)/2,y-c.size*.7,tw,c.size*1.4);ctx.fillStyle="#fff";}else if(c.plusStyle==="highlight"){ctx.fillStyle="#ded7ff";ctx.fillRect((w-tw)/2,y-c.size*.7,tw,c.size*1.4);ctx.fillStyle="#30265f";}else{ctx.lineWidth=5;ctx.strokeStyle="#111";ctx.strokeText(c.text,w/2,y,w-30);ctx.fillStyle="#fff";}ctx.fillText(c.text,w/2,y,w-30);ctx.restore();});}
 function parseSubtitleTime(t){const p=t.trim().replace(',','.').split(':').map(Number);if(p.some(Number.isNaN))return NaN;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:NaN;}
 $("subtitle-file").onchange=async e=>{
